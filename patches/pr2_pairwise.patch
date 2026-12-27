@@ -1,5 +1,5 @@
 diff --git a/rebound/tests/test_ias15_validation.py b/rebound/tests/test_ias15_validation.py
-index caf48ca..58246fb 100644
+index c3994e4..63a8b8f 100644
 --- a/rebound/tests/test_ias15_validation.py
 +++ b/rebound/tests/test_ias15_validation.py
 @@ -7,7 +7,7 @@ import rebound
@@ -11,7 +11,7 @@ index caf48ca..58246fb 100644
              sim = rebound.Simulation()
              sim.integrator = "ias15"
              sim.integrator.adaptive_mode = mode
-@@ -48,64 +48,70 @@ class TestIAS15Validation(unittest.TestCase):
+@@ -48,60 +48,66 @@ class TestIAS15Validation(unittest.TestCase):
              self.assertGreater(sim_coinc.integrator.iterations_max_exceeded, 0)
  
      def test_will_remove_particle_lifecycles(self):
@@ -109,7 +109,7 @@ index caf48ca..58246fb 100644
 -        sim.add(m=1.0)
 -        sim.add(m=1e-3, a=1.0, e=0.2)
 -        sim.integrate(2.0)
--        # Grow particle buffer to exercise csx/csv preservation on realloc.
+-        # Grow the particle buffer to exercise reallocation.
 -        sim.add(m=1e-4, a=2.1, e=0.1)
 -        e0 = sim.energy()
 -        sim.integrate(10.0)
@@ -122,11 +122,15 @@ index caf48ca..58246fb 100644
 +            sim.add(m=1.0)
 +            sim.add(m=1e-3, a=1.0, e=0.2)
 +            sim.integrate(2.0)
-+            # Grow particle buffer to exercise csx/csv preservation on realloc.
++            # Grow the particle buffer to exercise reallocation.
 +            sim.add(m=1e-4, a=2.1, e=0.1)
 +            e0 = sim.energy()
 +            sim.integrate(10.0)
 +            self.assertLess(abs((sim.energy() - e0) / e0), 1e-13)
+ 
+     def test_remove_all_then_grow_has_no_stale_compensation(self):
+         # Compensated-summation terms from a removed system must not leak into a new, larger one.
+@@ -122,7 +128,7 @@ class TestIAS15Validation(unittest.TestCase):
  
      def test_extreme_unit_rescaling(self):
          # Verify sqrt(a)*sqrt(b) avoids overflow/underflow at 1e+-80 acceleration scales.
@@ -135,7 +139,7 @@ index caf48ca..58246fb 100644
              ref_steps = None
              for scale in (1.0, 1e-80, 1e80):
                  sim = rebound.Simulation()
-@@ -124,6 +130,108 @@ class TestIAS15Validation(unittest.TestCase):
+@@ -141,6 +147,108 @@ class TestIAS15Validation(unittest.TestCase):
                  else:
                      self.assertEqual(sim.steps_done, ref_steps)
  
@@ -245,7 +249,7 @@ index caf48ca..58246fb 100644
  if __name__ == "__main__":
      unittest.main()
 diff --git a/src/integrator_ias15.c b/src/integrator_ias15.c
-index 91fda20..8c1c3d9 100644
+index 8039059..18c3d94 100644
 --- a/src/integrator_ias15.c
 +++ b/src/integrator_ias15.c
 @@ -107,7 +107,11 @@ const struct reb_binarydata_field_descriptor reb_integrator_ias15_field_descript
@@ -289,7 +293,7 @@ index 91fda20..8c1c3d9 100644
          ias15->N_allocated = 0;
          return;
      }
-@@ -339,9 +350,349 @@ static inline double ias15_gravity_cs_k(
+@@ -338,9 +349,349 @@ static inline double ias15_gravity_cs_k(
      return ((const double*)gravity_cs)[3*map[k/3] + (k%3)];
  }
  
@@ -641,7 +645,7 @@ index 91fda20..8c1c3d9 100644
  static int reb_integrator_ias15_step_try(struct reb_simulation* r, struct reb_integrator_ias15_state* ias15) {
      reb_integrator_ias15_alloc(r, ias15);
  
-@@ -746,7 +1097,7 @@ static int reb_integrator_ias15_step_try(struct reb_simulation* r, struct reb_in
+@@ -745,7 +1096,7 @@ static int reb_integrator_ias15_step_try(struct reb_simulation* r, struct reb_in
              }else{  // In the rare case that the error estimate doesn't give a finite number (e.g. when all forces accidentally cancel up to machine precision).
                  dt_new = dt_done/safety_factor; // by default, increase timestep a little
              };
@@ -650,7 +654,7 @@ index 91fda20..8c1c3d9 100644
              double min_timescale2 = INFINITY;  // note factor of dt_done**2 not included
              const int is_a85 = (ias15->adaptive_mode == REB_IAS15_ADAPTIVEMODE_AARSETH85);
              for(size_t i=0;i<N;i++){
-@@ -790,40 +1141,90 @@ static int reb_integrator_ias15_step_try(struct reb_simulation* r, struct reb_in
+@@ -789,40 +1140,90 @@ static int reb_integrator_ias15_step_try(struct reb_simulation* r, struct reb_in
              }else{
                  dt_new = dt_done/safety_factor; // by default, increase timestep a little
              }
@@ -769,7 +773,7 @@ index 91fda20..8c1c3d9 100644
              r->dt = dt_new;
              if (r->dt_last_done!=0.){       // Do not predict next e/b values if this is the first time step.
                  double ratio = r->dt/r->dt_last_done;
-@@ -962,8 +1363,8 @@ static void copybuffers(const struct reb_dpconst7 _a, const struct reb_dpconst7
+@@ -961,8 +1362,8 @@ static void copybuffers(const struct reb_dpconst7 _a, const struct reb_dpconst7
  void reb_integrator_ias15_step(struct reb_simulation* r, void* state){
      r->gravity_ignore_terms = REB_GRAVITY_IGNORE_TERMS_NONE;
      if (r->N){

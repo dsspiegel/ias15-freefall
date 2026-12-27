@@ -43,21 +43,31 @@
   }
 
   * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; scroll-padding-top: 4.25rem; }
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 4.25rem;
+    overflow-x: clip;
+    max-width: 100%;
+  }
   body {
     margin: 0;
+    width: 100%;
+    max-width: 100%;
     background: var(--bg);
     color: var(--ink);
     font-family: var(--font-sans);
     font-size: 15.5px;
     line-height: 1.68;
     -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
   }
 
   header.topbar {
     position: sticky;
     top: 0;
     z-index: 50;
+    max-width: 100%;
+    overflow-x: clip;
     background: rgba(250, 250, 248, 0.95);
     backdrop-filter: blur(10px);
     border-bottom: 1px solid var(--border);
@@ -111,9 +121,12 @@
   .top-btn:hover { background: var(--surface-alt); color: var(--ink); }
 
   main.memo {
+    position: relative;
+    width: 100%;
     max-width: 760px;
     margin: 0 auto;
     padding: 2.1rem 1.25rem 4rem;
+    overflow-x: clip;
   }
 
   .memo-header {
@@ -193,8 +206,13 @@
     border: 1px solid var(--border);
     border-radius: 4px;
     padding: 0.05rem 0.28rem;
+    overflow-wrap: anywhere;
   }
   a { color: var(--accent); }
+  h1, h2, h3, p, li, .meta-strip, .toc, .memo-abstract, footer.memo-footer {
+    overflow-wrap: break-word;
+    max-width: 100%;
+  }
 
   /* Derivation / Lemma boxes */
   .lemma-box {
@@ -204,6 +222,8 @@
     border-radius: var(--radius);
     padding: 0.95rem 1.15rem;
     margin: 1rem 0 1.25rem;
+    max-width: 100%;
+    overflow-x: auto;
   }
   .lemma-box.caveat {
     border-left-color: var(--amber);
@@ -220,15 +240,34 @@
   }
   .lemma-box.caveat .lemma-title { color: var(--amber); }
 
-  /* KaTeX display overflow guard for narrow mobile screens */
+  /* KaTeX overflow & wrapping guards for narrow mobile screens */
+  .katex {
+    position: relative;
+    white-space: normal;
+    max-width: 100%;
+  }
+  .katex .katex-mathml {
+    left: 0;
+    top: 0;
+  }
   .katex-display {
+    display: block;
+    max-width: 100%;
     overflow-x: auto;
     overflow-y: hidden;
     padding: 0.2rem 0;
   }
+  .katex-display > .katex {
+    white-space: nowrap;
+  }
+  @media (max-width: 520px) {
+    main.memo { padding: 1.5rem 0.9rem 3rem; }
+    .lemma-box { padding: 0.8rem 0.85rem; }
+  }
 
   /* Tables */
   .tbl-wrap {
+    max-width: 100%;
     overflow-x: auto;
     margin: 0.8rem 0 1.2rem;
     background: var(--surface);
@@ -313,8 +352,8 @@
     <div class="meta-strip">
       <span><strong>Date:</strong> December 26, 2026</span>
       <span><strong>REBOUND base:</strong> <code>main</code> (<code>b162b14</code>, v5.2.5)</span>
-      <span><strong>PR 1:</strong> <code>ias15-pr1</code> (<code>89237d0</code>)</span>
-      <span><strong>PR 2:</strong> <code>ias15-pr2</code> (<code>e7a07da</code>)</span>
+      <span><strong>PR 1:</strong> <code>ias15-pr1</code> (<code>1b36f3f</code>)</span>
+      <span><strong>PR 2:</strong> <code>ias15-pr2</code> (<code>79cf263</code>)</span>
     </div>
     <p class="memo-abstract">
       This note documents a physical-conditioning failure mode in REBOUND's 2024 default IAS15 timestep criterion (<code>PRS23</code>)
@@ -346,7 +385,7 @@
   <p>
     However, placing each particle's <em>total</em> inertial acceleration $\|\mathbf{y}_i^{(2)}\| = \|\mathbf{a}_{\mathrm{int},i} + \mathbf{a}_{\mathrm{ext}}\|$
     in the numerator creates two complementary <strong>physical-conditioning</strong> failures whenever a bound binary falls through a stronger external field
-    (for instance, a heliocentric asteroid binary such as Didymos–Dimorphos or a wide icy binary, where $a_{\mathrm{ext}}/a_{\mathrm{bin}} = 3^{-2/3}(r/r_{\mathrm{Hill}})^2(M_\star/m)^{1/3} \gg 1$):
+    (for instance, a heliocentric asteroid binary such as Didymos–Dimorphos or a wide icy binary, where $a_{\mathrm{ext}}/a_{\mathrm{bin}} = 3^{-2/3}(r/r_{\mathrm{Hill}})^2(M_\star/m)^{1/3} \gg 1$, with $a_{\mathrm{bin}} = Gm/r^2$ the mutual relative acceleration and $m$ the total binary mass):
   </p>
   <ol>
     <li>
@@ -358,34 +397,38 @@
     </li>
     <li>
       <strong>Zero-acceleration crossing collapse ($\|\mathbf{y}_i^{(2)}\| \to 0$):</strong>
-      Whenever the external and internal accelerations momentarily cancel ($\mathbf{a}_{\mathrm{ext}} \approx -\mathbf{a}_{\mathrm{int}}$, e.g., at $\rho = a_{\mathrm{ext}}/a_{\mathrm{body}} = 1$ or near a Lagrange saddle), the numerator vanishes while $\|\mathbf{y}^{(3)}\| > 0$, driving $\tau_{\mathrm{PRS23}} \to 0$ and stalling the integrator.
+      Whenever the external and internal accelerations momentarily cancel ($\mathbf{a}_{\mathrm{ext}} \approx -\mathbf{a}_{\mathrm{int}}$, e.g., at $\rho = a_{\mathrm{ext}}/a_{\mathrm{body}} = 1$, where $a_{\mathrm{body}}$ is the internal acceleration of one component, half of $a_{\mathrm{bin}}$ for equal masses, or near a Lagrange saddle), the numerator vanishes while $\|\mathbf{y}^{(3)}\| > 0$, driving $\tau_{\mathrm{PRS23}} \to 0$ and stalling the integrator.
     </li>
   </ol>
   <p>
     By contrast, legacy <code>GLOBAL</code> inflates more slowly on circular binaries ($\Delta t \propto a_{\mathrm{ext}}^{1/7}$ because $\Delta t \propto (\|\mathbf{a}\|/\|\mathbf{b}_6\|)^{1/7}$),
-    so it actually beats <code>PRS23</code> at $e = 0$ under uniform $a_{\mathrm{ext}}$, but stalls on eccentric orbits ($e = 0.7$) and real hierarchical triples due to <code>b6</code> roundoff amplification.
+    so it actually beats <code>PRS23</code> at $e = 0$ under uniform $a_{\mathrm{ext}}$, but at $\varepsilon = 10^{-9}$ it stalls on eccentric orbits ($e = 0.7$) and many hierarchical triples due to <code>b6</code> roundoff amplification.
   </p>
 
   <!-- SECTION 2 -->
   <h2 id="implementation">2. Proposed Two-PR Implementation (<code>PR 1</code> + <code>PR 2</code>)</h2>
   <p>
     The changes are split into two clean, stacked patches branched off pristine REBOUND <code>main</code> (<code>b162b14</code>), preserving
-    <code>REB_IAS15_ADAPTIVEMODE_PRS23</code> as the default mode and introducing no breaking C ABI or <code>Simulationarchive</code> schema changes.
-    Combined net diff across <code>src/</code> is $+495$ lines (<code>integrator_ias15.c</code> $+543/-54$, <code>integrator_ias15.h</code> $+7/-1$).
+    <code>REB_IAS15_ADAPTIVEMODE_PRS23</code> as the default mode and keeping all existing field offsets in <code>struct reb_integrator_ias15_state</code> and the <code>Simulationarchive</code> schema. (The struct does grow, so C code that allocates or embeds it must be recompiled.)
+    Combined net diff across <code>src/</code> is $+494$ lines (<code>integrator_ias15.c</code> $+538/-50$, <code>integrator_ias15.h</code> $+7/-1$).
   </p>
 
-  <h3>PR 1 — Bug Fixes &amp; Hygiene (<code>ias15-pr1</code>, <code>89237d0</code>, +88 net LOC in <code>src/</code>)</h3>
+  <h3>PR 1 — Bug Fixes &amp; Hygiene (<code>ias15-pr1</code>, <code>1b36f3f</code>, +87 net LOC in <code>src/</code>)</h3>
+  <p>
+    Why does PR 1 appear in a note about external accelerations? Four small, unrelated edge-case bugs turned up while auditing
+    <code>src/integrator_ias15.c</code>, so we split them into a standalone PR 1 (<code>+87</code> net <code>src/</code> LOC) to keep PR 2 focused.
+  </p>
   <ul>
-    <li><strong>NaN/Inf/overflow-safe PC <code>0/0</code> guard:</strong> Tracks explicit boolean <code>has_nonfinite</code> and <code>has_nonzero</code> flags across all coordinates so force-free systems exit in 1 iteration without masking genuine <code>NaN</code> or <code>Inf</code> accelerations.</li>
-    <li><strong><code>reb_integrator_ias15_will_remove_particle</code> repack:</strong> Forward-plane <code>memmove</code> repack of <code>csx/csv/b/e/br/er</code> with <code>N_allocated != N3_old</code> stride-mismatch invalidation and <code>N_old == 1</code> cleanup.</li>
-    <li><strong><code>csx</code>/<code>csv</code> growth preservation &amp; <code>COMPENSATED</code> map guard:</strong> Preserves existing compensation terms on realloc growth (zeroing only new slots) and bounds-checks <code>r-&gt;map</code> and <code>k &lt; 3*N</code> via <code>ias15_gravity_cs_k</code>.</li>
-    <li><strong>Scaling hygiene:</strong> Skips unused <code>y5</code> in <code>PRS23</code> and rewrites <code>sqrt(a*b)</code> as <code>sqrt(a)*sqrt(b)</code> in <code>PRS23</code> and <code>AARSETH85</code> so $10^{\pm 80}$ unit rescalings stay finite.</li>
+    <li><strong>Force-free predictor–corrector spin:</strong> Force-free runs ($a = 0$ everywhere) evaluate <code>0/0 = NaN</code> in the predictor–corrector check, burning all 12 iterations every step and incrementing <code>iterations_max_exceeded</code> &rarr; explicit <code>has_nonfinite</code>/<code>has_nonzero</code> flags exit in 1 iteration without masking genuine <code>NaN</code>/<code>Inf</code>.</li>
+    <li><strong>Stale buffers after particle removal:</strong> Stock IAS15 has no <code>will_remove_particle</code> callback; when <code>sim.remove(i)</code> shifts particles left and lowers $N$, the next step indexes the 7-plane predictor buffers (<code>b</code>/<code>e</code>/<code>br</code>/<code>er</code>) at the new stride $3N$ against old-stride data and leaves <code>csx</code>/<code>csv</code> on the wrong particles &rarr; add <code>reb_integrator_ias15_will_remove_particle</code> forward-plane compaction (with <code>N_allocated != N3_old</code> stride-mismatch invalidation and <code>N_old == 1</code> cleanup).</li>
+    <li><strong><code>REB_GRAVITY_COMPENSATED</code> indexing / over-read:</strong> <code>REB_GRAVITY_COMPENSATED</code> reads <code>gravity_cs[k]</code> linearly without applying <code>r-&gt;map</code> and can over-read past $3N$ when $N_{\mathrm{var}} &gt; 0$ &rarr; route reads through bounds-checked <code>ias15_gravity_cs_k</code> (and zero <code>csa0</code> for variational indices).</li>
+    <li><strong>Unused crackle &amp; extreme-scale <code>sqrt</code> overflow/underflow:</strong> Stock <code>PRS23</code> computes unused crackle <code>y5</code> every step, and <code>sqrt(y4*y2)</code> / <code>sqrt(y3*y5)</code> overflow or underflow under $10^{\pm 80}$ unit rescalings &rarr; skip <code>y5</code> in <code>PRS23</code> and split to <code>sqrt(a)*sqrt(b)</code>.</li>
   </ul>
   <p style="font-size:0.86rem;color:var(--ink-muted);">
-    <em>Intentionally untouched:</em> <code>particle.c::reb_simulation_remove_all_particles</code> and <code>reb_integrator_ias15_timescale</code> are left for separate follow-up.
+    <em>Intentionally untouched:</em> <code>particle.c::reb_simulation_remove_all_particles</code> and <code>reb_integrator_ias15_timescale</code> are left for separate follow-up. One pre-existing consequence, also present in <code>main</code>: after <code>remove_all_particles</code>, a new particle set no larger than the old one inherits the old compensated-summation terms (a shift of order $10^{-12}$ in our test at $x \sim 10^4$).
   </p>
 
-  <h3>PR 2 — Opt-In Direct-Gravity <code>PAIRWISE</code> (<code>ias15-pr2</code>, <code>e7a07da</code>, +415 net LOC in <code>src/</code>)</h3>
+  <h3>PR 2 — Opt-In Direct-Gravity <code>PAIRWISE</code> (<code>ias15-pr2</code>, <code>79cf263</code>, +407 net LOC in <code>src/</code>)</h3>
   <ul>
     <li><strong>API &amp; ABI:</strong> Adds opt-in <code>REB_IAS15_ADAPTIVEMODE_PAIRWISE</code> (enum <code>4</code>) and appends non-serialized scratch fields (<code>pair_buf_N</code>, <code>pair_buf</code>, <code>last_pair_i</code>, <code>last_pair_j</code>) at the end of <code>struct reb_integrator_ias15_state</code>.</li>
     <li><strong>Pass 1 ($O(N)$, lazy <code>y5</code>):</strong> Computes <code>max(PRS23, 0.25*A85)</code> with an actual-acceleration stale-<code>b</code> guard <code>(isnormal(a0i) || isnormal(ati))</code> and <code>sqrt(a)*sqrt(b)</code> scaling. Because $0.25\,\tau_{\mathrm{A85}}^2 \le 0.25(\sqrt{y_2}\sqrt{y_4} + y_3)/y_4$, crackle <code>y5</code> and its square root are evaluated only when that upper bound could exceed <code>PRS23</code>.</li>
@@ -415,7 +458,7 @@
   $$\tau_{\mathrm{pair}}^2 = \frac{2 r_s^2}{\|\mathbf{j}_1\|^2 + r_s \|\mathbf{s}_1\|}.$$
 
   <div class="lemma-box">
-    <div class="lemma-title">Conservative Rejection Inequality (All $\varepsilon \ge 0$)</div>
+    <div class="lemma-title">Conservative Rejection Inequality (All <span style="text-transform:none;">$\varepsilon \ge 0$</span>)</div>
     <p><strong>Step 1 — Bound on $\|\mathbf{j}_1\|^2$:</strong> Since $\alpha\mathbf{d} = \rho^2 v_\parallel \hat{\mathbf{d}}$,</p>
     $$\|\mathbf{j}_1\|^2 = (1 - 3\rho^2)^2 v_\parallel^2 + v_\perp^2 \le 4 v_\parallel^2 + v_\perp^2 \le 4 v^2,$$
     <p>because $1 - 3\rho^2 \in [-2, 1]$ on $\rho^2 \in [0, 1]$.</p>
@@ -444,7 +487,7 @@
     $$\|\mathbf{j}_1\|^2 + r_s \|\mathbf{s}_1\| \le 4v^2 + 6v^2 + 2 r_s a = 10v^2 + 2 r_s a \implies \tau_{\mathrm{pair}}^2 \ge \frac{r_s^2}{5 v^2 + r_s a}.$$
     <p>Given any current minimum squared timescale $m &gt; 0$, AM–GM gives $m r_s a \le \tfrac{1}{2}r_s^2 + \tfrac{1}{2}m^2 a^2$. Thus whenever</p>
     $$r_s^2 \ge 10\,m\,v^2 + m^2 a^2,$$
-    <p>we have $\tfrac{1}{2}r_s^2 \ge 5 m v^2 + \tfrac{1}{2}m^2 a^2 \implies r_s^2 \ge m(5v^2 + r_s a)$, and therefore $\tau_{\mathrm{pair}}^2 \ge m$. The pair cannot beat $m$ and can be skipped without divisions or square roots.</p>
+    <p>we have $\tfrac{1}{2}r_s^2 \ge 5 m v^2 + \tfrac{1}{2}m^2 a^2$, so $r_s^2 \ge m(5v^2 + r_s a)$, and therefore $\tau_{\mathrm{pair}}^2 \ge m$. The pair cannot beat $m$ and can be skipped without divisions or square roots.</p>
   </div>
 
   <p><strong>Three implementation details in <code>integrator_ias15.c</code>:</strong></p>
@@ -454,7 +497,7 @@
     <li><em>Two-level Cauchy–Schwarz screen &amp; FP64 padding:</em> In the $O(N)$ buffer-fill loop, PR 2 hoists finiteness/magnitude flags and global maxima $\max_k \|\mathbf{v}_k\|^2$, $\max_k \|\mathbf{a}_k\|^2$, $\max_k G m_k$, plus scalar shifted-endpoint rounding pads. A Level-1 <code>sqrt</code>-free screen uses $\|\mathbf{v}_j - \mathbf{v}_i\|^2 \le 2(\|\mathbf{v}_i\|^2 + \max_k \|\mathbf{v}_k\|^2)$ and $\|\mathbf{a}_j - \mathbf{a}_i\|^2 \le 2(\|\mathbf{a}_i\|^2 + \max_k \|\mathbf{a}_k\|^2)$ to reject distant pairs in 3 loads; only nearby pairs ($r^2 \le r_{2,\mathrm{fast}}$) enter the per-pair Level-2 inequality with a $3\times 10^{-12}$ multiplicative FP64 safety margin. Verified against unfiltered pairwise evaluation in <code>test_pr2_oracle</code>: 0/200 cluster mismatches and 0/100,000 exact-endpoint-boundary false skips.</li>
   </ol>
 
-  <h3 id="derivation-a85">3.2 Keplerian Bound for <code>max(PRS23, 0.25&middot;A85)</code> ($\tau_{\mathrm{A85}}^2 / \tau_{\mathrm{PRS23}}^2 \le 49/18$)</h3>
+  <h3 id="derivation-a85">3.2 Keplerian Bound for <code>max(PRS23, 0.25&middot;A85)</code> ($\tau_{\mathrm{A85}}^2 / \tau_{\mathrm{PRS23}}^2 \le 49/18$: Proved at Apsides, Checked Numerically Elsewhere)</h3>
   <p>
     To prevent <code>PRS23</code> from collapsing to zero when net acceleration crosses zero ($\|\mathbf{y}^{(2)}\| \to 0$), Pass 1 takes
     $\tau_1^2 = \max(\tau_{\mathrm{PRS23}}^2,\, c\,\tau_{\mathrm{A85}}^2)$ with $c = 0.25$ (corresponding to $0.5\,\tau_{\mathrm{A85}}$), where
@@ -470,7 +513,7 @@
   $$\mathbf{c} = g(C_r\mathbf{r} + C_v\mathbf{v}), \qquad C_r = 15u(2g - 3w + 7u^2), \qquad C_v = -8g + 9w - 45u^2.$$
 
   <div class="lemma-box">
-    <div class="lemma-title">Keplerian Apsidal Maximum ($R(\kappa) \le 49/18$)</div>
+    <div class="lemma-title">Keplerian Apsidal Maximum (<span style="text-transform:none;">$R(\kappa) \le 49/18$</span>)</div>
     <p>
       <strong>No off-apsis crackle zeros on non-radial orbits:</strong> Because $\mathbf{r}$ and $\mathbf{v}$ are linearly independent whenever angular momentum $h \ne 0$, $\mathbf{c} = \mathbf{0}$ requires $C_r = C_v = 0$. If $u \ne 0$, then $C_r = 0 \implies 3w = 2g + 7u^2$, and substituting $9w = 6g + 21u^2$ into $C_v = 0$ yields $-(2g + 24u^2) = 0$, impossible for $g &gt; 0$.
     </p>
@@ -496,7 +539,7 @@
     <p style="margin-bottom:0;">
       The closed-form proof above covers all Keplerian apsides ($u = 0$, $\kappa \in (0, 2)$) and radial $e = 1$ trajectories.
       Off-apsis elliptic points ($e \in (0, 1)$, $u \ne 0$) and hyperbolic trajectories ($e \in (1, 10^5]$, where $R &lt; 0.66$) were verified numerically on a dense $(e, \nu)$ grid rather than by closed-form algebra.
-      Choosing $c = 0.25 &lt; 18/49 \approx 0.3673$ avoids loosening <code>PRS23</code> on two-body Keplerian orbits while retaining a finite floor $\tau_1^2 \approx 0.25\,y_3 / y_4$ as $y_2 \to 0$.
+      Choosing $c = 0.25 &lt; 18/49 \approx 0.3673$ avoids loosening <code>PRS23</code> on two-body Keplerian orbits while retaining a finite floor $\tau_1^2 \to 0.25\,y_3 / (\sqrt{y_3 y_5} + y_4)$ as $y_2 \to 0$ (for $y_3 > 0$).
       Non-Keplerian potentials (e.g., strong perturbations or arbitrary <code>additional_forces</code>) are not bounded by this two-body Keplerian identity.
     </p>
   </div>
@@ -504,13 +547,14 @@
   <!-- SECTION 4 -->
   <h2 id="validation">4. Frozen Validation Summary (<code>e7a07da</code>)</h2>
   <p>
-    All measurements below come from the single frozen commit <code>e7a07da</code> (Apple M2 ARM64, clang <code>-O3 -Wall -Wextra -Wpedantic -Wno-strict-prototypes</code>, Python extension built with <code>FFP_CONTRACT_OFF=1</code>).
+    Measurements were taken at <code>e7a07da</code>. The patches here are <code>1b36f3f</code> and <code>79cf263</code>, which differ from it only by restoring upstream's zeroing of <code>csx</code>/<code>csv</code> when buffers grow. Rerunning the <em>a</em><sub>ext</sub> sweep, the core suite and the 1,000 triples on <code>79cf263</code> gives byte-identical results; the timings and Plots 4–7 were not rerun.
+    Environment: Apple M2 ARM64, clang <code>-O3 -Wall -Wextra -Wpedantic -Wno-strict-prototypes</code>, Python extension built with <code>FFP_CONTRACT_OFF=1</code>. Drivers and raw results are in <a href="https://github.com/dsspiegel/ias15-freefall/tree/main/validation"><code>validation/</code></a>.
   </p>
 
   <h3>4.1 Automated Test Suites</h3>
   <ul>
     <li><strong>C oracle &amp; sanity suite (<code>test_pr2_oracle.c</code>):</strong> <strong>5/5 sections PASS</strong> — 0/200 cluster mismatches vs. unfiltered pairwise evaluation, 0/100,000 exact-endpoint-boundary false skips (including general $N = 4$, $v_{\mathrm{end}} \ne 0$, $\varepsilon &gt; 0$, $\Delta t \ne 1$, equal-mass and $1:10^{-7}$ softened-cap checks), subnormal/overflow/OOM, PC guards, full-plane <code>will_remove_particle</code>, <code>TREE</code>/<code>COMPENSATED</code>/<code>CUSTOM</code>/<code>N_var</code>, $10^{\pm 80}$ rescaling, <code>MERCURIUS</code>/<code>TRACE</code>, and bitwise <code>Simulationarchive</code> restart.</li>
-    <li><strong>Full REBOUND Python <code>unittest</code> suite:</strong> <code>ias15-pr1</code> (<code>89237d0</code>): <strong>912/913 PASS</strong>; <code>ias15-pr2</code> (<code>e7a07da</code>, <code>PRS23</code> default): <strong>916/917 PASS</strong>; <code>ias15-pr2</code> (temporary default-flip to <code>PAIRWISE</code>, reverted): <strong>916/917 PASS</strong>. Sole error in all three runs is <code>test_horizons.py::test_earth</code> (local pyenv Python 3.9 built without SSL).</li>
+    <li><strong>Full REBOUND Python <code>unittest</code> suite:</strong> <code>ias15-pr1</code> (<code>1b36f3f</code>): <strong>913/914 PASS</strong>; <code>ias15-pr2</code> (<code>79cf263</code>, <code>PRS23</code> default): <strong>917/918 PASS</strong>; <code>ias15-pr2</code> (temporary default-flip to <code>PAIRWISE</code>): <strong>917/918 PASS</strong>. Sole error in all three runs is <code>test_horizons.py::test_earth</code> (local pyenv Python 3.9 built without SSL).</li>
   </ul>
 
   <h3>4.2 Vanilla Direct-Gravity Wall-Clock Overhead (15 Systems, Apple M2 ARM64)</h3>
@@ -565,20 +609,20 @@
       <tbody>
         <tr>
           <td>Didymos–Dimorphos (20 shifts)</td>
-          <td><span class="bad">20/20 stalls</span> (<code>med=5.67e-1</code>)</td>
+          <td><span class="bad">20/20 stalls</span>, <code>&mdash;</code> (49,999 steps)</td>
           <td>0/20 stalls, <span class="bad"><code>med=7.12e-1</code>, <code>max=2.79</code></span> (112.5 steps)</td>
           <td><span class="good">0/20 stalls, <code>med=4.83e-6</code>, <code>max=2.98e-5</code></span> (1,024 steps)</td>
         </tr>
         <tr>
           <td>$10^{-14}\,M_\odot$ icy binary (20 shifts)</td>
-          <td><span class="bad">20/20 stalls</span> (<code>med=1.16</code>)</td>
+          <td><span class="bad">20/20 stalls</span>, <code>&mdash;</code> (49,999 steps)</td>
           <td>0/20 stalls, <span class="bad"><code>med=3.91e-2</code>, <code>max=1.42e-1</code></span> (157.9 steps)</td>
           <td><span class="good">0/20 stalls, <code>med=4.89e-8</code>, <code>max=1.87e-7</code></span> (1,016.5 steps)</td>
         </tr>
         <tr>
           <td>$a_{\mathrm{ext}} = 0.5$ circular (20 shifts)</td>
           <td>0/20 stalls, <code>max=3.69e-12</code> (332 steps)</td>
-          <td><span class="bad">20/20 stalls</span> (<code>med=1.29</code>, 49,999 steps)</td>
+          <td><span class="bad">20/20 stalls</span>, <code>&mdash;</code> (49,999 steps)</td>
           <td><span class="good">0/20 stalls, <code>max=2.64e-12</code></span> (559 steps)</td>
         </tr>
         <tr>
@@ -608,10 +652,13 @@
       </tbody>
     </table>
   </div>
+  <p class="caption">
+    Where all 20 runs hit the 50,000-step safety cap before the target epoch, accuracy is reported as <code>&mdash;</code> rather than quoting premature-epoch differences.
+  </p>
 
   <h3>4.4 Fresh Unseen 1,000-Triple Holdout (<code>seed = 2026122801</code>)</h3>
   <p>
-    Integrated for $10\,P_{\mathrm{bin}}$ against a pericenter-scaled fixed-step IAS15 reference ($\Delta t_{\mathrm{ref}} = \min(P_{\mathrm{bin}}/1000,\, P_{\mathrm{bin}}(1-e_{\mathrm{in}})^{3/2}/200)$, capped at 300k steps).
+    Integrated for $10\,P_{\mathrm{bin}}$ against a pericenter-scaled fixed-step IAS15 reference ($\Delta t_{\mathrm{ref}} = \min(P_{\mathrm{bin}}/1000,\, P_{\mathrm{bin}}(1-e_{\mathrm{in}})^{3/2}/200)$, with a 300k-step cap that never binds here, since $e_{\mathrm{in}} &lt; 0.95$). All modes use $\varepsilon = 10^{-9}$; see §4.5 for other tolerances.
   </p>
   <div class="tbl-wrap">
     <table class="compact-tbl">
@@ -622,17 +669,20 @@
           <th class="num">med (hi / interp)</th>
           <th class="num">p95</th>
           <th class="num">max (idx, $e_{\mathrm{in}}$)</th>
-          <th class="num">&gt; $10^{-4}$</th>
+          <th class="num">&gt; $10^{-4}$ (done)</th>
           <th class="num">Stalls</th>
         </tr>
       </thead>
       <tbody>
-        <tr><td><code>GLOBAL</code></td><td class="num">5000.0</td><td class="num">8.10e-1 / 8.10e-1</td><td class="num">4.81e+0</td><td class="num">2.63e+1 (719, 0.9469)</td><td class="num bad">752 / 1000</td><td class="num bad">752 / 1000</td></tr>
+        <tr><td><code>GLOBAL</code>&dagger;</td><td class="num">82.1&dagger;</td><td class="num">1.17e-11 / 1.16e-11</td><td class="num">1.69e-9</td><td class="num">2.55e-8 (982, 0.4597)</td><td class="num">0 / 248&dagger;</td><td class="num bad">752 / 1000</td></tr>
         <tr><td><code>PRS23</code></td><td class="num">41.2</td><td class="num">2.18e-9 / 2.17e-9</td><td class="num">9.75e-3</td><td class="num">3.26e+2 (566, 0.8530)</td><td class="num bad">119 / 1000</td><td class="num">0 / 1000</td></tr>
         <tr><td><code>PAIRWISE</code></td><td class="num">49.8</td><td class="num good">8.69e-10 / 8.62e-10</td><td class="num good">8.05e-7</td><td class="num">9.73e-1 (75, 0.9196)</td><td class="num good">3 / 1000*</td><td class="num good">0 / 1000</td></tr>
       </tbody>
     </table>
   </div>
+  <p class="caption">
+    &dagger;For <code>GLOBAL</code> at $\varepsilon = 10^{-9}$, 752/1,000 runs hit the 50,000-step cap before $t = 10\,P_{\mathrm{bin}}$; those premature-epoch differences are excluded from the accuracy columns. The reported <code>steps/orb</code> (82.1), <code>med</code> (1.17e-11 / 1.16e-11), <code>p95</code> (1.69e-9), <code>max</code> (2.55e-8), and <code>&gt; 10<sup>&minus;4</sup></code> count (0/248) are over its 248 completed runs only (including stalled runs gives a 5000.0 steps/orb cap median).
+  </p>
   <div class="tbl-wrap">
     <table class="compact-tbl">
       <thead>
@@ -650,24 +700,51 @@
       <tbody>
         <tr>
           <td class="num">75</td><td class="num">0.9196</td><td class="num">1.15e+4</td><td class="num">9.73e-1</td><td class="num">8.20e-1</td><td class="num">9.96e-1</td><td class="num">9.56e+2</td>
-          <td><strong>reference-limited / unclassified</strong> (chaotic tidal disruption, $r_{\mathrm{apo}}/r_{\mathrm{Hill}}\approx 0.56$; <code>PRS23</code> &amp; <code>PAIRWISE</code> match to 7 digits: <code>9.733885e-1</code>)</td>
+          <td><strong>unresolved reference</strong> (chaotic tidal disruption, $r_{\mathrm{apo}}/r_{\mathrm{Hill}}\approx 0.56$; <code>PRS23</code> &amp; <code>PAIRWISE</code> match to 7 digits: <code>9.733885e-1</code>)</td>
         </tr>
         <tr>
           <td class="num">482</td><td class="num">0.8888</td><td class="num">1.76e+8</td><td class="num">1.16e-4</td><td class="num">2.35e-5</td><td class="num">9.26e-5</td><td class="num">1.65e-9</td>
-          <td><strong>reference-limited / unclassified</strong></td>
+          <td>Below $10^{-4}$ against the finer <code>/400</code> reference</td>
         </tr>
         <tr>
           <td class="num">553</td><td class="num">0.9380</td><td class="num">1.62e+8</td><td class="num">1.18e-3</td><td class="num">4.83e-4</td><td class="num">7.01e-4</td><td class="num">3.31e-7</td>
-          <td><strong>reference-limited / unclassified</strong></td>
+          <td><strong>unresolved reference</strong>: exceeds $10^{-4}$ against both; the reference itself moves by $4.8\times10^{-4}$</td>
         </tr>
       </tbody>
     </table>
   </div>
   <p class="caption">
-    *All 3 <code>PAIRWISE</code> cases with <code>rel_err &gt; 1e-4</code> have unconverged fixed-step references ($|\mathrm{/200} - \mathrm{/400}| \ge 0.25\,|\mathrm{PAIRWISE} - \mathrm{/400}|$) and are labeled <code>reference-limited / unclassified</code> (<code>triples_1000_fresh_refconv.csv</code>).
+    *Counted against the <code>/200</code> reference. Case 482 falls below $10^{-4}$ against the finer <code>/400</code> reference. Cases 75 and 553 exceed it against both, but the reference has not converged to $10^{-4}$ either, so we cannot say how much of the difference is <code>PAIRWISE</code> error (<code>triples_1000_fresh_refconv.csv</code>).
   </p>
 
-  <h3>4.5 <code>PhamReinSpiegel2024</code> Benchmarks (Plots 4–7) &amp; Plot 6 Outlier Diagnosis</h3>
+  <h3 id="eps-sweep">4.5 Tolerance Dependence on the Same 1,000 Triples</h3>
+  <p>
+    <code>GLOBAL</code>'s stalls depend strongly on $\varepsilon$, so the $\varepsilon = 10^{-9}$ comparison above is not the best it can do.
+    Repeating the same 1,000 triples at nine tolerances (<code>79cf263</code>) gives the number of runs that stall or exceed $10^{-4}$, with stalls in parentheses:
+  </p>
+  <div class="tbl-wrap">
+    <table class="compact-tbl">
+      <thead>
+        <tr><th class="num">Tolerance</th><th class="num">GLOBAL</th><th class="num">steps/orb</th><th class="num">PRS23</th><th class="num">steps/orb</th><th class="num">PAIRWISE</th><th class="num">steps/orb</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="num">$10^{-4}$</td><td class="num">90</td><td class="num">18.1</td><td class="num">347</td><td class="num">8.6</td><td class="num">60</td><td class="num">10.1</td></tr>
+        <tr><td class="num">$10^{-5}$</td><td class="num">37 (7)</td><td class="num">25.5</td><td class="num">280</td><td class="num">11.8</td><td class="num">16</td><td class="num">13.3</td></tr>
+        <tr><td class="num">$10^{-6}$</td><td class="num">78 (72)</td><td class="num">37.3</td><td class="num">243</td><td class="num">16</td><td class="num">10</td><td class="num">18.5</td></tr>
+        <tr><td class="num">$10^{-7}$</td><td class="num">222 (221)</td><td class="num">59.7</td><td class="num">201</td><td class="num">21.7</td><td class="num">7</td><td class="num">25.8</td></tr>
+        <tr><td class="num">$10^{-8}$</td><td class="num">471 (470)</td><td class="num">170</td><td class="num">160</td><td class="num">29.8</td><td class="num">5</td><td class="num">35.8</td></tr>
+        <tr><td class="num">$10^{-9}$</td><td class="num">752 (752)</td><td class="num">5000</td><td class="num">119</td><td class="num">41.2</td><td class="num">3</td><td class="num">49.8</td></tr>
+        <tr><td class="num">$10^{-10}$</td><td class="num">962 (962)</td><td class="num">5000</td><td class="num">81</td><td class="num">57.2</td><td class="num">4</td><td class="num">69.2</td></tr>
+        <tr><td class="num">$10^{-11}$</td><td class="num">1000 (1000)</td><td class="num">5000</td><td class="num">42</td><td class="num">79.4</td><td class="num">4</td><td class="num">96.1</td></tr>
+        <tr><td class="num">$10^{-12}$</td><td class="num">1000 (1000)</td><td class="num">5000</td><td class="num">27</td><td class="num">110.3</td><td class="num">3</td><td class="num">133.5</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="caption">
+    <code>GLOBAL</code> does best at $\varepsilon = 10^{-5}$ (37 of 1,000: 7 stalls + 30 completed runs with error $&gt; 10^{-4}$). <code>PRS23</code> improves steadily with tighter tolerance but still misses 27 at $10^{-12}$. <code>PAIRWISE</code> has the fewest failures at every tolerance tested and never stalls. No error quantiles are mixed into this table because stalled runs stop before $t = 10\,P_{\mathrm{bin}}$ (in the raw CSVs, filter <code>stalled == 0</code> in <code>triples_eps_sweep.csv</code> for completed-run errors rather than reading all-run quantiles from <code>triples_eps_sweep_summary.csv</code>). Here <code>steps/orb</code> is the all-run median of <code>steps_done / 10</code>: <code>5000</code> is the 50,000-step cap over 10 orbits (stalled runs stop before completing 10 orbits; at $10^{-8}$, the 470 capped runs lift <code>GLOBAL</code>'s all-run median to <code>170</code> vs. <code>63.6</code> on its 530 completed runs).
+  </p>
+
+  <h3>4.6 <code>PhamReinSpiegel2024</code> Benchmarks (Plots 4–7) &amp; Plot 6 Outlier Diagnosis</h3>
   <ul>
     <li><strong>Plot 4 (Outer Solar System error vs. $\varepsilon$, 120 points):</strong> <code>GLOBAL</code> <code>med=8.72e-16, max=6.66e-12</code>; <code>PRS23</code> <code>med=1.56e-15, max=1.76e-10</code>; <code>PAIRWISE</code> <code>med=1.37e-15, max=1.76e-10</code> (0 stalls).</li>
     <li><strong>Plot 5 (Brouwer's law, 32 realizations to $t = 10^7\text{ rad}$, two-point log–log slope over $[1.040\times 10^4,\, 10^7]\text{ rad}$):</strong>
@@ -678,8 +755,8 @@
       <code>GLOBAL</code> <code>max|da| = 21.79</code>, <code>p95 = 1.005</code>, 18 cells with <code>min_dt &lt; 1e-9</code>;
       <code>PRS23</code> <code>max|da| = 0.0640</code>, <code>p95 = 1.014e-3</code>, <code>med = 8.796e-11</code>, 15 cells with <code>min_dt &lt; 1e-9</code>;
       <code>PAIRWISE</code> <code>max|da| = 0.1705</code>, <code>p95 = 1.310e-3</code>, <code>med = 9.739e-11</code>, <strong>14 cells</strong> with <code>min_dt &lt; 1e-9</code> (1 fewer collapsed cell than <code>PRS23</code>).
-      Diagnostic perturbation tests at <code>PAIRWISE</code>'s worst corner cell $(1 - e = 10^{-4},\, \mathrm{offset} = 10^9)$—where $\mathrm{ULP}(10^9) = 1.19\times 10^{-7}$ quantizes $r_{\mathrm{peri}} = 10^{-4}$ to $\sim 10$ bits ($1.2\times 10^{-3}$ relative rounding noise) and both modes hit <code>min_dt = 1e-10</code>—show comparable perturbation spreads across both methods: over 20 velocity perturbations ($k \cdot 10^{-15}$), <code>PRS23</code> spans $[3.9\times 10^{-3},\, 0.187]$ (<code>p95 = 0.182</code>) and <code>PAIRWISE</code> spans $[0.147,\, 0.191]$ (<code>p95 = 0.190</code>); over 20 1-ULP $x$-perturbations, <code>PRS23</code> spans $[0.020,\, 0.188]$ (<code>med = 0.096</code>) and <code>PAIRWISE</code> spans $[0.012,\, 0.221]$ (<code>med = 0.106</code>). On <code>PRS23</code>'s worst cell $(1 - e = 1.266\times 10^{-4},\, \mathrm{offset} = 10^9)$, <code>PAIRWISE</code> has a smaller spread (<code>med = 0.030, max = 0.060</code> vs. <code>PRS23</code> <code>med = 0.050, max = 0.126</code>). Thus <code>0.171</code> is a phase-sensitive FP64 quantization outlier rather than a systematic <code>PAIRWISE</code> defect.</li>
-    <li><strong>Plot 7 (50-binary Plummer, $N = 100$, $b_{\mathrm{sep}} \in [10^{-2}, 10^{-11}]$):</strong> <code>PAIRWISE</code> tracks <code>PRS23</code>'s $b_{\mathrm{sep}}^{-1}$ scaling closely (<code>min_rate = 9.12e-18</code> vs. <code>9.30e-18</code>, <code>max|dE/E| = 8.71e-4</code> vs. <code>2.63e-4</code>), while <code>GLOBAL</code> diverges to <code>1.83e+25</code>.</li>
+      Diagnostic perturbation tests at <code>PAIRWISE</code>'s worst corner cell $(1 - e = 10^{-4},\, \mathrm{offset} = 10^9)$—where $\mathrm{ULP}(10^9) = 1.19\times 10^{-7}$ quantizes $r_{\mathrm{peri}} = 10^{-4}$ to $\sim 10$ bits ($1.2\times 10^{-3}$ relative rounding noise) and both modes hit <code>min_dt = 1e-10</code>—show comparable perturbation spreads across both methods: over 20 velocity perturbations ($k \cdot 10^{-15}$), <code>PRS23</code> spans $[3.9\times 10^{-3},\, 0.187]$ (<code>p95 = 0.182</code>) and <code>PAIRWISE</code> spans $[0.147,\, 0.191]$ (<code>p95 = 0.190</code>); over 20 1-ULP $x$-perturbations, <code>PRS23</code> spans $[0.020,\, 0.188]$ (<code>med = 0.096</code>) and <code>PAIRWISE</code> spans $[0.012,\, 0.221]$ (<code>med = 0.106</code>). On <code>PRS23</code>'s worst cell $(1 - e = 1.266\times 10^{-4},\, \mathrm{offset} = 10^9)$, <code>PAIRWISE</code> has a smaller spread (<code>med = 0.030, max = 0.060</code> vs. <code>PRS23</code> <code>med = 0.050, max = 0.126</code>). The two modes are broadly comparable here: <code>PAIRWISE</code>'s worst case is about 2.7&times; larger, and these perturbation tests suggest, but do not establish, that the difference is roundoff.</li>
+    <li><strong>Plot 7 (50-binary Plummer, $N = 100$, $b_{\mathrm{sep}} \in [10^{-2}, 10^{-11}]$):</strong> <code>PAIRWISE</code> tracks <code>PRS23</code>'s $b_{\mathrm{sep}}^{-1}$ scaling (<code>min_rate = 9.12e-18</code> vs. <code>9.30e-18</code>, <code>max|dE/E| = 8.71e-4</code> vs. <code>2.63e-4</code>, i.e. about 3.3&times; larger in the worst case), while <code>GLOBAL</code> diverges to <code>1.83e+25</code>.</li>
   </ul>
 
   <!-- SECTION 5 -->
@@ -690,13 +767,13 @@
     <li><strong>Unmonitored impulsive flybys (<code>assist_ast_ast</code>):</strong> On an unmonitored close Ceres flyby ($b = 10^{-4}\text{ AU}$), both <code>PRS23</code> and <code>PAIRWISE</code> take 13 steps ($1.67\times 10^{-4}\text{ AU}$ error), whereas <code>GLOBAL</code> takes 7,314 steps ($3.59\times 10^{-14}\text{ AU}$).</li>
     <li><strong>Simultaneous acceleration and jerk double zero ($A = 1.0$, $a(t) = 1 + \cos(\omega t + \phi)$):</strong> Both <code>PRS23</code> and <code>PAIRWISE</code> stall at 19,999 steps when $a = j = 0$ simultaneously, whereas <code>GLOBAL</code> finishes in 113 steps ($2.45\times 10^{-16}$ error).</li>
     <li><strong>Not strict global free-fall invariance:</strong> <code>PAIRWISE</code> improves physical conditioning for bound gravitational subsystems in stronger external fields, but finite-precision absolute coordinates, predictor–corrector normalization, and the single-particle baseline remain frame-dependent—leaving the FP64 coordinate-cancellation floor ($\propto a_{\mathrm{ext}}\,\epsilon_{\mathrm{mach}}$) at extreme $a_{\mathrm{ext}}$.</li>
-    <li><strong>x86-64 GCC timing pending:</strong> All wall-clock timings above were measured on Apple M2 ARM64 clang; an x86-64 GCC spot-check remains to be run.</li>
+    <li><strong>x86-64 GCC timing is preliminary:</strong> All wall-clock timings above were measured on Apple M2 ARM64 clang; a preliminary run by an independent reviewer (GCC 13, shared cloud Xeon; not in this dataset) saw per-step overheads of about $+8\%$ for 5 planets, $+5\%$ for 10 planets and for 4 planets with ~2,000 test particles, and $0$ to $+3\%$ for 50–600 bodies. This needs repeating on dedicated hardware.</li>
   </ol>
 
   <h3>Open Questions for Hanno &amp; Dang</h3>
   <ul>
     <li>Does the physical-conditioning framing and opt-in <code>REB_IAS15_ADAPTIVEMODE_PAIRWISE</code> API fit REBOUND's conventions?</li>
-    <li>Is $\sim 1\text{--}6\%$ wall-clock overhead on direct $N$-body runs (pending an x86-64 GCC check) acceptable for an opt-in mode?</li>
+    <li>Is this overhead acceptable for an opt-in mode (up to $6\%$ on Apple M2, and perhaps $8\%$ for very small systems on x86-64)? A simpler single-level screen would remove some of the added code, at the cost of a few points more overhead at larger $N$. Which would you prefer?</li>
     <li>Do non-gravitational / <code>ASSIST</code> / <code>REB_GRAVITY_TREE</code> workloads warrant a separate follow-up later, or is direct gravity the right scope?</li>
     <li>If the finding holds up under your review, would you be interested in a short methods note (e.g., RNAAS / OJA / MNRAS Letters)?</li>
   </ul>

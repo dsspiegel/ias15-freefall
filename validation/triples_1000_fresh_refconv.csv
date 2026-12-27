@@ -1,0 +1,5 @@
+# commit=e7a07da seed=2026122801
+idx,e_in,R_out_over_r_peri,aext_abin,pair_vs_ref200,ref200_vs_ref400,pair_vs_ref400,da_over_a,classification
+75,0.9196,1.1548e+04,5.8719e+00,9.733885e-01,8.204435e-01,9.959838e-01,9.557474e+02,reference-limited / unclassified
+482,0.8888,1.7635e+08,1.4657e+00,1.161087e-04,2.347761e-05,9.263162e-05,1.646327e-09,reference-limited / unclassified
+553,0.9380,1.6170e+08,6.9614e+00,1.183415e-03,4.826740e-04,7.005882e-04,3.310882e-07,reference-limited / unclassified
