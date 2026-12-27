@@ -1365,7 +1365,7 @@
     <!-- REAL ASTROPHYSICAL HIERARCHIES EVIDENCE CARD -->
     <div class="evidence-card" id="evidenceCard">
       <div class="evidence-head">
-        <h3>Real Astrophysical Hierarchies &amp; Unseen 1,000-Triple Holdout (Frozen <code>e7a07da</code>)</h3>
+        <h3>Real Astrophysical Hierarchies &amp; 1,000-Triple Test Set (Frozen <code>e7a07da</code>)</h3>
         <a class="text-link" style="font-size:0.82rem;" href="note.html#validation">Full tables in Technical Note →</a>
       </div>
       <div class="evidence-scroll">
@@ -1392,7 +1392,7 @@
               <td><span class="ev-good">0/20 stalls</span><br><code>med = 4.9&times;10<sup>&minus;8</sup></code>, <code>max = 1.9&times;10<sup>&minus;7</sup></code> (1,017 steps)</td>
             </tr>
             <tr>
-              <td><strong>Unseen 1,000 random triples</strong><br><span style="color:var(--ink-subtle);font-size:0.78rem;">Fresh holdout, <code>seed = 2026122801</code></span></td>
+              <td><strong>1,000 random hierarchical triples</strong><br><span style="color:var(--ink-subtle);font-size:0.78rem;"><code>seed = 2026122801</code>, drawn after <code>PAIRWISE</code> settings were frozen</span></td>
               <td><span class="ev-bad">752/1,000 stalls</span><br>248 completed: <code>0/248 &gt; 10<sup>&minus;4</sup></code>, <code>med = 1.16&times;10<sup>&minus;11</sup></code>, <code>p95 = 1.69&times;10<sup>&minus;9</sup></code>, <code>max = 2.55&times;10<sup>&minus;8</sup></code></td>
               <td>0/1,000 stalls, <span class="ev-bad">119/1,000 &gt; 10<sup>&minus;4</sup></span><br><code>p95 = 9.8&times;10<sup>&minus;3</sup></code>, <code>max = 326</code></td>
               <td><span class="ev-good">0/1,000 stalls</span>, <code>p95 = 8.1&times;10<sup>&minus;7</sup></code><br>3/1,000 &gt; 10<sup>&minus;4</sup> (reference not converged for 2*)</td>
@@ -1818,7 +1818,7 @@
         <h3>Technical Note &amp; Derivations</h3>
         <p>
           Step-by-step proofs of the conservative pairwise rejection bound (<em>r</em><sub>s</sub><sup>2</sup> &ge; 10<em>m</em><em>v</em><sup>2</sup> + <em>m</em><sup>2</sup><em>a</em><sup>2</sup>, all &varepsilon; &ge; 0)
-          and the Keplerian 49/18 bound for <code>0.25&middot;A85</code>, full 15-system overhead and holdout tables, Plot 6 extreme-corner diagnosis, and all 6 known limitations.
+          and the Keplerian 49/18 bound for <code>0.25&middot;A85</code>, full 15-system overhead and 1,000-triple tables, Plot 6 extreme-corner diagnosis, and all 6 known limitations.
         </p>
         <div class="res-cta">Open note.html →</div>
       </a>
@@ -1858,7 +1858,7 @@
         <div class="question-num">Question 2 · Performance Budget</div>
         <h3>Is this overhead acceptable for an opt-in mode, or would you prefer simpler code?</h3>
         <p>
-          On Apple M2 ARM64, 11/15 vanilla systems sit under +5% (+1.2%..+2.8% on <em>N</em> = 200–500 disks, &minus;7.5%..+1.6% on softened Plummer) and the other 4 sit at +5.1%..+6.0%. A preliminary x86-64 run suggests up to about +8% for very small systems. A simpler single-level screen would shrink the patch and cost a few points more at larger <em>N</em>.
+          On Apple M2 ARM64, 11/15 vanilla systems sit under +5% (+1.2%..+2.8% on <em>N</em> = 200–500 disks, &minus;7.5%..+1.6% on softened Plummer) and the other 4 sit at +5.1%..+6.0%. A preliminary run by Claude (web) on a shared cloud Xeon (not reproduced here; dedicated x86-64 timing pending) suggests up to about +8% for very small systems. A simpler single-level screen would shrink the patch and cost a few points more at larger <em>N</em>.
         </p>
       </div>
 
@@ -2930,15 +2930,15 @@ const REGIMES = [
     g: ['Reference (2015)', 'pill-verified'],
     p: ['Baseline (default)', 'pill-verified'],
     pr2: ['+1.2%..+6.0% (11/15 < 5%)', 'pill-verified'],
-    detail: '<strong>Frozen Apple M2 ARM64 timings (median of 7 interleaved reps, <code>e7a07da</code>):</strong> 11 of 15 systems are below +5% wall-clock overhead: <strong>+1.22%..+2.80%</strong> on <em>N</em> = 200–500 smooth disks and <strong>&minus;7.45%..+1.57%</strong> on softened Plummer spheres. The remaining 4 systems sit at <strong>+5.13%..+5.95%</strong> (<code>disk_N5_e9</code> +5.95%, <code>disk_N50_e11</code> +5.13%, <code>plum_unsoft_N500</code> +5.40%, <code>4p_2000tp</code> +5.84% total / <strong>+0.75% per-step</strong>). <em>Caveat:</em> an independent reviewer\'s preliminary x86-64 run (GCC 13, shared cloud Xeon) saw about +8% per step for 5 planets, +5% for 10, and 0 to +3% for 50–600 bodies. <button type="button" class="inline-link-btn" data-action="inspect-pr2">Inspect PR 2 pre-filter ↑</button>'
+    detail: '<strong>Frozen Apple M2 ARM64 timings (median of 7 interleaved reps, <code>e7a07da</code>):</strong> 11 of 15 systems are below +5% wall-clock overhead: <strong>+1.22%..+2.80%</strong> on <em>N</em> = 200–500 smooth disks and <strong>&minus;7.45%..+1.57%</strong> on softened Plummer spheres. The remaining 4 systems sit at <strong>+5.13%..+5.95%</strong> (<code>disk_N5_e9</code> +5.95%, <code>disk_N50_e11</code> +5.13%, <code>plum_unsoft_N500</code> +5.40%, <code>4p_2000tp</code> +5.84% total / <strong>+0.75% per-step</strong>). <em>Caveat:</em> a preliminary run by Claude (web) on a shared cloud Xeon (GCC 13; not reproduced here; dedicated x86-64 timing pending) saw about +8% per step for 5 planets, +5% for 10, and 0 to +3% for 50–600 bodies. <button type="button" class="inline-link-btn" data-action="inspect-pr2">Inspect PR 2 pre-filter ↑</button>'
   },
   {
-    name: 'Hierarchical binaries & 1,000 unseen triples',
-    sub: 'Didymos-like binary, 10⁻¹⁴ M☉ icy binary, seed = 2026122801 holdout',
+    name: 'Hierarchical binaries & 1,000 random triples',
+    sub: 'Didymos-like binary, 10⁻¹⁴ M☉ icy binary, seed = 2026122801',
     g: ['Stalls at ε = 10⁻⁹ (752/1k)', 'pill-fail'],
     p: ['Silent error (119/1k fail)', 'pill-fail'],
     pr2: ['0 stalls · p95 = 8.1e-7', 'pill-verified'],
-    detail: '<strong>Frozen <code>e7a07da</code> results:</strong> On 20 shifted starts of a Didymos-like binary (<em>a</em> = 2.38 km, <em>e</em> = 0.5; 2&times; the real separation), <code>GLOBAL</code> stalls 20/20, <code>PRS23</code> has <code>med = 0.71, max = 2.79</code>, and <code>PAIRWISE</code> achieves <code>med = 4.83&times;10<sup>&minus;6</sup>, max = 2.98&times;10<sup>&minus;5</sup></code> (0 stalls). On the 10<sup>&minus;14</sup> M<sub>&odot;</sub> icy binary (turning solar jerk), <code>GLOBAL</code> stalls 20/20 while <code>PAIRWISE</code> achieves <code>max = 1.87&times;10<sup>&minus;7</sup></code> vs. <code>PRS23</code> <code>0.14</code>. On the unseen 1,000-triple holdout at &epsilon; = 10<sup>&minus;9</sup>, <code>GLOBAL</code> stalls on 752/1,000 (on its 248 completed runs: 0/248 &gt; 10<sup>&minus;4</sup>, <code>med = 1.16&times;10<sup>&minus;11</sup></code>, <code>p95 = 1.69&times;10<sup>&minus;9</sup></code>, <code>max = 2.55&times;10<sup>&minus;8</sup></code>), <code>PRS23</code> has 119/1,000 &gt; 10<sup>&minus;4</sup> (0 stalls), and <code>PAIRWISE</code> has 0/1,000 stalls and 3/1,000 &gt; 10<sup>&minus;4</sup>, one of which falls below 10<sup>&minus;4</sup> against a finer reference and two of which have unconverged references. <code>GLOBAL</code> does much better at looser tolerances (<a class="text-link" href="note.html#eps-sweep">tolerance table</a>).'
+    detail: '<strong>Frozen <code>e7a07da</code> results:</strong> On 20 shifted starts of a Didymos-like binary (<em>a</em> = 2.38 km, <em>e</em> = 0.5; 2&times; the real separation), <code>GLOBAL</code> stalls 20/20, <code>PRS23</code> has <code>med = 0.71, max = 2.79</code>, and <code>PAIRWISE</code> achieves <code>med = 4.83&times;10<sup>&minus;6</sup>, max = 2.98&times;10<sup>&minus;5</sup></code> (0 stalls). On the 10<sup>&minus;14</sup> M<sub>&odot;</sub> icy binary (turning solar jerk), <code>GLOBAL</code> stalls 20/20 while <code>PAIRWISE</code> achieves <code>max = 1.87&times;10<sup>&minus;7</sup></code> vs. <code>PRS23</code> <code>0.14</code>. On the 1,000-triple set (<code>seed = 2026122801</code>, drawn after <code>PAIRWISE</code> settings were frozen) at &epsilon; = 10<sup>&minus;9</sup>, <code>GLOBAL</code> stalls on 752/1,000 (on its 248 completed runs: 0/248 &gt; 10<sup>&minus;4</sup>, <code>med = 1.16&times;10<sup>&minus;11</sup></code>, <code>p95 = 1.69&times;10<sup>&minus;9</sup></code>, <code>max = 2.55&times;10<sup>&minus;8</sup></code>), <code>PRS23</code> has 119/1,000 &gt; 10<sup>&minus;4</sup> (0 stalls), and <code>PAIRWISE</code> has 0/1,000 stalls and 3/1,000 &gt; 10<sup>&minus;4</sup>, one of which falls below 10<sup>&minus;4</sup> against a finer reference and two of which have unconverged references. <code>GLOBAL</code> does much better at looser tolerances (<a class="text-link" href="note.html#eps-sweep">tolerance table</a>).'
   },
   {
     name: 'Zero-acceleration crossings',

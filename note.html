@@ -670,9 +670,9 @@
     &Dagger;Uses Didymos–Dimorphos masses and heliocentric orbit, but 2&times; the real separation (1.19 km) and $e = 0.5$.
   </p>
 
-  <h3>4.4 Fresh Unseen 1,000-Triple Holdout (<code>seed = 2026122801</code>)</h3>
+  <h3>4.4 1,000 Random Hierarchical Triples (<code>seed = 2026122801</code>)</h3>
   <p>
-    Integrated for $10\,P_{\mathrm{bin}}$ against a pericenter-scaled fixed-step IAS15 reference ($\Delta t_{\mathrm{ref}} = \min(P_{\mathrm{bin}}/1000,\, P_{\mathrm{bin}}(1-e_{\mathrm{in}})^{3/2}/200)$, with a 300k-step cap that never binds here, since $e_{\mathrm{in}} &lt; 0.95$). All modes use $\varepsilon = 10^{-9}$; see §4.5 for other tolerances.
+    Generated with a new seed (<code>2026122801</code>) after <code>PAIRWISE</code> settings were frozen, and integrated for $10\,P_{\mathrm{bin}}$ against a pericenter-scaled fixed-step IAS15 reference ($\Delta t_{\mathrm{ref}} = \min(P_{\mathrm{bin}}/1000,\, P_{\mathrm{bin}}(1-e_{\mathrm{in}})^{3/2}/200)$, with a 300k-step cap that never binds here, since $e_{\mathrm{in}} &lt; 0.95$). All modes use $\varepsilon = 10^{-9}$; see §4.5 for other tolerances.
   </p>
   <div class="tbl-wrap">
     <table class="compact-tbl">
@@ -909,7 +909,7 @@
     <li><strong>Unmonitored impulsive flybys (<code>assist_ast_ast</code>):</strong> On an unmonitored close Ceres flyby ($b = 10^{-4}\text{ AU}$), both <code>PRS23</code> and <code>PAIRWISE</code> take 13 steps ($1.67\times 10^{-4}\text{ AU}$ error), whereas <code>GLOBAL</code> takes 7,314 steps ($3.59\times 10^{-14}\text{ AU}$).</li>
     <li><strong>Simultaneous acceleration and jerk double zero ($A = 1.0$, $a(t) = 1 + \cos(\omega t + \phi)$):</strong> Both <code>PRS23</code> and <code>PAIRWISE</code> stall at 19,999 steps when $a = j = 0$ simultaneously, whereas <code>GLOBAL</code> finishes in 113 steps ($2.45\times 10^{-16}$ error).</li>
     <li><strong>Not strict global free-fall invariance:</strong> <code>PAIRWISE</code> improves physical conditioning for bound gravitational subsystems in stronger external fields, but finite-precision absolute coordinates, predictor–corrector normalization, and the single-particle baseline remain frame-dependent—leaving the FP64 coordinate-cancellation floor ($\propto a_{\mathrm{ext}}\,\epsilon_{\mathrm{mach}}$) at extreme $a_{\mathrm{ext}}$.</li>
-    <li><strong>x86-64 GCC timing is preliminary:</strong> All wall-clock timings above were measured on Apple M2 ARM64 clang; a preliminary run by an independent reviewer (GCC 13, shared cloud Xeon; not in this dataset) saw per-step overheads of about $+8\%$ for 5 planets, $+5\%$ for 10 planets and for 4 planets with ~2,000 test particles, and $0$ to $+3\%$ for 50–600 bodies. This needs repeating on dedicated hardware.</li>
+    <li><strong>x86-64 GCC timing is preliminary:</strong> All wall-clock timings above were measured on Apple M2 ARM64 clang; a preliminary run by Claude (web) on a shared cloud Xeon (GCC 13; not reproduced here; dedicated x86-64 timing pending) saw per-step overheads of about $+8\%$ for 5 planets, $+5\%$ for 10 planets and for 4 planets with ~2,000 test particles, and $0$ to $+3\%$ for 50–600 bodies.</li>
   </ol>
 
   <h3>Open Questions for Hanno &amp; Dang</h3>

@@ -7,7 +7,7 @@ Interactive overview, technical note, and two stacked patches for improving **ph
 
 ## Contents
 - `index.html` — Self-contained interactive overview backed by frozen REBOUND benchmarks (measured at `e7a07da`):
-  1. Frozen 2×2 REBOUND sweep comparing `GLOBAL` (2015), `PRS23` (2024 default), `PAIRWISE` (PR 2), and the fixed-$\Delta t$ FP64 floor across $a_{\mathrm{ext}} \in \{0\} \cup [10^{-2}, 10^8]$ ($e = 0$ and $e = 0.7$), plus a Didymos-like binary (a = 2.38 km, e = 0.5; 2× the real separation), $10^{-14}\,M_\odot$ icy binary, and unseen 1,000-triple holdout (`seed = 2026122801`) tables.
+  1. Frozen 2×2 REBOUND sweep comparing `GLOBAL` (2015), `PRS23` (2024 default), `PAIRWISE` (PR 2), and the fixed-$\Delta t$ FP64 floor across $a_{\mathrm{ext}} \in \{0\} \cup [10^{-2}, 10^8]$ ($e = 0$ and $e = 0.7$), plus a Didymos-like binary (a = 2.38 km, e = 0.5; 2× the real separation), $10^{-14}\,M_\odot$ icy binary, and 1,000 random hierarchical triples (`seed = 2026122801`, drawn after `PAIRWISE` settings were frozen) tables.
   2. Astrophysical binary acceleration-ratio ruler, unified notation, and key equations (plus static tolerance-sweep failure chart).
   3. Two-PR upstream stack (`PR 1` bug fixes & hygiene → `PR 2` opt-in `PAIRWISE` + `0.25·A85` + softened-core cap) with synthetic 2D pre-filter and analytical `e = 1/9` (`49/18`) inequality checks.
   4. Frozen regime matrix, explicit scope boundaries and limitations, and open questions for review.
