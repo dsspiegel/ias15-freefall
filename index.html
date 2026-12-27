@@ -1590,7 +1590,7 @@
           </thead>
           <tbody>
             <tr>
-              <td><strong>Didymos–Dimorphos</strong><br><span style="color:var(--ink-subtle);font-size:0.78rem;">20 shifted starts around Sun</span></td>
+              <td><strong>Didymos-like binary</strong> (<em>a</em> = 2.38 km, <em>e</em> = 0.5)<br><span style="color:var(--ink-subtle);font-size:0.78rem;">20 shifted starts around Sun; 2&times; the real Didymos–Dimorphos separation, with <em>e</em> = 0.5</span></td>
               <td><span class="ev-bad">20/20 stalls</span><br><code>&mdash;</code> (50k step cap)</td>
               <td>0/20 stalls, <span class="ev-bad">silent error</span><br><code>med = 0.71</code>, <code>max = 2.79</code> (112.5 steps)</td>
               <td><span class="ev-good">0/20 stalls</span><br><code>med = 4.8&times;10<sup>&minus;6</sup></code>, <code>max = 3.0&times;10<sup>&minus;5</sup></code> (1,024 steps)</td>
@@ -3817,11 +3817,11 @@ const REGIMES = [
   },
   {
     name: 'Hierarchical binaries & 1,000 unseen triples',
-    sub: 'Didymos, 10⁻¹⁴ M☉ icy binary, seed = 2026122801 holdout',
+    sub: 'Didymos-like binary, 10⁻¹⁴ M☉ icy binary, seed = 2026122801 holdout',
     g: ['Stalls at ε = 10⁻⁹ (752/1k)', 'pill-fail'],
     p: ['Silent error (119/1k fail)', 'pill-fail'],
     pr2: ['0 stalls · p95 = 8.1e-7', 'pill-verified'],
-    detail: '<strong>Frozen <code>e7a07da</code> results:</strong> On 20 shifted starts of Didymos–Dimorphos, <code>GLOBAL</code> stalls 20/20, <code>PRS23</code> has <code>med = 0.71, max = 2.79</code>, and <code>PAIRWISE</code> achieves <code>med = 4.83&times;10<sup>&minus;6</sup>, max = 2.98&times;10<sup>&minus;5</sup></code> (0 stalls). On the 10<sup>&minus;14</sup> M<sub>&odot;</sub> icy binary (turning solar jerk), <code>GLOBAL</code> stalls 20/20 while <code>PAIRWISE</code> achieves <code>max = 1.87&times;10<sup>&minus;7</sup></code> vs. <code>PRS23</code> <code>0.14</code>. On the unseen 1,000-triple holdout at &epsilon; = 10<sup>&minus;9</sup>, <code>GLOBAL</code> stalls on 752/1,000 (on its 248 completed runs: 0/248 &gt; 10<sup>&minus;4</sup>, <code>med = 1.16&times;10<sup>&minus;11</sup></code>, <code>p95 = 1.69&times;10<sup>&minus;9</sup></code>, <code>max = 2.55&times;10<sup>&minus;8</sup></code>), <code>PRS23</code> has 119/1,000 &gt; 10<sup>&minus;4</sup> (0 stalls), and <code>PAIRWISE</code> has 0/1,000 stalls and 3/1,000 &gt; 10<sup>&minus;4</sup>, one of which falls below 10<sup>&minus;4</sup> against a finer reference and two of which have unconverged references. <code>GLOBAL</code> does much better at looser tolerances (<a class="text-link" href="note.html#eps-sweep">tolerance table</a>).'
+    detail: '<strong>Frozen <code>e7a07da</code> results:</strong> On 20 shifted starts of a Didymos-like binary (<em>a</em> = 2.38 km, <em>e</em> = 0.5; 2&times; the real separation), <code>GLOBAL</code> stalls 20/20, <code>PRS23</code> has <code>med = 0.71, max = 2.79</code>, and <code>PAIRWISE</code> achieves <code>med = 4.83&times;10<sup>&minus;6</sup>, max = 2.98&times;10<sup>&minus;5</sup></code> (0 stalls). On the 10<sup>&minus;14</sup> M<sub>&odot;</sub> icy binary (turning solar jerk), <code>GLOBAL</code> stalls 20/20 while <code>PAIRWISE</code> achieves <code>max = 1.87&times;10<sup>&minus;7</sup></code> vs. <code>PRS23</code> <code>0.14</code>. On the unseen 1,000-triple holdout at &epsilon; = 10<sup>&minus;9</sup>, <code>GLOBAL</code> stalls on 752/1,000 (on its 248 completed runs: 0/248 &gt; 10<sup>&minus;4</sup>, <code>med = 1.16&times;10<sup>&minus;11</sup></code>, <code>p95 = 1.69&times;10<sup>&minus;9</sup></code>, <code>max = 2.55&times;10<sup>&minus;8</sup></code>), <code>PRS23</code> has 119/1,000 &gt; 10<sup>&minus;4</sup> (0 stalls), and <code>PAIRWISE</code> has 0/1,000 stalls and 3/1,000 &gt; 10<sup>&minus;4</sup>, one of which falls below 10<sup>&minus;4</sup> against a finer reference and two of which have unconverged references. <code>GLOBAL</code> does much better at looser tolerances (<a class="text-link" href="note.html#eps-sweep">tolerance table</a>).'
   },
   {
     name: 'Zero-acceleration crossings',

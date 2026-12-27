@@ -608,7 +608,7 @@
       </thead>
       <tbody>
         <tr>
-          <td>Didymos–Dimorphos (20 shifts)</td>
+          <td>Didymos-like binary ($a = 2.38$ km, $e = 0.5$; 20 shifts)&Dagger;</td>
           <td><span class="bad">20/20 stalls</span>, <code>&mdash;</code> (49,999 steps)</td>
           <td>0/20 stalls, <span class="bad"><code>med=7.12e-1</code>, <code>max=2.79</code></span> (112.5 steps)</td>
           <td><span class="good">0/20 stalls, <code>med=4.83e-6</code>, <code>max=2.98e-5</code></span> (1,024 steps)</td>
@@ -654,6 +654,7 @@
   </div>
   <p class="caption">
     Where all 20 runs hit the 50,000-step safety cap before the target epoch, accuracy is reported as <code>&mdash;</code> rather than quoting premature-epoch differences.
+    &Dagger;Uses Didymos–Dimorphos masses and heliocentric orbit, but 2&times; the real separation (1.19 km) and $e = 0.5$.
   </p>
 
   <h3>4.4 Fresh Unseen 1,000-Triple Holdout (<code>seed = 2026122801</code>)</h3>
@@ -741,7 +742,7 @@
     </table>
   </div>
   <p class="caption">
-    <code>GLOBAL</code> does best at $\varepsilon = 10^{-5}$ (37 of 1,000: 7 stalls + 30 completed runs with error $&gt; 10^{-4}$). <code>PRS23</code> improves steadily with tighter tolerance but still misses 27 at $10^{-12}$. <code>PAIRWISE</code> has the fewest failures at every tolerance tested and never stalls. No error quantiles are mixed into this table because stalled runs stop before $t = 10\,P_{\mathrm{bin}}$ (in the raw CSVs, filter <code>stalled == 0</code> in <code>triples_eps_sweep.csv</code> for completed-run errors rather than reading all-run quantiles from <code>triples_eps_sweep_summary.csv</code>). Here <code>steps/orb</code> is the all-run median of <code>steps_done / 10</code>: <code>5000</code> is the 50,000-step cap over 10 orbits (stalled runs stop before completing 10 orbits; at $10^{-8}$, the 470 capped runs lift <code>GLOBAL</code>'s all-run median to <code>170</code> vs. <code>63.6</code> on its 530 completed runs).
+    <code>GLOBAL</code> does best at $\varepsilon = 10^{-5}$ (37 of 1,000: 7 stalls + 30 completed runs with error $&gt; 10^{-4}$). <code>PRS23</code> improves steadily with tighter tolerance but still misses 27 at $10^{-12}$. <code>PAIRWISE</code> has the fewest failures at every tolerance tested and never stalls. No error quantiles are mixed into this table because stalled runs stop before $t = 10\,P_{\mathrm{bin}}$ (<code>triples_eps_sweep_summary.csv</code> gives median and p95 errors over completed runs only, i.e. <code>stalled == 0</code> in <code>triples_eps_sweep.csv</code>). Here <code>steps/orb</code> is the all-run median of <code>steps_done / 10</code>: <code>5000</code> is the 50,000-step cap over 10 orbits (stalled runs stop before completing 10 orbits; at $10^{-8}$, the 470 capped runs lift <code>GLOBAL</code>'s all-run median to <code>170</code> vs. <code>63.6</code> on its 530 completed runs).
   </p>
 
   <h3>4.6 <code>PhamReinSpiegel2024</code> Benchmarks (Plots 4–7) &amp; Plot 6 Outlier Diagnosis</h3>
