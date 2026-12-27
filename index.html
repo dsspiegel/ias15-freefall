@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="Physical conditioning for REBOUND's IAS15 integrator: 2015 vs 2024 comparison, interactive step-placement explorer, frozen PR 1 and PR 2 patches, and technical note.">
+<meta name="description" content="Physical conditioning for REBOUND's IAS15 integrator: 2015 vs 2024 comparison, astrophysical binary acceleration-ratio ruler, frozen PR 1 and PR 2 patches, and technical note.">
 <title>IAS15 Under Common External Accelerations — Overview &amp; Two-PR Proposal</title>
 <style>
   :root {
@@ -621,237 +621,9 @@
     .eps-chart-card { break-inside: avoid; box-shadow: none; }
   }
 
-  /* Section 2: Free-Fall Explorer */
-  .explorer-bar {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 0.75rem;
-    margin-bottom: 0.6rem;
-  }
-  .scope-inline-note {
-    font-size: 0.8rem;
-    color: var(--ink-subtle);
-    margin: 0 0 0.8rem;
-  }
-  .slider-panel {
-    background: var(--surface-alt);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 0.8rem 1rem;
-    margin-bottom: 0.9rem;
-  }
-  .slider-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    flex-wrap: wrap;
-    gap: 0.4rem;
-    font-size: 0.87rem;
-    margin-bottom: 0.45rem;
-  }
-  .slider-val {
-    font-family: var(--font-mono);
-    font-weight: 700;
-    color: var(--accent);
-    font-size: 0.94rem;
-  }
-  .slider-track-shell {
-    position: relative;
-    padding: 0.15rem 0 1.2rem;
-  }
-  .fp64-zone-overlay {
-    position: absolute;
-    right: 0;
-    top: 2px;
-    height: 16px;
-    width: 14.3%; /* log10 from 5 to 6 out of -1 to 6 = 1/7 = 14.3% */
-    background: repeating-linear-gradient(
-      -45deg,
-      rgba(120, 128, 145, 0.18),
-      rgba(120, 128, 145, 0.18) 4px,
-      rgba(120, 128, 145, 0.04) 4px,
-      rgba(120, 128, 145, 0.04) 8px
-    );
-    border: 1px dashed rgba(120, 128, 145, 0.55);
-    border-radius: 4px;
-    pointer-events: none;
-  }
-  .fp64-zone-label {
-    position: absolute;
-    right: 0;
-    bottom: 0;
-    font-family: var(--font-mono);
-    font-size: 0.69rem;
-    color: var(--ink-subtle);
-  }
-  .slider-ticks {
-    display: flex;
-    justify-content: space-between;
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
-    color: var(--ink-subtle);
-    margin-top: 0.1rem;
-  }
-  input[type="range"] {
-    width: 100%;
-    position: relative;
-    z-index: 2;
-    accent-color: var(--accent);
-    cursor: pointer;
-    margin: 0;
-  }
-
-  /* Log-ratio phase-range axis */
-  .band-panel {
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 0.85rem 1rem 0.7rem;
-    background: var(--surface);
-    margin-bottom: 0.9rem;
-  }
-  .band-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    flex-wrap: wrap;
-    gap: 0.4rem;
-    margin-bottom: 0.55rem;
-    font-size: 0.82rem;
-  }
-  .band-grid {
-    display: flex;
-    flex-direction: column;
-    gap: 0.45rem;
-  }
-  .band-row {
-    display: grid;
-    grid-template-columns: 104px 1fr 122px;
-    gap: 0.7rem;
-    align-items: center;
-    font-size: 0.82rem;
-  }
-  .band-name { font-weight: 700; white-space: nowrap; }
-  .band-track {
-    position: relative;
-    height: 18px;
-    background: var(--surface-alt);
-    border: 1px solid var(--border);
-    border-radius: 5px;
-    overflow: visible;
-  }
-  .band-ref-line {
-    position: absolute;
-    left: 44.44%; /* log10(1) on [-2, 2.5] -> 2 / 4.5 = 44.44% */
-    top: -3px;
-    bottom: -3px;
-    width: 2px;
-    background: var(--ink);
-    opacity: 0.55;
-    z-index: 2;
-  }
-  .band-bar {
-    position: absolute;
-    top: 3px;
-    height: 10px;
-    border-radius: 4px;
-    opacity: 0.34;
-    transition: left 0.18s, width 0.18s;
-  }
-  .band-tick {
-    position: absolute;
-    top: 1px;
-    height: 14px;
-    width: 3px;
-    border-radius: 2px;
-    z-index: 3;
-    transition: left 0.18s;
-  }
-  .band-arrow-left {
-    position: absolute;
-    left: 3px;
-    top: 0;
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    font-weight: 700;
-    color: var(--red);
-    z-index: 4;
-  }
-  .band-out {
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
-    font-weight: 600;
-    text-align: right;
-    white-space: nowrap;
-  }
-  .band-axis-ticks {
-    display: grid;
-    grid-template-columns: 104px 1fr 122px;
-    gap: 0.7rem;
-    margin-top: 0.25rem;
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
-    color: var(--ink-subtle);
-  }
-  .band-ticks-inner {
-    position: relative;
-    height: 14px;
-  }
-  .band-ticks-inner span {
-    position: absolute;
-    transform: translateX(-50%);
-  }
+  /* Section 2: Mechanism, Astrophysical Ruler & Notation */
   @media (max-width: 560px) {
-    .band-row, .band-axis-ticks {
-      grid-template-columns: 74px 1fr 96px;
-      gap: 0.4rem;
-      font-size: 0.74rem;
-    }
-    .band-out { font-size: 0.71rem; }
-    .band-ticks-inner .tick-minor { display: none; }
     .microdemo-canvas { height: 260px; }
-  }
-
-  /* Main 2-row step-placement canvas figure */
-  figure.viz-fig { margin: 0; }
-  .canvas-frame {
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    background: #fcfcfa;
-    overflow: hidden;
-  }
-  #stepExplorerCanvas { display: block; width: 100%; height: 350px; }
-  @media (max-width: 640px) { #stepExplorerCanvas { height: 470px; } }
-  .html-legend {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.45rem 1.1rem;
-    margin-top: 0.65rem;
-    font-size: 0.8rem;
-    color: var(--ink-muted);
-    align-items: center;
-  }
-  .leg-item { display: inline-flex; align-items: center; gap: 0.38rem; }
-  .dot-sw { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
-  .line-sw { width: 14px; height: 0; border-top: 2px dashed #94a3b8; display: inline-block; }
-  figcaption.live-cap {
-    margin-top: 0.65rem;
-    padding: 0.7rem 0.9rem;
-    background: var(--surface-alt);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    font-size: 0.88rem;
-    color: var(--ink);
-    line-height: 1.5;
-  }
-
-  /* Sub-widgets grid below explorer: Trajectory Unbinding + Real-System Ruler */
-  .subwidget-stack {
-    display: flex;
-    flex-direction: column;
-    gap: 1.15rem;
-    margin-top: 1.15rem;
   }
   .widget-head {
     display: flex;
@@ -871,8 +643,6 @@
     border: 1px solid var(--border);
     color: var(--ink-subtle);
   }
-  #unbindCanvas { display: block; width: 100%; height: 245px; }
-  @media (max-width: 640px) { #unbindCanvas { height: 360px; } }
 
   /* Real-system SVG ruler */
   .ruler-wrap { overflow-x: auto; }
@@ -1443,7 +1213,7 @@
     </a>
     <nav class="links" aria-label="Page sections">
       <a href="#benchmark">2015 vs 2024</a>
-      <a href="#freefall">Explorer</a>
+      <a href="#freefall">Mechanism</a>
       <a href="#architecture">2-PR Stack</a>
       <a href="#regimes">Regimes</a>
       <a href="#scope">Scope</a>
@@ -1469,8 +1239,8 @@
       inflates &Delta;<em>t</em> &prop; (<em>a</em><sub>ext</sub>/<em>a</em><sub>bin</sub>)<sup>1/2</sup> and a zero-acceleration
       crossing drives &Delta;<em>t</em> → 0. On circular binaries under large uniform <em>a</em><sub>ext</sub>, 2015 <code>GLOBAL</code>
       inflates more slowly (&Delta;<em>t</em> &prop; <em>a</em><sub>ext</sub><sup>1/7</sup>); on eccentric orbits and real
-      hierarchical triples, <code>GLOBAL</code> stalls from <code>b6</code> roundoff at &epsilon; = 10<sup>&minus;9</sup> while <code>PRS23</code> loses accuracy or
-      unbinds the binary. Below is a compact, opt-in <strong>two-PR proposal</strong> (<code>PR 1</code> bug fixes &amp; hygiene +
+      hierarchical triples, <code>GLOBAL</code> stalls from <code>b6</code> roundoff at &epsilon; = 10<sup>&minus;9</sup> while <code>PRS23</code> suffers severe orbital position errors
+      (‖&Delta;<strong>r</strong><sub>rel</sub>‖ / <em>r</em><sub>0</sub> &gt; 10<sup>2</sup> in the uniform-field sweep). Below is a compact, opt-in <strong>two-PR proposal</strong> (<code>PR 1</code> bug fixes &amp; hygiene +
       <code>PR 2</code> direct-gravity <code>PAIRWISE</code> + <code>0.25&middot;A85</code> + softened-core cap) aimed at improving
       physical conditioning for direct Newtonian gravity while keeping <code>PRS23</code> as the default.
     </p>
@@ -1497,9 +1267,9 @@
       </a>
       <a class="mini-stat card-phys" href="#freefall" data-hero-action="phys">
         <div class="label">Physical Conditioning</div>
-        <div class="val">Step Inflation &amp; Zeno Stall</div>
-        <div class="sub">Interactive step-placement explorer, relative-orbit stability, and astrophysical system ruler</div>
-        <div class="card-cta"><span>Open Explorer</span><span class="card-arrow">↘</span></div>
+        <div class="val">Step Inflation &amp; Zero Crossing</div>
+        <div class="sub">Analytical scaling, astrophysical binary acceleration-ratio ruler, and key equations</div>
+        <div class="card-cta"><span>Inspect Mechanism</span><span class="card-arrow">↘</span></div>
       </a>
       <a class="mini-stat card-prs" href="#architecture" data-hero-action="prs">
         <div class="label">Opt-In Two-PR Stack</div>
@@ -1563,11 +1333,12 @@
         ‖&Delta;<strong>r</strong><sub>rel</sub>‖ / <em>r</em><sub>0</sub> at <em>t</em> = 10<em>P</em>. Bottom row: mean timestep &langle;&Delta;<em>t</em>&rangle; [rad].
         On circular orbits (<em>e</em> = 0), 2015 <code>GLOBAL</code> inflates slowly (&Delta;<em>t</em> &prop; <em>a</em><sub>ext</sub><sup>1/7</sup>)
         and remains accurate while 2024 <code>PRS23</code> inflates as &Delta;<em>t</em> &prop; <em>a</em><sub>ext</sub><sup>1/2</sup> and
-        unbinds the binary by <em>a</em><sub>ext</sub> ~ 10<sup>3</sup>. On eccentric orbits (<em>e</em> = 0.7), <code>GLOBAL</code>
+        reaches relative position errors ‖&Delta;<strong>r</strong><sub>rel</sub>‖ / <em>r</em><sub>0</sub> &gt; 10<sup>2</sup> by <em>a</em><sub>ext</sub> ~ 10<sup>3</sup>
+        (this sweep records final relative position error rather than orbital energy). On eccentric orbits (<em>e</em> = 0.7), <code>GLOBAL</code>
         stalls at &Delta;<em>t</em> ~ 10<sup>&minus;3</sup> (× marks the 50,000-step safety cap from <code>b6</code> roundoff; those
         <code>50k</code> runs stopped before <em>t</em> = 10<em>P</em>, so their <code>rel_err</code> is not a same-epoch accuracy metric and
         is pinned at the top of the error panel rather than plotted as a <em>t</em> = 10<em>P</em> error) while
-        <code>PRS23</code> still unbinds. <code>PAIRWISE</code> holds a constant 360 steps (<em>e</em> = 0) and 665 steps (<em>e</em> = 0.7)
+        <code>PRS23</code> likewise suffers severe orbital position error (‖&Delta;<strong>r</strong><sub>rel</sub>‖ / <em>r</em><sub>0</sub> &gt; 10<sup>3</sup>). <code>PAIRWISE</code> holds a constant 360 steps (<em>e</em> = 0) and 665 steps (<em>e</em> = 0.7)
         across <em>a</em><sub>ext</sub> &isin; [10<sup>2</sup>, 10<sup>8</sup>], tracking the fixed-&Delta;<em>t</em> FP64 coordinate-cancellation
         floor (&prop; <em>a</em><sub>ext</sub>&epsilon;<sub>mach</sub>).
       </p>
@@ -1775,142 +1546,30 @@
     </figure>
   </section>
 
-  <!-- SECTION 2: FREE-FALL EXPLORER + TRAJECTORY UNBINDING + REAL-SYSTEM RULER -->
+  <!-- SECTION 2: PHYSICAL MECHANISM, ASTROPHYSICAL RULER & EQUATIONS -->
   <section id="freefall">
     <div class="sec-kicker">02 · Physical Mechanism</div>
     <h2>Timestep Inflation and Zero-Acceleration Stalls Under External Fields</h2>
     <p class="sec-intro">
       Both members of a tight binary orbiting a host star experience nearly the same external acceleration <strong>a</strong><sub>ext</sub>,
       so they fall together with an unchanged relative orbit. Because <code>PRS23</code> scales with each body's <em>total</em> acceleration
-      ‖<strong>y</strong><sup>(2)</sup>‖, a large <strong>a</strong><sub>ext</sub> causes steps to skip across the orbit, whereas
-      <strong>a</strong><sub>ext</sub> = &minus;<strong>a</strong><sub>body</sub> (&rho; = 1) drives ‖<strong>y</strong><sup>(2)</sup>‖ → 0 and induces a Zeno stall.
+      ‖<strong>y</strong><sup>(2)</sup>‖, a large common external field (<em>a</em><sub>ext</sub> &gg; <em>a</em><sub>body</sub>, where
+      <em>a</em><sub>body</sub> is one component's internal acceleration) inflates the predicted timescale by
+      &tau;<sub>PRS23</sub> / &tau;<sub>PRS23</sub>(0) &approx; (2<em>a</em><sub>ext</sub> / <em>a</em><sub>body</sub>)<sup>1/2</sup>,
+      whereas exact cancellation <strong>a</strong><sub>ext</sub> = &minus;<strong>a</strong><sub>body</sub> (&rho; = <em>a</em><sub>ext</sub>/<em>a</em><sub>body</sub> = 1)
+      drives ‖<strong>y</strong><sup>(2)</sup>‖ → 0 and collapses the predicted step toward zero.
     </p>
 
-    <!-- MAIN FULL-WIDTH STEP-PLACEMENT EXPLORER -->
-    <div class="card" id="explorerCard">
-      <div class="explorer-bar">
-        <div class="btn-row" id="presetRow" role="group" aria-label="External acceleration presets">
-          <button type="button" class="pill-btn" data-rho="0" aria-pressed="false">Isolated (&rho; = 0)</button>
-          <button type="button" class="pill-btn" data-rho="1" aria-pressed="false">Zero-crossing (&rho; = 1)</button>
-          <button type="button" class="pill-btn" data-rho="2.2" aria-pressed="false">Earth–Moon (2.2)</button>
-          <button type="button" class="pill-btn" data-rho="230" aria-pressed="true">Didymos perihelion (230)</button>
-          <button type="button" class="pill-btn" data-rho="1000" aria-pressed="false">Wide low-mass (10³)</button>
-          <button type="button" class="pill-btn" data-rho="100000" aria-pressed="false">Extreme field (10⁵)</button>
-        </div>
-        <button type="button" class="pill-btn small" id="pauseBtn" aria-pressed="false">Pause</button>
+    <div class="card" id="rulerCard">
+      <div class="widget-head">
+        <h3>Astrophysical Binaries on the Acceleration-Ratio Axis</h3>
+        <span class="toy-badge">Analytical scaling · a<sub>ext</sub>/a<sub>bin</sub> = 3<sup>&minus;2/3</sup> f<sup>2</sup> (M/m)<sup>1/3</sup></span>
       </div>
-      <p class="scope-inline-note">
-        Direct Newtonian gravity shown (<code>PR 2</code> scope: <code>PRS23</code> vs. <code>PAIRWISE</code>). Non-gravitational external forces are out of scope for PR 2 and noted under <a class="text-link" href="#scope">Scope &amp; Limitations</a>.
-      </p>
-
-      <div class="slider-panel">
-        <div class="slider-top">
-          <span>Per-body acceleration ratio <strong>&rho; = a<sub>ext</sub> / a<sub>body</sub></strong> <span style="color:var(--ink-subtle);font-size:0.8rem;">(exact cancellation at &rho; = 1)</span></span>
-          <output class="slider-val" id="ratioReadout" for="aextSlider">—</output>
-        </div>
-        <div class="slider-track-shell">
-          <div class="fp64-zone-overlay" title="FP64 coordinate cancellation zone proportional to a_ext * eps_mach"></div>
-          <input type="range" id="aextSlider" min="-1" max="6" step="0.02" value="2.36" aria-label="Log10 of acceleration ratio rho">
-          <div class="slider-ticks">
-            <span>0.1</span><span>1</span><span>10</span><span>10²</span><span>10³</span><span>10⁴</span><span>10⁵</span><span>10⁶</span>
-          </div>
-          <span class="fp64-zone-label">FP64 cancellation &prop; a<sub>ext</sub>&epsilon;<sub>mach</sub></span>
-        </div>
+      <div class="ruler-wrap">
+        <svg id="rulerSvg" viewBox="0 0 820 168" role="img" aria-label="Analytical logarithmic ruler of astrophysical binary systems from a_ext / a_bin = 10^-4 to 10^6"></svg>
       </div>
-
-      <!-- LOG-RATIO PHASE-RANGE AXIS -->
-      <div class="band-panel">
-        <div class="band-header">
-          <strong>Timestep Ratio Across One Orbit: &Delta;t<sub>chosen</sub> / &Delta;t<sub>needed</sub></strong>
-          <span style="color:var(--ink-subtle);font-size:0.78rem;">shaded band = min–max over orbital phase &phi; · vertical tick = orbit average · 1× = ideal</span>
-        </div>
-        <div class="band-grid">
-          <div class="band-row">
-            <span class="band-name" style="color:var(--red);">PRS23</span>
-            <div class="band-track">
-              <div class="band-ref-line"></div>
-              <div class="band-bar" id="bandPrs" style="background:var(--red);"></div>
-              <div class="band-tick" id="tickPrs" style="background:var(--red);"></div>
-              <span class="band-arrow-left" id="arrowPrs" style="display:none;">← → 0 (stall)</span>
-            </div>
-            <output class="band-out" id="outPrs" style="color:var(--red);">—</output>
-          </div>
-          <div class="band-row" id="rowPr2">
-            <span class="band-name" style="color:var(--teal);">PAIRWISE</span>
-            <div class="band-track">
-              <div class="band-ref-line"></div>
-              <div class="band-bar" id="bandPr2" style="background:var(--teal);"></div>
-              <div class="band-tick" id="tickPr2" style="background:var(--teal);"></div>
-            </div>
-            <output class="band-out" id="outPr2" style="color:var(--teal);">—</output>
-          </div>
-        </div>
-        <div class="band-axis-ticks">
-          <span></span>
-          <div class="band-ticks-inner">
-            <span style="left:0%;transform:none;">0.01×</span>
-            <span class="tick-minor" style="left:22.22%;">0.1×</span>
-            <span style="left:44.44%;font-weight:700;color:var(--ink);">1×</span>
-            <span class="tick-minor" style="left:66.67%;">10×</span>
-            <span style="left:88.89%;">100×</span>
-          </div>
-          <span></span>
-        </div>
-      </div>
-
-      <!-- 2-ROW STEP-PLACEMENT CANVAS -->
-      <figure class="viz-fig">
-        <div class="canvas-frame">
-          <canvas id="stepExplorerCanvas" role="img" aria-label="Lab frame free-fall view above side-by-side step placement comparison between PRS23 and PAIRWISE (PR 2)."></canvas>
-        </div>
-        <div class="html-legend">
-          <span class="leg-item"><span class="dot-sw" style="background:#475569;"></span>Binary bodies (neutral grey)</span>
-          <span class="leg-item"><span class="dot-sw" style="background:#b45309;"></span>Common a<sub>ext</sub> (orange)</span>
-          <span class="leg-item"><span class="dot-sw" style="background:#1d4ed8;"></span>Internal pull a<sub>body</sub> (blue)</span>
-          <span class="leg-item"><span class="line-sw"></span>True relative orbit</span>
-          <span class="leg-item"><span class="dot-sw" style="background:#b91c1c;"></span>PRS23 step dots &amp; chords</span>
-          <span class="leg-item"><span class="dot-sw" style="background:#0f766e;"></span>PAIRWISE (PR 2) step dots &amp; chords</span>
-        </div>
-        <figcaption class="live-cap" id="explorerCaption">—</figcaption>
-      </figure>
-    </div>
-
-    <!-- SUB-WIDGETS: TRAJECTORY UNBINDING + REAL-SYSTEM RULER -->
-    <div class="subwidget-stack">
-      <div class="card">
-        <div class="widget-head">
-          <div>
-            <h3>Orbital Stability and Relative Energy Error (Synced to &rho;)</h3>
-          </div>
-          <div class="btn-row">
-            <span class="toy-badge">Illustrative RK4 integrator · exact IAS15 criteria</span>
-            <button type="button" class="pill-btn small" id="restartUnbindBtn">Restart orbit</button>
-          </div>
-        </div>
-        <div class="canvas-frame">
-          <canvas id="unbindCanvas" role="img" aria-label="Side-by-side relative trajectory and orbital energy drift showing PRS23 unbinding at large rho while PAIRWISE stays bound."></canvas>
-        </div>
-        <div class="html-legend" style="justify-content:space-between;">
-          <div style="display:flex;gap:1rem;flex-wrap:wrap;">
-            <span class="leg-item"><span class="line-sw"></span>True circular orbit</span>
-            <span class="leg-item"><span class="dot-sw" style="background:#b91c1c;"></span>PRS23-stepped trace</span>
-            <span class="leg-item"><span class="dot-sw" style="background:#0f766e;"></span>PAIRWISE-stepped trace</span>
-          </div>
-          <span id="unbindStatus" style="font-family:var(--font-mono);font-size:0.78rem;">—</span>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="widget-head">
-          <h3>Astrophysical Binaries on the Acceleration-Ratio Axis</h3>
-          <span class="toy-badge">Click any system to load &rho; · a<sub>ext</sub>/a<sub>bin</sub> = 3<sup>&minus;2/3</sup> f<sup>2</sup> (M/m)<sup>1/3</sup></span>
-        </div>
-        <div class="ruler-wrap">
-          <svg id="rulerSvg" viewBox="0 0 820 168" role="img" aria-label="Logarithmic ruler of astrophysical binary systems from rho = 10^-4 to 10^6"></svg>
-        </div>
-        <div class="ruler-info" id="rulerInfo">
-          Hover or click any system to inspect its mass, separation, and Hill fraction <em>f</em> = <em>a</em> / <em>r</em><sub>Hill</sub>, and load its &rho; into the explorer above. Real systems use the mutual acceleration <em>a</em><sub>bin</sub> = <em>Gm</em><sub>tot</sub>/<em>r</em><sup>2</sup>, which matches the per-body value when one component dominates and is twice it for equal masses.
-        </div>
+      <div class="ruler-info" id="rulerInfo">
+        Hover or click any system to inspect its mass, separation, and Hill fraction <em>f</em> = <em>a</em> / <em>r</em><sub>Hill</sub>. Real systems are plotted using the mutual relative acceleration <em>a</em><sub>bin</sub> = <em>Gm</em><sub>tot</sub>/<em>r</em><sup>2</sup>, which matches the per-body acceleration <em>a</em><sub>body</sub> on the lighter component when <em>q</em> &ll; 1 and is twice <em>a</em><sub>body</sub> for equal masses.
       </div>
     </div>
 
@@ -2326,21 +1985,6 @@ function createAnimLoop(canvas, stepFn) {
   };
 }
 
-// Shared reactive physics state (direct Newtonian gravity)
-const appState = {
-  rho: 230, // a_ext / a_body (0 for isolated; 1 for exact cancellation)
-  listeners: []
-};
-function subscribeState(fn) { appState.listeners.push(fn); }
-function setAppState(patch, syncHash = false) {
-  Object.assign(appState, patch);
-  appState.listeners.forEach(fn => fn(appState));
-  if (syncHash) {
-    const rStr = appState.rho === 0 ? '0' : (appState.rho < 0.1 ? String(Number(appState.rho.toPrecision(2))) : appState.rho < 10 ? appState.rho.toFixed(2) : Math.round(appState.rho));
-    history.replaceState(null, '', `#freefall?rho=${rStr}`);
-  }
-}
-
 // ========================
 // 1. FROZEN REBOUND 2x2 INTERACTIVE BENCHMARK PLOT
 // ========================
@@ -2531,7 +2175,7 @@ function drawBenchPlot(ctxInfo) {
       if (p.ecc === '0.0' && p.kind === 'err') {
         if (benchVisible.PRS23) {
           ctx.fillStyle = COLORS.red;
-          ctx.fillText('PRS23 unbinds', xToPx(p, 3.3), yToPx(1.1));
+          ctx.fillText('PRS23 err > 10²', xToPx(p, 3.1), yToPx(1.1));
         }
         if (benchVisible.GLOBAL) {
           ctx.fillStyle = COLORS.green;
@@ -2758,116 +2402,10 @@ document.querySelectorAll('#benchLegend .legend-pill').forEach(btn => {
 });
 
 // ========================
-// 2. DIRECT-GRAVITY FREE-FALL EXPLORER (PRS23 vs PAIRWISE)
+// 2. ASTROPHYSICAL BINARY ACCELERATION-RATIO RULER
 // ========================
-function tauPRS23(rho, phi) {
-  const ax = rho - Math.cos(phi);
-  const ay = -Math.sin(phi);
-  const y2 = Math.hypot(ax, ay);
-  if (y2 === 0) return 0;
-  return Math.sqrt((2 * y2 * y2) / (1 + y2));
-}
-function tauA85(rho, phi) {
-  const ax = rho - Math.cos(phi);
-  const ay = -Math.sin(phi);
-  const y2 = Math.hypot(ax, ay);
-  return Math.sqrt((y2 + 1) / 2);
-}
-function tauPR2(rho, phi) {
-  const prs = tauPRS23(rho, phi);
-  const a85f = Math.sqrt(0.25) * tauA85(rho, phi);
-  const single = Math.max(prs, a85f);
-  const pair = 1.0; // exact mutual gravity timescale on circular binary
-  return Math.min(single, pair);
-}
-
-const ETA_STEP = (2 * Math.PI) / 22;
-
-function phaseStats(rho, fn) {
-  let mn = Infinity, mx = 0, sum = 0;
-  const N = 180;
-  for (let i = 0; i < N; i++) {
-    const phi = (i / N) * 2 * Math.PI;
-    const v = fn(rho, phi);
-    if (v < mn) mn = v;
-    if (v > mx) mx = v;
-    sum += v;
-  }
-  return { min: mn, max: mx, avg: sum / N };
-}
-
-const sliderEl = document.getElementById('aextSlider');
-const ratioReadout = document.getElementById('ratioReadout');
-const presetBtns = document.querySelectorAll('#presetRow .pill-btn');
-const stepCanvas = document.getElementById('stepExplorerCanvas');
-const explorerCap = document.getElementById('explorerCaption');
-const pauseBtn = document.getElementById('pauseBtn');
-
-const stepGetCtx = setupHiDPI(stepCanvas, (info) => drawStepExplorer(0, info));
-let labTime = 0;
-
-const explorerAnim = {
-  simPhi: -Math.PI * 0.85,
-  prs: { pts: [], nextPhi: 0, stalled: false, totalSteps: 0 },
-  right: { pts: [], nextPhi: 0, stalled: false, totalSteps: 0 },
-  stallHold: 0
-};
-
-function stepTauFor(mode, rho, phi) {
-  return mode === 'PRS23' ? tauPRS23(rho, phi) : tauPR2(rho, phi);
-}
-
-function advanceTrackTo(track, targetPhi, mode, rho) {
-  const maxKeep = track.stalled ? 64 : 32;
-  let guard = 0;
-  while (track.nextPhi <= targetPhi && !track.stalled && guard < 80) {
-    guard++;
-    const curPhi = track.nextPhi;
-    track.pts.push(curPhi);
-    track.totalSteps++;
-    const tau = stepTauFor(mode, rho, curPhi);
-    const dphi = ETA_STEP * tau;
-    if (dphi < 0.0025 || (Math.abs(rho - 1) < 0.04 && mode === 'PRS23' && track.totalSteps >= 48)) {
-      track.stalled = true;
-      break;
-    }
-    track.nextPhi = curPhi + dphi;
-    if (track.pts.length > maxKeep) track.pts.shift();
-  }
-}
-
-function resetExplorerAnim() {
-  const { rho } = appState;
-  const startPhi = -Math.PI * 0.85;
-  explorerAnim.simPhi = startPhi;
-  explorerAnim.stallHold = 0;
-  labTime = 1.6;
-  explorerAnim.prs = { pts: [], nextPhi: startPhi, stalled: false, totalSteps: 0 };
-  explorerAnim.right = { pts: [], nextPhi: startPhi, stalled: false, totalSteps: 0 };
-
-  const prsAvg = phaseStats(rho, tauPRS23).avg;
-  const prsDphi = ETA_STEP * prsAvg;
-
-  if (Math.abs(rho - 1) < 0.04) {
-    const initEnd = REDUCED_MOTION ? startPhi + Math.PI * 1.4 : startPhi + 0.7;
-    explorerAnim.simPhi = initEnd;
-    advanceTrackTo(explorerAnim.prs, initEnd, 'PRS23', rho);
-    advanceTrackTo(explorerAnim.right, initEnd, 'PR2', rho);
-  } else if (prsDphi > Math.PI) {
-    const initEnd = startPhi + Math.min(prsDphi * 0.65, Math.PI * 1.35);
-    explorerAnim.simPhi = initEnd;
-    advanceTrackTo(explorerAnim.prs, initEnd, 'PRS23', rho);
-    advanceTrackTo(explorerAnim.right, initEnd, 'PR2', rho);
-  } else {
-    const initEnd = REDUCED_MOTION ? startPhi + 2 * Math.PI : startPhi + Math.PI * 1.1;
-    explorerAnim.simPhi = initEnd;
-    advanceTrackTo(explorerAnim.prs, initEnd, 'PRS23', rho);
-    advanceTrackTo(explorerAnim.right, initEnd, 'PR2', rho);
-  }
-}
-
-function fmtRho(r) {
-  if (r === 0) return '0 (isolated)';
+function fmtRatio(r) {
+  if (r === 0) return '0';
   if (r < 0.1) return String(Number(r.toPrecision(2)));
   if (r < 10) return r.toFixed(2).replace(/\.00$/, '');
   if (r < 1000) return Math.round(r).toString();
@@ -2876,581 +2414,15 @@ function fmtRho(r) {
   return (Math.abs(m - 1) < 0.06) ? pow10Label(exp) : `${m.toFixed(1)}×${pow10Label(exp)}`;
 }
 
-function fmtMult(v) {
-  if (v < 0.01) return '→ 0';
-  if (v < 10) return v.toFixed(2) + '×';
-  if (v < 100) return v.toFixed(1) + '×';
-  return Math.round(v) + '×';
-}
-
-function placeBand(barEl, tickEl, arrowEl, outEl, stats) {
-  tickEl.style.display = 'block';
-  const logMin = -2, logMax = 2.5;
-  const toPct = (val) => {
-    const lv = val <= 1e-4 ? logMin : Math.log10(val);
-    return Math.max(0, Math.min(100, ((lv - logMin) / (logMax - logMin)) * 100));
-  };
-  const pMin = toPct(stats.min);
-  const pMax = toPct(stats.max);
-  const pAvg = toPct(stats.avg);
-  barEl.style.left = pMin + '%';
-  barEl.style.width = Math.max(1.2, pMax - pMin) + '%';
-  tickEl.style.left = `calc(${pAvg}% - 1.5px)`;
-  if (arrowEl) {
-    const hitsZero = stats.min < 0.015;
-    arrowEl.style.display = hitsZero ? 'inline' : 'none';
-  }
-  const minStr = fmtMult(stats.min);
-  const maxStr = fmtMult(stats.max);
-  if (stats.min < 0.015) {
-    outEl.textContent = `0 – ${maxStr} (stall)`;
-  } else if (minStr === maxStr || Math.abs(stats.max - stats.min) < 0.04) {
-    outEl.textContent = fmtMult(stats.avg);
-  } else {
-    outEl.textContent = `${minStr} – ${maxStr}`;
-  }
-}
-
-function updateExplorerUI() {
-  const { rho } = appState;
-  ratioReadout.textContent = rho === 1 ? '1.00 (exact cancellation at φ = 0)' : fmtRho(rho);
-  sliderEl.setAttribute('aria-valuetext', `ratio ${fmtRho(rho)}`);
-  sliderEl.value = rho === 0 ? -1 : Math.max(-1, Math.min(6, Math.log10(rho)));
-
-  presetBtns.forEach(btn => {
-    const pr = parseFloat(btn.dataset.rho);
-    const match = (pr === 0 && rho === 0) || (pr > 0 && rho > 0 && Math.abs(Math.log10(rho) - Math.log10(pr)) < 0.04);
-    btn.setAttribute('aria-pressed', String(match));
-  });
-
-  const prsStats = phaseStats(rho, tauPRS23);
-  const pr2Stats = phaseStats(rho, tauPR2);
-
-  placeBand(document.getElementById('bandPrs'), document.getElementById('tickPrs'), document.getElementById('arrowPrs'), document.getElementById('outPrs'), prsStats);
-  const outPr2 = document.getElementById('outPr2');
-  placeBand(document.getElementById('bandPr2'), document.getElementById('tickPr2'), null, outPr2, pr2Stats);
-  if (rho >= 1e5) outPr2.textContent = '1.00× (FP64 floor)';
-
-  resetExplorerAnim();
-
-  const stepsPerOrbit = prsStats.avg > 0 ? (22 / prsStats.avg) : 0;
-  if (rho === 0) {
-    explorerCap.innerHTML = `<strong>Isolated binary (&rho; = 0):</strong> Both <code>PRS23</code> and <code>PAIRWISE</code> place the same 22 evenly spaced steps around the orbit; in isolated systems, <code>PAIRWISE</code> matches <code>PRS23</code> step-for-step.`;
-  } else if (Math.abs(rho - 1) < 0.04) {
-    explorerCap.innerHTML = `<strong>Zero-acceleration crossing (&rho; = 1):</strong> At &phi; = 0, external and internal accelerations cancel (‖<strong>y</strong><sup>(2)</sup>‖ = 0), shrinking <code>PRS23</code>'s step by ~0.6&times; per step in a geometric Zeno stall. <code>PAIRWISE</code> (with its <code>0.25&middot;A85</code> floor) crosses cleanly without stalling.`;
-  } else if (rho < 10) {
-    explorerCap.innerHTML = `<strong>Moderate external field (&rho; = ${fmtRho(rho)}):</strong> <code>PRS23</code>'s step oscillates from ${fmtMult(prsStats.min)} to ${fmtMult(prsStats.max)} over one orbit (~${stepsPerOrbit.toFixed(1)} steps/orbit). <code>PAIRWISE</code> evaluates relative mutual gravity and maintains 22 steps/orbit.`;
-  } else {
-    const spoStr = stepsPerOrbit < 1 ? `1 step every ${(1 / stepsPerOrbit).toFixed(1)} orbits` : `${stepsPerOrbit.toFixed(1)} steps/orbit`;
-    const multRange = fmtMult(prsStats.min) === fmtMult(prsStats.max) ? fmtMult(prsStats.avg) : `${fmtMult(prsStats.min)}–${fmtMult(prsStats.max)}`;
-    explorerCap.innerHTML = `<strong>Strong external field (&rho; = ${fmtRho(rho)}):</strong> <code>PRS23</code> inflates &Delta;<em>t</em> by ${multRange} (${spoStr}; resolving the orbit requires &gtrsim; 20), skipping across the orbit in a single step. <code>PAIRWISE</code> uses relative mutual gravity and maintains 22 steps/orbit${rho >= 1e5 ? ' (bounded only by FP64 coordinate cancellation).' : '.'}`;
-  }
-
-  drawStepExplorer(0);
-}
-
-function drawStepExplorer(dt, ctxInfo) {
-  const { w, h, ctx } = ctxInfo || stepGetCtx();
-  if (!ctx || w < 10 || h < 10) return;
-  ctx.clearRect(0, 0, w, h);
-
-  const { rho } = appState;
-  const speed = 1.25;
-  if (dt > 0) {
-    if (explorerAnim.prs.stalled) {
-      explorerAnim.stallHold += dt;
-      explorerAnim.simPhi += dt * speed;
-      advanceTrackTo(explorerAnim.right, explorerAnim.simPhi, 'PR2', rho);
-      if (explorerAnim.stallHold > 5.0) {
-        resetExplorerAnim();
-      }
-    } else {
-      explorerAnim.simPhi += dt * speed;
-      advanceTrackTo(explorerAnim.prs, explorerAnim.simPhi, 'PRS23', rho);
-      advanceTrackTo(explorerAnim.right, explorerAnim.simPhi, 'PR2', rho);
-    }
-  }
-
-  const labPhase = explorerAnim.simPhi;
-  labTime += dt;
-
-  const narrow = w < 500;
-  const labH = narrow ? 114 : 104;
-  ctx.fillStyle = '#f8f7f3';
-  ctx.fillRect(0, 0, w, labH);
-  ctx.strokeStyle = COLORS.border;
-  ctx.lineWidth = 1;
-  ctx.beginPath(); ctx.moveTo(0, labH); ctx.lineTo(w, labH); ctx.stroke();
-
-  ctx.fillStyle = COLORS.subtle;
-  ctx.font = '700 10.5px ui-monospace, monospace';
-  ctx.textAlign = 'left';
-  ctx.fillText('LAB FRAME (INERTIAL)', 14, 17);
-  ctx.fillStyle = COLORS.muted;
-  ctx.font = '500 10.5px -apple-system, sans-serif';
-  const labSub = rho === 0
-    ? 'aₑₓₜ = 0 · isolated binary'
-    : (narrow ? 'equal aₑₓₜ → accelerates together (x ∝ ½at²)' : 'equal constant aₑₓₜ on both bodies → pair accelerates right together (x ∝ ½aₑₓₜt²)');
-  if (narrow) {
-    ctx.textAlign = 'left';
-    ctx.fillText(labSub, 14, 31);
-  } else {
-    ctx.textAlign = 'right';
-    ctx.fillText(labSub, w - 14, 17);
-  }
-
-  const ly = narrow ? 72 : 60;
-  let lx = w * 0.5;
-  if (rho > 0) {
-    const startX = 44;
-    const endX = Math.max(150, w - 115);
-    const span = endX - startX;
-    const aVis = Math.min(240, 44 + 32 * Math.log10(Math.max(1, rho) * 1.5));
-    const cycleT = Math.sqrt((2 * span) / aVis);
-    const tCur = labTime % cycleT;
-    lx = startX + 0.5 * aVis * tCur * tCur;
-
-    const nStrobe = 7;
-    const dtStrobe = cycleT / nStrobe;
-    ctx.strokeStyle = 'rgba(180, 83, 9, 0.22)';
-    ctx.lineWidth = 1.2;
-    ctx.setLineDash([2, 3]);
-    ctx.beginPath(); ctx.moveTo(startX, ly); ctx.lineTo(lx, ly); ctx.stroke();
-    ctx.setLineDash([]);
-    for (let k = 0; k <= nStrobe; k++) {
-      const tk = k * dtStrobe;
-      if (tk >= tCur) break;
-      const sx = startX + 0.5 * aVis * tk * tk;
-      ctx.fillStyle = 'rgba(180, 83, 9, 0.38)';
-      ctx.beginPath(); ctx.arc(sx, ly, 2.6, 0, Math.PI * 2); ctx.fill();
-    }
-  }
-  const lrad = 21;
-  const b1x = lx + Math.cos(labPhase) * lrad, b1y = ly + Math.sin(labPhase) * lrad;
-  const b2x = lx - Math.cos(labPhase) * lrad, b2y = ly - Math.sin(labPhase) * lrad;
-
-  ctx.strokeStyle = '#cbd5e1';
-  ctx.lineWidth = 1.2;
-  ctx.beginPath(); ctx.moveTo(b1x, b1y); ctx.lineTo(b2x, b2y); ctx.stroke();
-
-  function drawArrow(x0, y0, dx, dy, color, lw) {
-    const len = Math.hypot(dx, dy);
-    if (len < 2) return;
-    const x1 = x0 + dx, y1 = y0 + dy;
-    const ux = dx / len, uy = dy / len;
-    ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = lw;
-    ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(x1, y1);
-    ctx.lineTo(x1 - ux * 6.5 - uy * 3.5, y1 - uy * 6.5 + ux * 3.5);
-    ctx.lineTo(x1 - ux * 6.5 + uy * 3.5, y1 - uy * 6.5 - ux * 3.5);
-    ctx.closePath(); ctx.fill();
-  }
-
-  const extArrow = rho === 0 ? 0 : Math.min(76, 16 + 10.5 * Math.log10(Math.max(0.5, rho) * 2));
-  const intArrow = 13;
-  drawArrow(b1x, b1y, -Math.cos(labPhase) * intArrow, -Math.sin(labPhase) * intArrow, COLORS.accent, 1.8);
-  drawArrow(b2x, b2y, Math.cos(labPhase) * intArrow, Math.sin(labPhase) * intArrow, COLORS.accent, 1.8);
-  if (extArrow > 0) {
-    drawArrow(b1x + 5, b1y, extArrow, 0, COLORS.amber, 2.0);
-    drawArrow(b2x + 5, b2y, extArrow, 0, COLORS.amber, 2.0);
-  }
-  [ [b1x, b1y], [b2x, b2y] ].forEach(([bx, by]) => {
-    ctx.fillStyle = '#475569';
-    ctx.beginPath(); ctx.arc(bx, by, 5.2, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.2; ctx.stroke();
-  });
-
-  const twoCols = w >= 500;
-  const subY = labH;
-  const subH = h - labH;
-  const halfW = twoCols ? w / 2 : w;
-  const panelH = twoCols ? subH : subH / 2;
-
-  if (twoCols) {
-    ctx.strokeStyle = COLORS.border;
-    ctx.beginPath(); ctx.moveTo(halfW, subY); ctx.lineTo(halfW, h); ctx.stroke();
-  } else {
-    ctx.strokeStyle = COLORS.border;
-    ctx.beginPath(); ctx.moveTo(0, subY + panelH); ctx.lineTo(w, subY + panelH); ctx.stroke();
-  }
-
-  function formatStepsPerOrbit(val) {
-    if (val < 1) return val.toFixed(2) + ' steps/orbit';
-    if (val < 10) return val.toFixed(1) + ' steps/orbit';
-    return Math.round(val) + ' steps/orbit';
-  }
-
-  function drawOrbitPanel(px, py, pw, ph, title, color, track, isPrs) {
-    ctx.fillStyle = COLORS.ink;
-    ctx.font = '700 11.5px -apple-system, sans-serif';
-    ctx.textAlign = 'left';
-    ctx.fillText(title, px + 14, py + 20);
-
-    const stats = isPrs ? phaseStats(rho, tauPRS23) : { avg: 1.0 };
-    const spoVal = 22 / Math.max(1e-6, stats.avg);
-    const spoText = (isPrs && (track.stalled || Math.abs(rho - 1) < 0.04))
-      ? (track.stalled ? `STALLED (${track.totalSteps}+ steps)` : `stalling (${track.totalSteps} steps)`)
-      : formatStepsPerOrbit(spoVal);
-
-    ctx.textAlign = 'right';
-    ctx.font = '700 11.5px ui-monospace, monospace';
-    ctx.fillStyle = (isPrs && (track.stalled || Math.abs(rho - 1) < 0.04 || spoVal < 10)) ? COLORS.red : color;
-    ctx.fillText(spoText, px + pw - 14, py + 20);
-    ctx.font = '500 10px -apple-system, sans-serif';
-    ctx.fillStyle = COLORS.subtle;
-    ctx.fillText('needs ≳ 20', px + pw - 14, py + 33);
-
-    const cx = px + pw * 0.5;
-    const cy = py + ph * 0.56;
-    const rad = Math.min(pw * 0.30, ph * 0.32, 72);
-
-    ctx.strokeStyle = '#cbd5e1';
-    ctx.lineWidth = 1.5;
-    ctx.setLineDash([4, 4]);
-    ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2); ctx.stroke();
-    ctx.setLineDash([]);
-
-    ctx.fillStyle = '#94a3b8';
-    ctx.beginPath(); ctx.arc(cx, cy, 2.5, 0, Math.PI * 2); ctx.fill();
-
-    if (isPrs && Math.abs(rho - 1) < 0.04) {
-      const zx = cx + rad, zy = cy;
-      ctx.strokeStyle = COLORS.red;
-      ctx.lineWidth = 1.6;
-      ctx.beginPath(); ctx.arc(zx, zy, 9, 0, Math.PI * 2); ctx.stroke();
-      ctx.fillStyle = COLORS.red;
-      ctx.font = '700 10px ui-monospace, monospace';
-      ctx.textAlign = 'left';
-      ctx.fillText('‖y⁽²⁾‖ = 0', Math.min(px + pw - 74, zx + 11), zy - 2);
-      ctx.font = '500 9.5px -apple-system, sans-serif';
-      ctx.fillText('Zeno stall', Math.min(px + pw - 74, zx + 11), zy + 10);
-    }
-
-    const stepDphi = ETA_STEP * stats.avg;
-    const isSparse = isPrs && !track.stalled && stepDphi > Math.PI;
-
-    let visPts = track.stalled
-      ? track.pts
-      : track.pts.filter(phi => explorerAnim.simPhi - phi <= 2 * Math.PI);
-    if (visPts.length === 0 && track.pts.length > 0) {
-      visPts = [track.pts[track.pts.length - 1]];
-    }
-
-    if (isSparse && visPts.length > 0) {
-      const lastPhi = visPts[visPts.length - 1];
-      const swept = Math.max(0, explorerAnim.simPhi - lastPhi);
-      if (swept > 0.02) {
-        ctx.strokeStyle = 'rgba(185, 28, 28, 0.32)';
-        ctx.lineWidth = 6;
-        ctx.beginPath();
-        ctx.arc(cx, cy, rad, lastPhi, lastPhi + Math.min(swept, 2 * Math.PI - 0.04));
-        ctx.stroke();
-      }
-      const x0 = cx + Math.cos(lastPhi) * rad, y0 = cy + Math.sin(lastPhi) * rad;
-      const x1 = cx + Math.cos(explorerAnim.simPhi) * rad, y1 = cy + Math.sin(explorerAnim.simPhi) * rad;
-      ctx.strokeStyle = color;
-      ctx.globalAlpha = 0.45;
-      ctx.lineWidth = 1.6;
-      ctx.setLineDash([4, 3]);
-      ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.globalAlpha = 1;
-
-      ctx.fillStyle = color;
-      ctx.beginPath(); ctx.arc(x0, y0, 4.8, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.5; ctx.stroke();
-
-      const orbitsPerStep = stepDphi / (2 * Math.PI);
-      const skipLbl = orbitsPerStep < 1.05
-        ? `1 step skips ${Math.round(stepDphi * 180 / Math.PI)}°`
-        : `1 step skips ${orbitsPerStep < 10 ? orbitsPerStep.toFixed(1) : Math.round(orbitsPerStep)} orbits`;
-      ctx.fillStyle = COLORS.red;
-      ctx.font = '700 10px ui-monospace, monospace';
-      ctx.textAlign = 'center';
-      ctx.fillText(skipLbl, cx, cy - 8);
-      ctx.fillStyle = COLORS.muted;
-      ctx.font = '500 9.5px -apple-system, sans-serif';
-      ctx.fillText('(no intermediate steps)', cx, cy + 7);
-    } else {
-      if (visPts.length >= 2) {
-        ctx.strokeStyle = color;
-        ctx.lineWidth = 1.9;
-        for (let i = 1; i < visPts.length; i++) {
-          const ageAlpha = 0.22 + 0.68 * (i / (visPts.length - 1));
-          ctx.globalAlpha = ageAlpha;
-          const x0 = cx + Math.cos(visPts[i - 1]) * rad, y0 = cy + Math.sin(visPts[i - 1]) * rad;
-          const x1 = cx + Math.cos(visPts[i]) * rad, y1 = cy + Math.sin(visPts[i]) * rad;
-          ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
-        }
-        ctx.globalAlpha = 1;
-      }
-
-      visPts.forEach((phi, idx) => {
-        const x = cx + Math.cos(phi) * rad;
-        const y = cy + Math.sin(phi) * rad;
-        const isLast = idx === visPts.length - 1;
-        ctx.fillStyle = color;
-        ctx.globalAlpha = 0.35 + 0.65 * ((idx + 1) / Math.max(1, visPts.length));
-        ctx.beginPath(); ctx.arc(x, y, isLast ? 4.4 : 3.0, 0, Math.PI * 2); ctx.fill();
-      });
-      ctx.globalAlpha = 1;
-    }
-
-    const phAngle = (isPrs && track.stalled) ? (visPts.length ? visPts[visPts.length - 1] : -0.02) : explorerAnim.simPhi;
-    const hx = cx + Math.cos(phAngle) * rad;
-    const hy = cy + Math.sin(phAngle) * rad;
-    ctx.strokeStyle = COLORS.ink;
-    ctx.lineWidth = 1.8;
-    ctx.beginPath(); ctx.arc(hx, hy, 6.2, 0, Math.PI * 2); ctx.stroke();
-  }
-
-  drawOrbitPanel(0, subY, halfW, panelH, 'PRS23 (2024 default)', COLORS.red, explorerAnim.prs, true);
-  drawOrbitPanel(twoCols ? halfW : 0, twoCols ? subY : subY + panelH, halfW, panelH, 'PAIRWISE (PR 2)', COLORS.teal, explorerAnim.right, false);
-}
-
-const stepLoop = createAnimLoop(stepCanvas, (dt) => drawStepExplorer(dt));
-if (!REDUCED_MOTION) stepLoop.start();
-
-pauseBtn.addEventListener('click', () => {
-  if (stepLoop.isPaused()) {
-    stepLoop.start();
-    unbindLoop.start();
-    pauseBtn.textContent = 'Pause';
-    pauseBtn.setAttribute('aria-pressed', 'false');
-  } else {
-    stepLoop.pause();
-    unbindLoop.pause();
-    pauseBtn.textContent = 'Play';
-    pauseBtn.setAttribute('aria-pressed', 'true');
-  }
-});
-
-sliderEl.addEventListener('input', () => {
-  const val = Math.pow(10, parseFloat(sliderEl.value));
-  setAppState({ rho: val }, true);
-});
-presetBtns.forEach(btn => {
-  btn.addEventListener('click', () => {
-    setAppState({ rho: parseFloat(btn.dataset.rho) }, true);
-  });
-});
-
-// ========================
-// 2B. TRAJECTORY UNBINDING TOY INTEGRATOR
-// ========================
-const unbindCanvas = document.getElementById('unbindCanvas');
-const unbindStatus = document.getElementById('unbindStatus');
-const unbindGetCtx = setupHiDPI(unbindCanvas, (info) => drawUnbind(info));
-
-const toySim = { prs: null, right: null, accum: 0 };
-
-function makeBodyState() {
-  return { x: 1, y: 0, vx: 0, vy: 1, t: 0, trail: [[1, 0]], eLog: [[0, -14]], unbound: false, stalled: false };
-}
-
-function rk4Step(s, h) {
-  function acc(x, y) {
-    const r2 = x * x + y * y;
-    const r3 = Math.pow(Math.max(1e-6, r2), 1.5);
-    return [-x / r3, -y / r3];
-  }
-  const [ax1, ay1] = acc(s.x, s.y);
-  const k1x = s.vx, k1y = s.vy, k1vx = ax1, k1vy = ay1;
-
-  const [ax2, ay2] = acc(s.x + 0.5 * h * k1x, s.y + 0.5 * h * k1y);
-  const k2x = s.vx + 0.5 * h * k1vx, k2y = s.vy + 0.5 * h * k1vy, k2vx = ax2, k2vy = ay2;
-
-  const [ax3, ay3] = acc(s.x + 0.5 * h * k2x, s.y + 0.5 * h * k2y);
-  const k3x = s.vx + 0.5 * h * k2vx, k3y = s.vy + 0.5 * h * k2vy, k3vx = ax3, k3vy = ay3;
-
-  const [ax4, ay4] = acc(s.x + h * k3x, s.y + h * k3y);
-  const k4x = s.vx + h * k3vx, k4y = s.vy + h * k3vy, k4vx = ax4, k4vy = ay4;
-
-  s.x += (h / 6) * (k1x + 2 * k2x + 2 * k3x + k4x);
-  s.y += (h / 6) * (k1y + 2 * k2y + 2 * k3y + k4y);
-  s.vx += (h / 6) * (k1vx + 2 * k2vx + 2 * k3vx + k4vx);
-  s.vy += (h / 6) * (k1vy + 2 * k2vy + 2 * k3vy + k4vy);
-  s.t += h;
-
-  const r = Math.hypot(s.x, s.y);
-  const v2 = s.vx * s.vx + s.vy * s.vy;
-  const E0 = -0.5;
-  const E = 0.5 * v2 - 1 / Math.max(1e-6, r);
-  const relE = Math.max(1e-14, Math.abs((E - E0) / E0));
-  if (E >= 0 || r > 6.5) s.unbound = true;
-  s.trail.push([s.x, s.y]);
-  if (s.trail.length > 260) s.trail.shift();
-  s.eLog.push([s.t / (2 * Math.PI), Math.log10(relE)]);
-  if (s.eLog.length > 260) s.eLog.shift();
-}
-
-function resetToySim() {
-  toySim.prs = makeBodyState();
-  toySim.right = makeBodyState();
-  toySim.accum = 0;
-  if (REDUCED_MOTION) {
-    for (let i = 0; i < 90; i++) advanceToySim(0.05);
-  }
-  drawUnbind();
-}
-
-function advanceToySim(dt) {
-  if (!toySim.prs) return;
-  const { rho } = appState;
-  const maxOrbits = 6;
-  const simRate = 2.6;
-  toySim.accum += dt * simRate;
-
-  const hRight = 0.14;
-  while (toySim.right.t < toySim.accum && toySim.right.t < maxOrbits * 2 * Math.PI) {
-    rk4Step(toySim.right, hRight);
-  }
-
-  let guard = 0;
-  while (toySim.prs.t < toySim.accum && toySim.prs.t < maxOrbits * 2 * Math.PI && !toySim.prs.unbound && !toySim.prs.stalled && guard < 12) {
-    guard++;
-    const phi = Math.atan2(toySim.prs.y, toySim.prs.x);
-    const tau = tauPRS23(rho, phi);
-    const hPrs = Math.min(1.65, 0.14 * tau);
-    if (hPrs < 0.002) { toySim.prs.stalled = true; break; }
-    rk4Step(toySim.prs, hPrs);
-  }
-
-  if (toySim.accum > maxOrbits * 2 * Math.PI + 1.5 && !REDUCED_MOTION) {
-    resetToySim();
-    return;
-  }
-  drawUnbind();
-}
-
-function drawUnbind(ctxInfo) {
-  const { w, h, ctx } = ctxInfo || unbindGetCtx();
-  if (!ctx || w < 10 || h < 10 || !toySim.prs) return;
-  ctx.clearRect(0, 0, w, h);
-
-  const twoCols = w >= 520;
-  const leftW = twoCols ? w * 0.48 : w;
-  const rightX = twoCols ? leftW : 0;
-  const rightW = twoCols ? w - leftW : w;
-  const leftH = twoCols ? h : h * 0.55;
-  const rightY = twoCols ? 0 : leftH;
-  const rightH = twoCols ? h : h - leftH;
-
-  if (twoCols) {
-    ctx.strokeStyle = COLORS.border;
-    ctx.beginPath(); ctx.moveTo(leftW, 0); ctx.lineTo(leftW, h); ctx.stroke();
-  }
-
-  const cx = leftW * 0.5, cy = leftH * 0.54;
-  const scale = Math.min(leftW, leftH) * 0.24;
-
-  ctx.fillStyle = COLORS.ink;
-  ctx.font = '700 11px -apple-system, sans-serif';
-  ctx.textAlign = 'left';
-  ctx.fillText('Co-moving Relative Orbit', 12, 18);
-
-  ctx.strokeStyle = '#cbd5e1';
-  ctx.lineWidth = 1.4;
-  ctx.setLineDash([4, 4]);
-  ctx.beginPath(); ctx.arc(cx, cy, scale, 0, Math.PI * 2); ctx.stroke();
-  ctx.setLineDash([]);
-
-  ctx.fillStyle = '#64748b';
-  ctx.beginPath(); ctx.arc(cx, cy, 4, 0, Math.PI * 2); ctx.fill();
-
-  function drawTrail(sim, color, lw) {
-    if (sim.trail.length < 2) return;
-    ctx.strokeStyle = color; ctx.lineWidth = lw;
-    ctx.beginPath();
-    sim.trail.forEach(([x, y], i) => {
-      const px = cx + x * scale, py = cy + y * scale;
-      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-    });
-    ctx.stroke();
-    const last = sim.trail[sim.trail.length - 1];
-    ctx.fillStyle = color;
-    ctx.beginPath(); ctx.arc(cx + last[0] * scale, cy + last[1] * scale, 4.2, 0, Math.PI * 2); ctx.fill();
-  }
-  ctx.save();
-  ctx.beginPath(); ctx.rect(0, 0, leftW, leftH); ctx.clip();
-  drawTrail(toySim.right, COLORS.teal, 2.0);
-  drawTrail(toySim.prs, COLORS.red, 2.0);
-  ctx.restore();
-
-  const pL = rightX + 46, pR = rightX + rightW - 14, pT = rightY + 28, pB = rightY + rightH - 28;
-  const pw = pR - pL, ph = pB - pT;
-  ctx.fillStyle = COLORS.ink;
-  ctx.font = '700 11px -apple-system, sans-serif';
-  ctx.textAlign = 'left';
-  ctx.fillText('Relative Energy Error log₁₀|ΔE / E₀|', pL, pT - 10);
-
-  ctx.fillStyle = '#ffffff';
-  ctx.fillRect(pL, pT, pw, ph);
-  ctx.strokeStyle = '#d8d5cc';
-  ctx.strokeRect(pL, pT, pw, ph);
-
-  const eMin = -12, eMax = 1.5;
-  const ex = (orb) => pL + (Math.min(6, orb) / 6) * pw;
-  const ey = (le) => pT + ph - ((Math.max(eMin, Math.min(eMax, le)) - eMin) / (eMax - eMin)) * ph;
-
-  const unbY = ey(0);
-  ctx.strokeStyle = 'rgba(185,28,28,0.45)';
-  ctx.setLineDash([4, 3]);
-  ctx.beginPath(); ctx.moveTo(pL, unbY); ctx.lineTo(pR, unbY); ctx.stroke();
-  ctx.setLineDash([]);
-  ctx.fillStyle = COLORS.red;
-  ctx.font = '600 9.5px ui-monospace, monospace';
-  ctx.textAlign = 'right';
-  ctx.fillText('E ≥ 0 (unbound)', pR - 4, unbY - 4);
-
-  ctx.fillStyle = COLORS.subtle;
-  [-12, -8, -4, 0].forEach(v => {
-    const yy = ey(v);
-    ctx.fillText(pow10Label(v), pL - 5, yy + 3);
-  });
-  [0, 2, 4, 6].forEach(o => {
-    ctx.textAlign = o === 6 ? 'right' : 'center';
-    ctx.fillText(o === 6 ? '6 orbits' : String(o), ex(o), pB + 14);
-  });
-
-  function drawELine(sim, color) {
-    if (sim.eLog.length < 2) return;
-    ctx.strokeStyle = color; ctx.lineWidth = 2;
-    ctx.beginPath();
-    sim.eLog.forEach(([o, le], i) => {
-      if (i === 0) ctx.moveTo(ex(o), ey(le)); else ctx.lineTo(ex(o), ey(le));
-    });
-    ctx.stroke();
-  }
-  drawELine(toySim.right, COLORS.teal);
-  drawELine(toySim.prs, COLORS.red);
-
-  if (toySim.prs.unbound) {
-    unbindStatus.innerHTML = `<span style="color:var(--red);font-weight:700;">PRS23 unbound at ${(toySim.prs.t / (2 * Math.PI)).toFixed(1)} orbits</span> · PAIRWISE bound`;
-  } else if (toySim.prs.stalled) {
-    unbindStatus.innerHTML = `<span style="color:var(--red);font-weight:700;">PRS23 stalled near ‖y⁽²⁾‖ = 0</span> · PAIRWISE running`;
-  } else {
-    unbindStatus.textContent = `Orbit ${(toySim.right.t / (2 * Math.PI)).toFixed(1)} / 6.0`;
-  }
-}
-
-const unbindLoop = createAnimLoop(unbindCanvas, (dt) => advanceToySim(dt));
-if (!REDUCED_MOTION) unbindLoop.start();
-document.getElementById('restartUnbindBtn').addEventListener('click', resetToySim);
-
-// ========================
-// 2C. REAL-SYSTEM RHO RULER
-// ========================
 const REAL_SYSTEMS = [
-  { name: 'Pluto–Charon',        rho: 0.0015, row: 0, anchor: 'middle', dx: 0,  desc: 'a = 19,600 km at 39.5 AU (f = a/r_Hill ≈ 0.0025). Tightly bound; external solar pull is negligible.' },
-  { name: 'Jupiter–Europa',      rho: 0.00078, row: 2, anchor: 'end', dx: 5,  desc: 'a = 671,000 km at 5.2 AU (f ≈ 0.013). Internal jovian gravity dominates solar acceleration.' },
-  { name: 'Earth–Moon',          rho: 2.2,    row: 1, anchor: 'start', dx: -5,  desc: 'a = 384,400 km at 1 AU (f ≈ 0.26). Solar pull exceeds Earth\'s pull by 2.2× — mild PRS23 inflation.' },
-  { name: 'Didymos (mean)',      rho: 87,     row: 2, anchor: 'middle', dx: 0,  desc: 'GM ≈ 36 m³ s⁻², a = 1.19 km, d = 1.64 AU. Mean solar pull is ~87× mutual pull.' },
-  { name: 'Didymos (peri.)',     rho: 230,    row: 0, anchor: 'middle', dx: 0,  desc: 'At perihelion (q = 1.01 AU), solar pull reaches ~230× mutual pull (ρ ≈ 230 on Dimorphos) — PRS23 inflates Δt ~21× (≈ √(2ρ)).' },
-  { name: 'Patroclus–Menoetius', rho: 1.1,    row: 0, anchor: 'middle', dx: 0,  desc: 'Near-equal-mass Jupiter Trojan binary (a ≈ 685 km, d = 5.2 AU, f ≈ 0.014). Solar pull is ~1.1× the mutual acceleration, or ~2× the pull on the lighter component: close to the zero-crossing regime.' },
-  { name: 'Wide KBO binary',     rho: 4500,   row: 0, anchor: 'middle', dx: 0,  desc: 'Low-mass cold-classical KBO binary (m ~ 10¹⁵ kg, wide separation f ~ 0.3 at 44 AU). PRS23 unbinds.' },
-  { name: 'Ultra-wide pair',     rho: 120000, row: 1, anchor: 'middle', dx: 0,  desc: 'Very low-mass binary (m ≲ 10¹² kg, f ~ 0.5) or galactic wide binary near the FP64 cancellation floor.' }
+  { name: 'Pluto–Charon',        ratio: 0.0015, row: 0, anchor: 'middle', dx: 0,  desc: 'a = 19,600 km at 39.5 AU (f = a/r_Hill ≈ 0.0025). Tightly bound; external solar pull is negligible.' },
+  { name: 'Jupiter–Europa',      ratio: 0.00078, row: 2, anchor: 'end', dx: 5,  desc: 'a = 671,000 km at 5.2 AU (f ≈ 0.013). Internal jovian gravity dominates solar acceleration.' },
+  { name: 'Earth–Moon',          ratio: 2.2,    row: 1, anchor: 'start', dx: -5,  desc: 'a = 384,400 km at 1 AU (f ≈ 0.26). Solar pull exceeds Earth\'s pull by 2.2× — mild predicted PRS23 timescale inflation.' },
+  { name: 'Didymos (mean)',      ratio: 87,     row: 2, anchor: 'middle', dx: 0,  desc: 'GM ≈ 36 m³ s⁻², a = 1.19 km, d = 1.64 AU. Mean solar pull is ~87× mutual pull.' },
+  { name: 'Didymos (peri.)',     ratio: 230,    row: 0, anchor: 'middle', dx: 0,  desc: 'At perihelion (q = 1.01 AU), solar pull reaches ~230× mutual pull (ρ ≈ 230 on Dimorphos) — predicted PRS23 timescale inflates ~21× (≈ √(2ρ)).' },
+  { name: 'Patroclus–Menoetius', ratio: 1.1,    row: 0, anchor: 'middle', dx: 0,  desc: 'Near-equal-mass Jupiter Trojan binary (a ≈ 685 km, d = 5.2 AU, f ≈ 0.014). Solar pull is ~1.1× the mutual acceleration, or ~2× the pull on the lighter component: close to the zero-crossing regime.' },
+  { name: 'Wide KBO binary',     ratio: 4500,   row: 0, anchor: 'middle', dx: 0,  desc: 'Low-mass cold-classical KBO binary (m ~ 10¹⁵ kg, wide separation f ~ 0.3 at 44 AU). Predicted PRS23 timescale inflates ~95× (well into Figure 1\'s severe-error regime).' },
+  { name: 'Ultra-wide pair',     ratio: 120000, row: 1, anchor: 'middle', dx: 0,  desc: 'Very low-mass binary (m ≲ 10¹² kg, f ~ 0.5) or galactic wide binary near the FP64 coordinate-cancellation floor.' }
 ];
 
 function buildRuler() {
@@ -3467,7 +2439,7 @@ function buildRuler() {
       </pattern>
     </defs>
     <rect x="${toX(50)}" y="20" width="${toX(1e5) - toX(50)}" height="${yAxis - 20}" fill="#fef2f2" opacity="0.85"/>
-    <text x="${(toX(50) + toX(1e5)) / 2}" y="33" text-anchor="middle" font-size="10" font-weight="700" fill="#b91c1c" font-family="-apple-system,sans-serif">PRS23 &gt; 10× timestep inflation zone</text>
+    <text x="${(toX(50) + toX(1e5)) / 2}" y="33" text-anchor="middle" font-size="10" font-weight="700" fill="#b91c1c" font-family="-apple-system,sans-serif">Predicted PRS23 &gt; 10× timescale inflation</text>
     <rect x="${toX(1e5)}" y="20" width="${x1 - toX(1e5)}" height="${yAxis - 20}" fill="url(#fpHatch)"/>
     <text x="${(toX(1e5) + x1) / 2}" y="33" text-anchor="middle" font-size="9.5" font-weight="700" fill="#5f6675" font-family="ui-monospace,monospace">FP64 floor</text>
     <line x1="${x0}" y1="${yAxis}" x2="${x1}" y2="${yAxis}" stroke="#334155" stroke-width="1.8"/>
@@ -3478,14 +2450,14 @@ function buildRuler() {
     html += `<line x1="${tx}" y1="${yAxis - 4}" x2="${tx}" y2="${yAxis + 5}" stroke="#64748b" stroke-width="1.2"/>`;
     html += `<text x="${tx}" y="${yAxis + 20}" text-anchor="middle" font-size="10" fill="#5f6675" font-family="ui-monospace,monospace">${lbl}</text>`;
   });
-  html += `<text x="${(x0 + x1) / 2}" y="${yAxis + 39}" text-anchor="middle" font-size="10.5" font-weight="600" fill="#4b5260" font-family="-apple-system,sans-serif">Acceleration ratio a<tspan dy="3" font-size="8">ext</tspan><tspan dy="-3"> / a</tspan><tspan dy="3" font-size="8">bin</tspan><tspan dy="-3"> (≈ ρ for q ≪ 1; click any marker to load into explorer)</tspan></text>`;
+  html += `<text x="${(x0 + x1) / 2}" y="${yAxis + 39}" text-anchor="middle" font-size="10.5" font-weight="600" fill="#4b5260" font-family="-apple-system,sans-serif">Acceleration ratio a<tspan dy="3" font-size="8">ext</tspan><tspan dy="-3"> / a</tspan><tspan dy="3" font-size="8">bin</tspan><tspan dy="-3"> (≈ ρ for q ≪ 1; hover or click any marker to inspect)</tspan></text>`;
 
   REAL_SYSTEMS.forEach((sys, i) => {
-    const sx = toX(sys.rho);
+    const sx = toX(sys.ratio);
     const ly = rowY[sys.row];
-    const col = sys.rho >= 50 ? '#b91c1c' : (sys.rho >= 1 ? '#b45309' : '#0f766e');
+    const col = sys.ratio >= 50 ? '#b91c1c' : (sys.ratio >= 1 ? '#b45309' : '#0f766e');
     html += `
-      <g class="ruler-pt" data-idx="${i}" style="cursor:pointer;" tabindex="0" role="button" aria-label="${sys.name}, rho ${sys.rho}">
+      <g class="ruler-pt" data-idx="${i}" style="cursor:pointer;" tabindex="0" role="button" aria-label="${sys.name}, a_ext over a_bin approximately ${sys.ratio}">
         <line x1="${sx}" y1="${ly + 4}" x2="${sx}" y2="${yAxis}" stroke="${col}" stroke-width="1.3" stroke-dasharray="2,2"/>
         <circle cx="${sx}" cy="${yAxis}" r="5.2" fill="${col}" stroke="#fff" stroke-width="1.5"/>
         <text x="${sx + sys.dx}" y="${ly}" text-anchor="${sys.anchor}" font-size="10" font-weight="700" fill="${col}" font-family="-apple-system,sans-serif">${sys.name}</text>
@@ -3497,20 +2469,14 @@ function buildRuler() {
   svg.querySelectorAll('.ruler-pt').forEach(g => {
     const idx = parseInt(g.dataset.idx, 10);
     const sys = REAL_SYSTEMS[idx];
-    const show = () => { info.innerHTML = `<strong>${sys.name} (&rho; ≈ ${fmtRho(sys.rho)}):</strong> ${sys.desc}`; };
-    const activate = () => { show(); setAppState({ rho: sys.rho }, true); };
+    const show = () => { info.innerHTML = `<strong>${sys.name} (<em>a</em><sub>ext</sub>/<em>a</em><sub>bin</sub> &approx; ${fmtRatio(sys.ratio)}):</strong> ${sys.desc}`; };
     g.addEventListener('mouseenter', show);
     g.addEventListener('focus', show);
-    g.addEventListener('click', activate);
-    g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); activate(); } });
+    g.addEventListener('click', show);
+    g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); show(); } });
   });
 }
 buildRuler();
-
-subscribeState(() => {
-  updateExplorerUI();
-  resetToySim();
-});
 
 // ========================
 // 3. 2-PR STACK DAG + EMBEDDED PR 2 MICRO-DEMOS
@@ -3607,10 +2573,10 @@ function renderPr2Demo() {
   microDemoBox.style.display = 'block';
   microDemoBox.innerHTML = `
     <div class="microdemo-head">
-      <span class="microdemo-title">PR 2 Interactive Verification · <a class="text-link" style="font-size:0.83rem;font-weight:600;" href="note.html#derivations">Full derivations in note.html →</a></span>
-      <div class="seg-group" role="group" aria-label="PR 2 demo selector">
-        <button type="button" class="seg-btn" data-pr2tab="prefilter" aria-pressed="${activePr2Tab === 'prefilter'}">Conservative Pre-Filter (N = 60 cluster)</button>
-        <button type="button" class="seg-btn" data-pr2tab="zero" aria-pressed="${activePr2Tab === 'zero'}">0.25·A85 &amp; e = 1/9 (49/18) Bound</button>
+      <span class="microdemo-title">PR 2 Synthetic &amp; Analytical Inequality Checks (not REBOUND integrations) · <a class="text-link" style="font-size:0.83rem;font-weight:600;" href="note.html#derivations">Full derivations in note.html →</a></span>
+      <div class="seg-group" role="group" aria-label="PR 2 inequality check selector">
+        <button type="button" class="seg-btn" data-pr2tab="prefilter" aria-pressed="${activePr2Tab === 'prefilter'}">Pre-Filter Check (synthetic 2D N = 60)</button>
+        <button type="button" class="seg-btn" data-pr2tab="zero" aria-pressed="${activePr2Tab === 'zero'}">Analytical 0.25·A85 &amp; e = 1/9 Bound</button>
       </div>
     </div>
     <div id="pr2DemoBody"></div>
@@ -3629,16 +2595,17 @@ function renderPr2Demo() {
 function mountPrefilterDemo() {
   const body = document.getElementById('pr2DemoBody');
   body.innerHTML = `
-    <div class="btn-row" style="margin-bottom:0.6rem;justify-content:space-between;">
-      <div class="btn-row">
+    <div class="btn-row" style="margin-bottom:0.6rem;justify-content:space-between;align-items:center;">
+      <div class="btn-row" style="align-items:center;">
+        <span class="toy-badge">Synthetic 2D N = 60 test of Level-2 inequality (not a REBOUND integration)</span>
         <button type="button" class="pill-btn small" id="toggleBinBtn" aria-pressed="true">Embedded tight binary: ON</button>
         <button type="button" class="pill-btn small" id="reseedClusterBtn">Reseed cluster</button>
       </div>
       <span id="pfReadout" style="font-family:var(--font-mono);font-size:0.78rem;color:var(--teal);font-weight:700;">—</span>
     </div>
-    <canvas id="pfCanvas" class="microdemo-canvas" role="img" aria-label="N=60 cluster showing conservative pairwise rejection inequality skipping most pairs while finding the identical winning pair as unfiltered evaluation."></canvas>
+    <canvas id="pfCanvas" class="microdemo-canvas" role="img" aria-label="Synthetic 2D N=60 test of the conservative pairwise rejection inequality against unfiltered pairwise evaluation (illustrative browser check, not a REBOUND integration)."></canvas>
     <div class="microdemo-cap">
-      <span>Faint grey = skipped by <em>r</em><sub>s</sub><sup>2</sup> &ge; 10<em>m</em><em>v</em><sup>2</sup> + <em>m</em><sup>2</sup><em>a</em><sup>2</sup> (plus Level-1 Cauchy–Schwarz screen in C) · Purple = evaluated · Teal = warm-started winner</span>
+      <span><strong>Synthetic 2D check (not a REBOUND integration):</strong> Particles follow toy 2D motion solely to generate test states for <em>r</em><sub>s</sub><sup>2</sup> &ge; 10<em>m</em><em>v</em><sup>2</sup> + <em>m</em><sup>2</sup><em>a</em><sup>2</sup>. Faint grey = skipped · Purple = evaluated · Teal = warm-started winner. Frozen REBOUND C oracle (<code>test_pr2_oracle.c</code>): 0/200 3D cluster mismatches.</span>
       <span><a class="text-link" href="note.html#derivation-prefilter">Derivation (§3.1) →</a></span>
     </div>
   `;
@@ -3805,17 +2772,18 @@ function mountPrefilterDemo() {
 function mountZeroCrossingDemo() {
   const body = document.getElementById('pr2DemoBody');
   body.innerHTML = `
-    <div class="btn-row" style="margin-bottom:0.6rem;justify-content:space-between;">
-      <div class="btn-row">
-        <button type="button" class="pill-btn small" data-ez="0" aria-pressed="false">e = 0 (ρ = 1 stall)</button>
+    <div class="btn-row" style="margin-bottom:0.6rem;justify-content:space-between;align-items:center;">
+      <div class="btn-row" style="align-items:center;">
+        <span class="toy-badge">Analytical two-body Keplerian formula (predicted τ, not accepted IAS15 steps)</span>
+        <button type="button" class="pill-btn small" data-ez="0" aria-pressed="false">e = 0 (ρ = 1 crossing)</button>
         <button type="button" class="pill-btn small active" data-ez="0.1111" aria-pressed="true">e = 1/9 (apocenter bound)</button>
         <button type="button" class="pill-btn small" data-ez="0.7" aria-pressed="false">e = 0.7 (eccentric)</button>
       </div>
       <span id="ezReadout" style="font-family:var(--font-mono);font-size:0.78rem;font-weight:700;color:var(--accent);">—</span>
     </div>
-    <canvas id="zeroCanvas" class="microdemo-canvas" role="img" aria-label="Plot of tau_PRS23 and 0.25*A85 across true anomaly showing why 0.25*A85 rescues zero acceleration without exceeding PRS23 at e=1/9 apocenter."></canvas>
+    <canvas id="zeroCanvas" class="microdemo-canvas" role="img" aria-label="Analytical two-body Keplerian plot of predicted timescales tau_PRS23 and sqrt(0.25)*tau_A85 across true anomaly (not a REBOUND integration)."></canvas>
     <div class="microdemo-cap">
-      <span>Red = PRS23 · Dashed purple = &radic;0.25·A85 · Teal = max(PRS23, &radic;0.25·A85) · At e = 1/9 apocenter, &tau;<sub>A85</sub><sup>2</sup>/&tau;<sub>PRS23</sub><sup>2</sup> = 49/18 (inverse 18/49 &approx; 0.367 &gt; 0.25)</span>
+      <span><strong>Analytical two-body check (not a REBOUND integration):</strong> Red = predicted &tau;<sub>PRS23</sub> · Dashed purple = &radic;0.25&middot;&tau;<sub>A85</sub> · Teal = max(&tau;<sub>PRS23</sub>, &radic;0.25&middot;&tau;<sub>A85</sub>) · At <em>e</em> = 1/9 apocenter, &tau;<sub>A85</sub><sup>2</sup>/&tau;<sub>PRS23</sub><sup>2</sup> = 49/18 (inverse 18/49 &approx; 0.367 &gt; 0.25).</span>
       <span><a class="text-link" href="note.html#derivation-a85">Derivation (§3.2) →</a></span>
     </div>
   `;
@@ -3935,8 +2903,8 @@ function mountZeroCrossingDemo() {
       : 'Teal dashed = max(PRS23, √0.25·A85) matches PRS23 everywhere', pL + 8, pT + 14);
 
     readout.textContent = ecc === 0
-      ? 'ρ = 1: PRS23 plunges to 0 at ν = 0; 0.25·A85 holds finite floor ✓'
-      : `e = ${ecc.toFixed(3)}: min(τ_PRS23² / τ_A85²) = ${minRatio2.toFixed(3)} > 0.25 (zero over-step ✓)`;
+      ? 'ρ = 1: predicted τ_PRS23 → 0 at ν = 0; 0.25·A85 holds finite floor ✓'
+      : `e = ${ecc.toFixed(3)}: min(τ_PRS23² / τ_A85²) = ${minRatio2.toFixed(3)} > 0.25 (floor never exceeds PRS23 ✓)`;
   }
 
   body.querySelectorAll('[data-ez]').forEach(btn => {
@@ -4066,7 +3034,7 @@ regimeDetail.addEventListener('click', (e) => {
 });
 
 // ========================
-// 5. HERO QUICK-JUMP CARDS & URL HASH DEEP LINKS
+// 5. HERO QUICK-JUMP CARDS
 // ========================
 function pulseElement(el) {
   if (!el || REDUCED_MOTION) return;
@@ -4082,7 +3050,7 @@ document.querySelectorAll('[data-hero-action]').forEach(card => {
     if (action === 'data') {
       setTimeout(() => pulseElement(document.getElementById('benchCard')), 320);
     } else if (action === 'phys') {
-      setTimeout(() => pulseElement(document.getElementById('explorerCard')), 320);
+      setTimeout(() => pulseElement(document.getElementById('rulerCard')), 320);
     } else if (action === 'prs') {
       renderInspector('pr2');
       setTimeout(() => pulseElement(document.getElementById('dagShell')), 320);
@@ -4092,19 +3060,8 @@ document.querySelectorAll('[data-hero-action]').forEach(card => {
   });
 });
 
-(function initFromHash() {
-  const h = window.location.hash;
-  if (h.includes('?')) {
-    const qs = new URLSearchParams(h.split('?')[1]);
-    const r = parseFloat(qs.get('rho'));
-    if (!Number.isNaN(r) && r >= 0 && r <= 1e6) appState.rho = r;
-  }
-})();
-
 // Boot everything cleanly
 drawBenchPlot();
-updateExplorerUI();
-resetToySim();
 renderInspector('pr2');
 initRegimeTable();
 </script>
