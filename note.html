@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Technical note and derivations for improving physical conditioning in REBOUND's IAS15 integrator under common external accelerations (PR 1 and PR 2, frozen commit e7a07da).">
+<title>Technical Note: IAS15 Under Common External Accelerations</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"
+  onload="renderMathInElement(document.body, {
+    delimiters: [
+      {left: '$$', right: '$$', display: true},
+      {left: '$', right: '$', display: false}
+    ],
+    throwOnError: false
+  });"></script>
+<style>
+  :root {
+    --bg: #fafaf8;
+    --surface: #ffffff;
+    --surface-alt: #f3f2ee;
+    --ink: #181a1f;
+    --ink-muted: #4b5260;
+    --ink-subtle: #5f6675;
+    --border: #e2e0d8;
+    --border-strong: #c5c1b4;
+    --accent: #1d4ed8;
+    --accent-soft: #eff4ff;
+    --accent-border: #bfd3ff;
+    --teal: #0f766e;
+    --teal-soft: #edf9f7;
+    --teal-border: #99ddd4;
+    --amber: #b45309;
+    --amber-soft: #fef7eb;
+    --amber-border: #f3ce8e;
+    --red: #b91c1c;
+    --red-soft: #fef2f2;
+    --radius: 8px;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+    --font-serif: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 4.25rem; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 15.5px;
+    line-height: 1.68;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  header.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(250, 250, 248, 0.95);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner {
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 0.62rem 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+  .topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .back-link {
+    text-decoration: none;
+    color: var(--accent);
+    font-weight: 600;
+    font-size: 0.84rem;
+    padding: 0.25rem 0.55rem;
+    border-radius: 6px;
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-border);
+    white-space: nowrap;
+  }
+  .back-link:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+  }
+  .top-btn {
+    text-decoration: none;
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--ink-muted);
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    padding: 0.28rem 0.62rem;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .top-btn:hover { background: var(--surface-alt); color: var(--ink); }
+
+  main.memo {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 2.1rem 1.25rem 4rem;
+  }
+
+  .memo-header {
+    padding-bottom: 1.45rem;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 2rem;
+  }
+  .memo-kicker {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--teal);
+    font-weight: 700;
+    margin-bottom: 0.35rem;
+  }
+  .memo-header h1 {
+    font-family: var(--font-serif);
+    font-size: clamp(1.65rem, 3.2vw, 2.15rem);
+    line-height: 1.22;
+    letter-spacing: -0.015em;
+    margin: 0 0 0.75rem;
+  }
+  .meta-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1.2rem;
+    font-size: 0.82rem;
+    color: var(--ink-muted);
+    margin-bottom: 0.9rem;
+  }
+  .memo-abstract {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3.5px solid var(--accent);
+    border-radius: var(--radius);
+    padding: 0.9rem 1.05rem;
+    font-size: 0.94rem;
+    color: var(--ink);
+    margin: 0;
+  }
+
+  .toc {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.9rem;
+    font-size: 0.82rem;
+    margin: 0 0 1.8rem;
+    padding: 0.65rem 0.9rem;
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+  .toc a { color: var(--accent); text-decoration: none; font-weight: 600; }
+  .toc a:hover { text-decoration: underline; }
+
+  h2 {
+    font-family: var(--font-serif);
+    font-size: 1.38rem;
+    letter-spacing: -0.01em;
+    margin: 2.2rem 0 0.6rem;
+    padding-bottom: 0.3rem;
+    border-bottom: 1px solid var(--border);
+  }
+  h3 {
+    font-size: 1.04rem;
+    margin: 1.45rem 0 0.45rem;
+    color: var(--ink);
+  }
+  p { margin: 0 0 0.85rem; }
+  ul, ol { margin: 0 0 0.95rem; padding-left: 1.35rem; }
+  li { margin-bottom: 0.38rem; }
+  code {
+    font-family: var(--font-mono);
+    font-size: 0.84em;
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 0.05rem 0.28rem;
+  }
+  a { color: var(--accent); }
+
+  /* Derivation / Lemma boxes */
+  .lemma-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3.5px solid var(--teal);
+    border-radius: var(--radius);
+    padding: 0.95rem 1.15rem;
+    margin: 1rem 0 1.25rem;
+  }
+  .lemma-box.caveat {
+    border-left-color: var(--amber);
+    background: #fffdf8;
+  }
+  .lemma-title {
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: 700;
+    color: var(--teal);
+    margin-bottom: 0.45rem;
+  }
+  .lemma-box.caveat .lemma-title { color: var(--amber); }
+
+  /* KaTeX display overflow guard for narrow mobile screens */
+  .katex-display {
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 0.2rem 0;
+  }
+
+  /* Tables */
+  .tbl-wrap {
+    overflow-x: auto;
+    margin: 0.8rem 0 1.2rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.78rem;
+  }
+  th {
+    text-align: left;
+    padding: 0.46rem 0.5rem;
+    background: var(--surface-alt);
+    border-bottom: 1px solid var(--border);
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
+  td {
+    padding: 0.42rem 0.5rem;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  tr:last-child td { border-bottom: none; }
+  .num { text-align: right; font-family: var(--font-mono); white-space: nowrap; }
+  table.compact-tbl { font-size: 0.75rem; }
+  table.compact-tbl th, table.compact-tbl td { padding: 0.38rem 0.42rem; }
+  .good { color: var(--teal); font-weight: 600; }
+  .bad  { color: var(--red); font-weight: 600; }
+  .caption {
+    font-size: 0.81rem;
+    color: var(--ink-muted);
+    margin: -0.6rem 0 1.15rem;
+  }
+
+  footer.memo-footer {
+    margin-top: 2.8rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.8rem;
+    color: var(--ink-subtle);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  @media print {
+    header.topbar, .toc { display: none !important; }
+    body { background: #fff; font-size: 10.5pt; line-height: 1.48; }
+    main.memo { max-width: 100%; padding: 0; }
+    h2 { page-break-after: avoid; margin-top: 1.4rem; }
+    .lemma-box, .tbl-wrap { break-inside: avoid; }
+    a { color: var(--ink); text-decoration: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="topbar-left">
+      <a class="back-link" href="index.html">← Interactive Overview (index.html)</a>
+    </div>
+    <div class="topbar-actions">
+      <a class="top-btn" href="patches/pr1_hygiene.patch">PR 1 Patch</a>
+      <a class="top-btn" href="patches/pr2_pairwise.patch">PR 2 Patch</a>
+      <button type="button" class="top-btn" onclick="window.print()">Print / Save PDF</button>
+    </div>
+  </div>
+</header>
+
+<main class="memo">
+
+  <div class="memo-header">
+    <div class="memo-kicker">Technical Note &amp; Derivations · REBOUND IAS15</div>
+    <h1>IAS15 Under Common External Accelerations: Diagnosis and an Opt-In Direct-Gravity Criterion</h1>
+    <div class="meta-strip">
+      <span><strong>Date:</strong> December 26, 2026</span>
+      <span><strong>REBOUND base:</strong> <code>main</code> (<code>b162b14</code>, v5.2.5)</span>
+      <span><strong>PR 1:</strong> <code>ias15-pr1</code> (<code>89237d0</code>)</span>
+      <span><strong>PR 2:</strong> <code>ias15-pr2</code> (<code>e7a07da</code>)</span>
+    </div>
+    <p class="memo-abstract">
+      This note documents a physical-conditioning failure mode in REBOUND's 2024 default IAS15 timestep criterion (<code>PRS23</code>)
+      when a bound gravitational subsystem moves in a stronger external acceleration field, together with a minimal, opt-in two-PR fix
+      (<code>PR 1</code> hygiene + <code>PR 2</code> direct-gravity <code>PAIRWISE</code> + <code>0.25&middot;A85</code> + softened-core cap).
+      All derivations, frozen benchmark measurements at commit <code>e7a07da</code>, and explicit scope boundaries are collected here for review.
+    </p>
+  </div>
+
+  <nav class="toc" aria-label="Note sections">
+    <a href="#diagnosis">1. Diagnosis</a>
+    <a href="#implementation">2. Two-PR Implementation</a>
+    <a href="#derivations">3. Derivations (§3.1 &amp; §3.2)</a>
+    <a href="#validation">4. Frozen Validation (e7a07da)</a>
+    <a href="#limitations">5. Known Limitations &amp; Open Questions</a>
+  </nav>
+
+  <!-- SECTION 1 -->
+  <h2 id="diagnosis">1. Problem Diagnosis</h2>
+  <p>
+    Pham, Rein &amp; Spiegel (2024) replaced IAS15's original 9th-derivative error estimator (<code>GLOBAL</code>, Rein &amp; Spiegel 2015)
+    with the lower-order criterion <code>PRS23</code>,
+  </p>
+  $$\tau_{\mathrm{PRS23},i}^2 = \frac{2\|\mathbf{y}_i^{(2)}\|^2}{\|\mathbf{y}_i^{(3)}\|^2 + \|\mathbf{y}_i^{(2)}\|\,\|\mathbf{y}_i^{(4)}\|},$$
+  <p>
+    where $\mathbf{y}_i^{(n)}$ denotes the $n$-th time derivative of particle $i$'s position. This substantially improved
+    <strong>numerical conditioning</strong> by eliminating <code>b6</code> roundoff stalls under large coordinate offsets and tight cluster binaries.
+  </p>
+  <p>
+    However, placing each particle's <em>total</em> inertial acceleration $\|\mathbf{y}_i^{(2)}\| = \|\mathbf{a}_{\mathrm{int},i} + \mathbf{a}_{\mathrm{ext}}\|$
+    in the numerator creates two complementary <strong>physical-conditioning</strong> failures whenever a bound binary falls through a stronger external field
+    (for instance, a heliocentric asteroid binary such as Didymos–Dimorphos or a wide icy binary, where $a_{\mathrm{ext}}/a_{\mathrm{bin}} = 3^{-2/3}(r/r_{\mathrm{Hill}})^2(M_\star/m)^{1/3} \gg 1$):
+  </p>
+  <ol>
+    <li>
+      <strong>Timestep inflation ($\Delta t \propto (a_{\mathrm{ext}}/a_{\mathrm{int}})^{1/2}$):</strong>
+      When a uniform or slowly varying external acceleration satisfies $a_{\mathrm{ext}} \gg a_{\mathrm{int}}$ while the higher derivatives remain governed by the internal binary motion ($\|\mathbf{y}^{(3)}\| \sim \omega a_{\mathrm{int}}$, $\|\mathbf{y}^{(4)}\| \sim \omega^2 a_{\mathrm{int}}$),
+      the denominator is dominated by $a_{\mathrm{ext}} \omega^2 a_{\mathrm{int}}$ while the numerator scales as $a_{\mathrm{ext}}^2$, inflating
+      $$\tau_{\mathrm{PRS23}} \sim \omega^{-1}\sqrt{\frac{2 a_{\mathrm{ext}}}{a_{\mathrm{int}}}}.$$
+      By $a_{\mathrm{ext}} / a_{\mathrm{int}} \sim 10^2\text{--}10^3$, steps jump across an entire binary orbit, causing silent orbital drift or numerical unbinding.
+    </li>
+    <li>
+      <strong>Zero-acceleration crossing collapse ($\|\mathbf{y}_i^{(2)}\| \to 0$):</strong>
+      Whenever the external and internal accelerations momentarily cancel ($\mathbf{a}_{\mathrm{ext}} \approx -\mathbf{a}_{\mathrm{int}}$, e.g., at $\rho = a_{\mathrm{ext}}/a_{\mathrm{body}} = 1$ or near a Lagrange saddle), the numerator vanishes while $\|\mathbf{y}^{(3)}\| > 0$, driving $\tau_{\mathrm{PRS23}} \to 0$ and stalling the integrator.
+    </li>
+  </ol>
+  <p>
+    By contrast, legacy <code>GLOBAL</code> inflates more slowly on circular binaries ($\Delta t \propto a_{\mathrm{ext}}^{1/7}$ because $\Delta t \propto (\|\mathbf{a}\|/\|\mathbf{b}_6\|)^{1/7}$),
+    so it actually beats <code>PRS23</code> at $e = 0$ under uniform $a_{\mathrm{ext}}$, but stalls on eccentric orbits ($e = 0.7$) and real hierarchical triples due to <code>b6</code> roundoff amplification.
+  </p>
+
+  <!-- SECTION 2 -->
+  <h2 id="implementation">2. Proposed Two-PR Implementation (<code>PR 1</code> + <code>PR 2</code>)</h2>
+  <p>
+    The changes are split into two clean, stacked patches branched off pristine REBOUND <code>main</code> (<code>b162b14</code>), preserving
+    <code>REB_IAS15_ADAPTIVEMODE_PRS23</code> as the default mode and introducing no breaking C ABI or <code>Simulationarchive</code> schema changes.
+    Combined net diff across <code>src/</code> is $+495$ lines (<code>integrator_ias15.c</code> $+543/-54$, <code>integrator_ias15.h</code> $+7/-1$).
+  </p>
+
+  <h3>PR 1 — Bug Fixes &amp; Hygiene (<code>ias15-pr1</code>, <code>89237d0</code>, +88 net LOC in <code>src/</code>)</h3>
+  <ul>
+    <li><strong>NaN/Inf/overflow-safe PC <code>0/0</code> guard:</strong> Tracks explicit boolean <code>has_nonfinite</code> and <code>has_nonzero</code> flags across all coordinates so force-free systems exit in 1 iteration without masking genuine <code>NaN</code> or <code>Inf</code> accelerations.</li>
+    <li><strong><code>reb_integrator_ias15_will_remove_particle</code> repack:</strong> Forward-plane <code>memmove</code> repack of <code>csx/csv/b/e/br/er</code> with <code>N_allocated != N3_old</code> stride-mismatch invalidation and <code>N_old == 1</code> cleanup.</li>
+    <li><strong><code>csx</code>/<code>csv</code> growth preservation &amp; <code>COMPENSATED</code> map guard:</strong> Preserves existing compensation terms on realloc growth (zeroing only new slots) and bounds-checks <code>r-&gt;map</code> and <code>k &lt; 3*N</code> via <code>ias15_gravity_cs_k</code>.</li>
+    <li><strong>Scaling hygiene:</strong> Skips unused <code>y5</code> in <code>PRS23</code> and rewrites <code>sqrt(a*b)</code> as <code>sqrt(a)*sqrt(b)</code> in <code>PRS23</code> and <code>AARSETH85</code> so $10^{\pm 80}$ unit rescalings stay finite.</li>
+  </ul>
+  <p style="font-size:0.86rem;color:var(--ink-muted);">
+    <em>Intentionally untouched:</em> <code>particle.c::reb_simulation_remove_all_particles</code> and <code>reb_integrator_ias15_timescale</code> are left for separate follow-up.
+  </p>
+
+  <h3>PR 2 — Opt-In Direct-Gravity <code>PAIRWISE</code> (<code>ias15-pr2</code>, <code>e7a07da</code>, +415 net LOC in <code>src/</code>)</h3>
+  <ul>
+    <li><strong>API &amp; ABI:</strong> Adds opt-in <code>REB_IAS15_ADAPTIVEMODE_PAIRWISE</code> (enum <code>4</code>) and appends non-serialized scratch fields (<code>pair_buf_N</code>, <code>pair_buf</code>, <code>last_pair_i</code>, <code>last_pair_j</code>) at the end of <code>struct reb_integrator_ias15_state</code>.</li>
+    <li><strong>Pass 1 ($O(N)$, lazy <code>y5</code>):</strong> Computes <code>max(PRS23, 0.25*A85)</code> with an actual-acceleration stale-<code>b</code> guard <code>(isnormal(a0i) || isnormal(ati))</code> and <code>sqrt(a)*sqrt(b)</code> scaling. Because $0.25\,\tau_{\mathrm{A85}}^2 \le 0.25(\sqrt{y_2}\sqrt{y_4} + y_3)/y_4$, crackle <code>y5</code> and its square root are evaluated only when that upper bound could exceed <code>PRS23</code>.</li>
+    <li><strong>Pass 2 (direct gravity <code>BASIC</code>/<code>COMPENSATED</code>, $G &gt; 0$):</strong> Uses a preallocated $16N$ Structure-of-Arrays (SoA) buffer with warm-start <code>(last_pair_i, last_pair_j)</code>, direct relative endpoint differences (<code>-csx/-csv</code>), softened-core dynamical cap $3 r_s^3 / \mu$, overflow/NaN-safe $s^{2/7}$ stretching, two-level conservative screening (§3.1), and clean OOM/overflow error propagation (<code>reb_simulation_error</code>, <code>REB_STATUS_GENERIC_ERROR</code>, restoring <code>x0/v0/a0</code> and aborting the step).</li>
+  </ul>
+  <p style="font-size:0.86rem;color:var(--ink-muted);">
+    <em>Parked work:</em> A separate higher-derivative midpoint $\tau_{\mathrm{FF}}$ backstop for non-gravitational forces (explored on archival branch <code>ias15-combined-validation</code>, <code>4041103</code>) is parked outside PR 1 and PR 2 so this stack stays minimal and free of SNR tuning parameters.
+  </p>
+
+  <!-- SECTION 3 -->
+  <h2 id="derivations">3. Derivations</h2>
+
+  <h3 id="derivation-prefilter">3.1 Conservative Pairwise Rejection Bound ($r_s^2 \ge 10\,m\,v^2 + m^2 a^2$, all $\varepsilon \ge 0$)</h3>
+  <p>
+    For a pair of particles $(i, j)$ with total gravitational parameter $\mu = G(m_i + m_j) &gt; 0$ and softening $\varepsilon \ge 0$, define the relative displacement, softened distance, relative velocity, and relative total acceleration:
+  </p>
+  $$\mathbf{d} = \mathbf{x}_j - \mathbf{x}_i, \qquad r = \|\mathbf{d}\|, \qquad r_s = \sqrt{r^2 + \varepsilon^2}, \qquad \rho = \frac{r}{r_s} \in [0, 1],$$
+  $$\mathbf{v} = \mathbf{v}_j - \mathbf{v}_i = v_\parallel \hat{\mathbf{d}} + \mathbf{v}_\perp, \qquad \mathbf{a} = \mathbf{a}_j - \mathbf{a}_i = a_\parallel \hat{\mathbf{d}} + \mathbf{a}_\perp,$$
+  <p>
+    with $v^2 = v_\parallel^2 + v_\perp^2$ and $a^2 = a_\parallel^2 + a_\perp^2$ (for $r = 0$, $\rho = 0$ and the bounds below hold identically). Differentiating the mutual softened acceleration $\mathbf{a}_{\mathrm{mut}} = -\mu \mathbf{d}/r_s^3$ twice along the true relative trajectory $(\mathbf{d}, \mathbf{v}, \mathbf{a})$ gives
+  </p>
+  $$\alpha = \frac{\mathbf{d}\cdot\mathbf{v}}{r_s^2} = \frac{\rho v_\parallel}{r_s}, \qquad \beta = \frac{v^2 + \mathbf{d}\cdot\mathbf{a}}{r_s^2} + \alpha^2,$$
+  $$\mathbf{j}_1 = \mathbf{v} - 3\alpha\mathbf{d}, \qquad \mathbf{s}_1 = \mathbf{a} - 6\alpha\mathbf{j}_1 - 3\beta\mathbf{d},$$
+  <p>
+    so that $\mathbf{j}_{\mathrm{mut}} = -\mu\mathbf{j}_1/r_s^3$ and $\mathbf{s}_{\mathrm{mut}} = -\mu\mathbf{s}_1/r_s^3$. Applying the <code>PRS23</code> timescale formula to these mutual derivatives with softened effective scale $\|\mathbf{a}_{\mathrm{mut}}\|_{\mathrm{eff}} = \mu / r_s^2$ yields the unstretched squared timescale
+  </p>
+  $$\tau_{\mathrm{pair}}^2 = \frac{2 r_s^2}{\|\mathbf{j}_1\|^2 + r_s \|\mathbf{s}_1\|}.$$
+
+  <div class="lemma-box">
+    <div class="lemma-title">Conservative Rejection Inequality (All $\varepsilon \ge 0$)</div>
+    <p><strong>Step 1 — Bound on $\|\mathbf{j}_1\|^2$:</strong> Since $\alpha\mathbf{d} = \rho^2 v_\parallel \hat{\mathbf{d}}$,</p>
+    $$\|\mathbf{j}_1\|^2 = (1 - 3\rho^2)^2 v_\parallel^2 + v_\perp^2 \le 4 v_\parallel^2 + v_\perp^2 \le 4 v^2,$$
+    <p>because $1 - 3\rho^2 \in [-2, 1]$ on $\rho^2 \in [0, 1]$.</p>
+
+    <p><strong>Step 2 — Split $\mathbf{s}_1 = \mathbf{s}_a + \mathbf{s}_v$:</strong> Separate terms linear in $\mathbf{a}$ from terms quadratic in $\mathbf{v}$:</p>
+    $$\mathbf{s}_a = \mathbf{a} - \frac{3(\mathbf{d}\cdot\mathbf{a})}{r_s^2}\mathbf{d} = (1 - 3\rho^2) a_\parallel \hat{\mathbf{d}} + \mathbf{a}_\perp \implies \|\mathbf{s}_a\| \le 2a,$$
+    $$r_s \mathbf{s}_v = -3\rho\!\left[(3 - 5\rho^2)v_\parallel^2 + v_\perp^2\right]\!\hat{\mathbf{d}} - 6\rho v_\parallel \mathbf{v}_\perp.$$
+    <p>
+      Let $x = \rho^2 \in [0, 1]$ and $c = v_\parallel^2 / v^2 \in [0, 1]$ (with $v_\perp^2 / v^2 = 1 - c$). Since $(3 - 5x)c + (1 - c) = 1 + (2 - 5x)c$,
+    </p>
+    $$\frac{r_s^2 \|\mathbf{s}_v\|^2}{v^4} = 9x\!\left[\bigl(1 + (2 - 5x)c\bigr)^2 + 4c(1 - c)\right] \equiv f(x, c).$$
+    <p>
+      As a quadratic in $c$, the bracketed factor has leading coefficient $(2 - 5x)^2 - 4 = 5x(5x - 4)$:
+    </p>
+    <ul>
+      <li><strong>Boundary $c = 0$:</strong> $f(x, 0) = 9x \le 9 \le 36$.</li>
+      <li><strong>Boundary $c = 1$:</strong> $f(x, 1) = 9x(3 - 5x)^2$, which has an interior local maximum of $7.2$ at $x = 1/5$ and attains its global maximum $36$ at $x = 1$.</li>
+      <li><strong>Interior critical point (concave regime $0 &lt; x &lt; 4/5$):</strong> $\partial_c f = 0$ yields $c^* = 1/(5x)$ (interior for $1/5 &lt; x &lt; 4/5$), where $1 + (2 - 5x)c^* = 2/(5x)$ and
+        $$f(x, c^*) = 9x\!\left(\frac{4}{25x^2} + \frac{4}{5x} - \frac{4}{25x^2}\right) = \frac{36}{5} = 7.2 \le 36.$$
+        For $4/5 \le x \le 1$, $f$ is convex in $c$ and bounded by its endpoints $c \in \{0, 1\}$.
+      </li>
+    </ul>
+    <p>Hence $r_s \|\mathbf{s}_v\| \le 6 v^2$ holds for all $\varepsilon \ge 0$.</p>
+
+    <p><strong>Step 3 — Combine &amp; eliminate $r_s$ via AM–GM:</strong> By the triangle inequality,</p>
+    $$\|\mathbf{j}_1\|^2 + r_s \|\mathbf{s}_1\| \le 4v^2 + 6v^2 + 2 r_s a = 10v^2 + 2 r_s a \implies \tau_{\mathrm{pair}}^2 \ge \frac{r_s^2}{5 v^2 + r_s a}.$$
+    <p>Given any current minimum squared timescale $m &gt; 0$, AM–GM gives $m r_s a \le \tfrac{1}{2}r_s^2 + \tfrac{1}{2}m^2 a^2$. Thus whenever</p>
+    $$r_s^2 \ge 10\,m\,v^2 + m^2 a^2,$$
+    <p>we have $\tfrac{1}{2}r_s^2 \ge 5 m v^2 + \tfrac{1}{2}m^2 a^2 \implies r_s^2 \ge m(5v^2 + r_s a)$, and therefore $\tau_{\mathrm{pair}}^2 \ge m$. The pair cannot beat $m$ and can be skipped without divisions or square roots.</p>
+  </div>
+
+  <p><strong>Three implementation details in <code>integrator_ias15.c</code>:</strong></p>
+  <ol>
+    <li><em>Relative-acceleration stretching:</em> When $\|\mathbf{a}\| &gt; \|\mathbf{a}_{\mathrm{mut}}\|$, PR 2 stretches $\tau_{\mathrm{pair}}^2$ by $s^{2/7} &gt; 1$ (matching the <code>GLOBAL</code> $a^{1/7}$ scaling on tidal perturbations). Because $s^{2/7} &gt; 1$ only increases $\tau_{\mathrm{pair}}^2$, the unstretched lower bound remains conservative.</li>
+    <li><em>Softened-core cap ($\varepsilon &gt; 0$):</em> Inside a softened core ($r \ll \varepsilon$), gravity becomes harmonic ($\mathbf{a}_{\mathrm{mut}} \approx -(\mu/\varepsilon^3)\mathbf{d}$), so PR 2 caps $\tau_{\mathrm{pair}}^2 \le 3 r_s^3 / \mu$. To keep the rejection test conservative when $\varepsilon &gt; 0$, pairs are additionally screened against $3 r_s^3 \ge m\mu$ (hoisted into an outer-loop radius threshold via <code>cbrt</code>).</li>
+    <li><em>Two-level Cauchy–Schwarz screen &amp; FP64 padding:</em> In the $O(N)$ buffer-fill loop, PR 2 hoists finiteness/magnitude flags and global maxima $\max_k \|\mathbf{v}_k\|^2$, $\max_k \|\mathbf{a}_k\|^2$, $\max_k G m_k$, plus scalar shifted-endpoint rounding pads. A Level-1 <code>sqrt</code>-free screen uses $\|\mathbf{v}_j - \mathbf{v}_i\|^2 \le 2(\|\mathbf{v}_i\|^2 + \max_k \|\mathbf{v}_k\|^2)$ and $\|\mathbf{a}_j - \mathbf{a}_i\|^2 \le 2(\|\mathbf{a}_i\|^2 + \max_k \|\mathbf{a}_k\|^2)$ to reject distant pairs in 3 loads; only nearby pairs ($r^2 \le r_{2,\mathrm{fast}}$) enter the per-pair Level-2 inequality with a $3\times 10^{-12}$ multiplicative FP64 safety margin. Verified against unfiltered pairwise evaluation in <code>test_pr2_oracle</code>: 0/200 cluster mismatches and 0/100,000 exact-endpoint-boundary false skips.</li>
+  </ol>
+
+  <h3 id="derivation-a85">3.2 Keplerian Bound for <code>max(PRS23, 0.25&middot;A85)</code> ($\tau_{\mathrm{A85}}^2 / \tau_{\mathrm{PRS23}}^2 \le 49/18$)</h3>
+  <p>
+    To prevent <code>PRS23</code> from collapsing to zero when net acceleration crosses zero ($\|\mathbf{y}^{(2)}\| \to 0$), Pass 1 takes
+    $\tau_1^2 = \max(\tau_{\mathrm{PRS23}}^2,\, c\,\tau_{\mathrm{A85}}^2)$ with $c = 0.25$ (corresponding to $0.5\,\tau_{\mathrm{A85}}$), where
+  </p>
+  $$\tau_{\mathrm{A85}}^2 = \frac{\sqrt{y_2 y_4} + y_3}{\sqrt{y_3 y_5} + y_4}, \qquad y_k = \|\mathbf{y}^{(k)}\|^2.$$
+  <p>
+    Setting $c = 1.0$ loosens <code>PRS23</code> near $e = 1/9$ apocenters where crackle vanishes ($y_5 = 0$). We determine the sharp Keplerian upper bound on $R = \tau_{\mathrm{A85}}^2 / \tau_{\mathrm{PRS23}}^2$.
+  </p>
+  <p>
+    For a two-body Kepler orbit $\ddot{\mathbf{r}} = -g\mathbf{r}$ with $g = \mu/r^3$, $u = (\mathbf{r}\cdot\mathbf{v})/r^2$, and $w = v^2/r^2$, differentiating recursively using $\dot{g} = -3gu$, $\dot{u} = w - g - 2u^2$, and $\dot{w} = -2u(g + w)$ gives the exact derivatives:
+  </p>
+  $$\mathbf{a} = -g\mathbf{r}, \qquad \mathbf{j} = -g(\mathbf{v} - 3u\mathbf{r}), \qquad \mathbf{s} = -g\!\left[(2g - 3w + 15u^2)\mathbf{r} - 6u\mathbf{v}\right],$$
+  $$\mathbf{c} = g(C_r\mathbf{r} + C_v\mathbf{v}), \qquad C_r = 15u(2g - 3w + 7u^2), \qquad C_v = -8g + 9w - 45u^2.$$
+
+  <div class="lemma-box">
+    <div class="lemma-title">Keplerian Apsidal Maximum ($R(\kappa) \le 49/18$)</div>
+    <p>
+      <strong>No off-apsis crackle zeros on non-radial orbits:</strong> Because $\mathbf{r}$ and $\mathbf{v}$ are linearly independent whenever angular momentum $h \ne 0$, $\mathbf{c} = \mathbf{0}$ requires $C_r = C_v = 0$. If $u \ne 0$, then $C_r = 0 \implies 3w = 2g + 7u^2$, and substituting $9w = 6g + 21u^2$ into $C_v = 0$ yields $-(2g + 24u^2) = 0$, impossible for $g &gt; 0$.
+    </p>
+    <p>
+      <strong>Exact evaluation at all apsides ($u = 0$):</strong> Parameterize any elliptic apsis by $\kappa = v^2 r / \mu = w/g \in (0, 2)$ (with $\kappa = 1 - e$ at apocenter and $\kappa = 1 + e$ at pericenter). Then $y_2 = g^2 r^2$, $y_3 = g^3 r^2 \kappa$, $y_4 = g^4 r^2 (3\kappa - 2)^2$, and $y_5 = g^5 r^2 \kappa(9\kappa - 8)^2$, so
+    </p>
+    $$R(\kappa) = \frac{\tau_{\mathrm{A85}}^2}{\tau_{\mathrm{PRS23}}^2} = \frac{(\kappa + |3\kappa - 2|)^2}{2\!\left[\kappa|9\kappa - 8| + (3\kappa - 2)^2\right]}.$$
+    <p>Evaluating on each piecewise-smooth interval:</p>
+    <ul>
+      <li>$\kappa \in (0, 2/3]$: $R(\kappa) = \dfrac{1 - \kappa}{2} \in \bigl[\tfrac{1}{6},\, \tfrac{1}{2}\bigr)$.</li>
+      <li>$\kappa \in [2/3, 8/9]$: $R(\kappa) = \dfrac{(2\kappa - 1)^2}{2(1 - \kappa)}$, strictly increasing from $1/6$ to its unique peak at $\kappa = 8/9$ ($e = 1/9$ apocenter, where $y_5 = 0$):
+        $$R(8/9) = \frac{(7/9)^2}{2(1/9)} = \frac{49}{18} \approx 2.7222.$$
+      </li>
+      <li>$\kappa \in [8/9, 2)$: $R(\kappa) = \dfrac{(2\kappa - 1)^2}{9\kappa^2 - 10\kappa + 2}$, with derivative $\dfrac{-2(2\kappa - 1)(\kappa + 1)}{(9\kappa^2 - 10\kappa + 2)^2} &lt; 0$, strictly decreasing from $49/18$ through $R(1) = 1$ (circular) to $R(2) = 1/2$.</li>
+    </ul>
+    <p>
+      On radial $e = 1$ trajectories ($v_\perp = 0$), collinearity reduces the ratio analytically to $R \le 25/42 \approx 0.595$.
+    </p>
+  </div>
+
+  <div class="lemma-box caveat">
+    <div class="lemma-title">Analytic vs. Numerical Scope Caveat</div>
+    <p style="margin-bottom:0;">
+      The closed-form proof above covers all Keplerian apsides ($u = 0$, $\kappa \in (0, 2)$) and radial $e = 1$ trajectories.
+      Off-apsis elliptic points ($e \in (0, 1)$, $u \ne 0$) and hyperbolic trajectories ($e \in (1, 10^5]$, where $R &lt; 0.66$) were verified numerically on a dense $(e, \nu)$ grid rather than by closed-form algebra.
+      Choosing $c = 0.25 &lt; 18/49 \approx 0.3673$ avoids loosening <code>PRS23</code> on two-body Keplerian orbits while retaining a finite floor $\tau_1^2 \approx 0.25\,y_3 / y_4$ as $y_2 \to 0$.
+      Non-Keplerian potentials (e.g., strong perturbations or arbitrary <code>additional_forces</code>) are not bounded by this two-body Keplerian identity.
+    </p>
+  </div>
+
+  <!-- SECTION 4 -->
+  <h2 id="validation">4. Frozen Validation Summary (<code>e7a07da</code>)</h2>
+  <p>
+    All measurements below come from the single frozen commit <code>e7a07da</code> (Apple M2 ARM64, clang <code>-O3 -Wall -Wextra -Wpedantic -Wno-strict-prototypes</code>, Python extension built with <code>FFP_CONTRACT_OFF=1</code>).
+  </p>
+
+  <h3>4.1 Automated Test Suites</h3>
+  <ul>
+    <li><strong>C oracle &amp; sanity suite (<code>test_pr2_oracle.c</code>):</strong> <strong>5/5 sections PASS</strong> — 0/200 cluster mismatches vs. unfiltered pairwise evaluation, 0/100,000 exact-endpoint-boundary false skips (including general $N = 4$, $v_{\mathrm{end}} \ne 0$, $\varepsilon &gt; 0$, $\Delta t \ne 1$, equal-mass and $1:10^{-7}$ softened-cap checks), subnormal/overflow/OOM, PC guards, full-plane <code>will_remove_particle</code>, <code>TREE</code>/<code>COMPENSATED</code>/<code>CUSTOM</code>/<code>N_var</code>, $10^{\pm 80}$ rescaling, <code>MERCURIUS</code>/<code>TRACE</code>, and bitwise <code>Simulationarchive</code> restart.</li>
+    <li><strong>Full REBOUND Python <code>unittest</code> suite:</strong> <code>ias15-pr1</code> (<code>89237d0</code>): <strong>912/913 PASS</strong>; <code>ias15-pr2</code> (<code>e7a07da</code>, <code>PRS23</code> default): <strong>916/917 PASS</strong>; <code>ias15-pr2</code> (temporary default-flip to <code>PAIRWISE</code>, reverted): <strong>916/917 PASS</strong>. Sole error in all three runs is <code>test_horizons.py::test_earth</code> (local pyenv Python 3.9 built without SSL).</li>
+  </ul>
+
+  <h3>4.2 Vanilla Direct-Gravity Wall-Clock Overhead (15 Systems, Apple M2 ARM64)</h3>
+  <div class="tbl-wrap">
+    <table class="compact-tbl">
+      <thead>
+        <tr>
+          <th>System (<code>eps</code> / <code>soft</code>)</th>
+          <th class="num">PRS23 ms</th>
+          <th class="num">PAIRWISE ms</th>
+          <th class="num">Wall %</th>
+          <th class="num">Per-step %</th>
+          <th class="num">Steps (PRS / PW)</th>
+          <th class="num">dE/E (PW)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><code>disk_N5_e9</code> (<code>1e-9</code>, 0)</td><td class="num">272.15</td><td class="num">288.33</td><td class="num">+5.95%</td><td class="num">+5.95%</td><td class="num">47301 / 47301</td><td class="num">9.25e-16</td></tr>
+        <tr><td><code>disk_N10_e9</code> (<code>1e-9</code>, 0)</td><td class="num">291.12</td><td class="num">303.63</td><td class="num">+4.30%</td><td class="num">+4.30%</td><td class="num">23662 / 23662</td><td class="num">1.44e-15</td></tr>
+        <tr><td><code>disk_N50_e9</code> (<code>1e-9</code>, 0)</td><td class="num">322.09</td><td class="num">338.03</td><td class="num">+4.95%</td><td class="num">+6.16%</td><td class="num">2452 / 2424</td><td class="num">5.63e-15</td></tr>
+        <tr><td><code>disk_N200_e9</code> (<code>1e-9</code>, 0)</td><td class="num">409.30</td><td class="num">414.56</td><td class="num good">+1.28%</td><td class="num">+1.28%</td><td class="num">233 / 233</td><td class="num">1.34e-14</td></tr>
+        <tr><td><code>disk_N500_e9</code> (<code>1e-9</code>, 0)</td><td class="num">652.44</td><td class="num">660.38</td><td class="num good">+1.22%</td><td class="num">+1.22%</td><td class="num">61 / 61</td><td class="num">1.03e-14</td></tr>
+        <tr><td><code>disk_N50_e11</code> (<code>1e-11</code>, 0)</td><td class="num">296.99</td><td class="num">312.23</td><td class="num">+5.13%</td><td class="num">+6.54%</td><td class="num">2350 / 2319</td><td class="num">8.34e-16</td></tr>
+        <tr><td><code>disk_N200_e11</code> (<code>1e-11</code>, 0)</td><td class="num">387.78</td><td class="num">395.58</td><td class="num good">+2.01%</td><td class="num">+2.01%</td><td class="num">227 / 227</td><td class="num">1.78e-14</td></tr>
+        <tr><td><code>disk_N500_e11</code> (<code>1e-11</code>, 0)</td><td class="num">608.46</td><td class="num">625.53</td><td class="num good">+2.80%</td><td class="num">+2.80%</td><td class="num">58 / 58</td><td class="num">4.17e-14</td></tr>
+        <tr><td><code>plum_unsoft_N50</code> (<code>1e-9</code>, 0)</td><td class="num">198.79</td><td class="num">204.57</td><td class="num">+2.91%</td><td class="num">+2.37%</td><td class="num">1538 / 1546</td><td class="num">5.64e-14</td></tr>
+        <tr><td><code>plum_unsoft_N200</code> (<code>1e-9</code>, 0)</td><td class="num">2566.04</td><td class="num">2614.82</td><td class="num good">+1.90%</td><td class="num">+1.90%</td><td class="num">1702 / 1702</td><td class="num">2.79e-10</td></tr>
+        <tr><td><code>plum_unsoft_N500</code> (<code>1e-9</code>, 0)</td><td class="num">2644.94</td><td class="num">2787.74</td><td class="num">+5.40%</td><td class="num">+5.40%</td><td class="num">289 / 289</td><td class="num">2.49e-12</td></tr>
+        <tr><td><code>plum_soft_N50</code> (<code>1e-9</code>, 0.05)</td><td class="num">231.87</td><td class="num">235.52</td><td class="num">+1.57%</td><td class="num">+3.22%</td><td class="num">1817 / 1788</td><td class="num">1.80e-15</td></tr>
+        <tr><td><code>plum_soft_N200</code> (<code>1e-9</code>, 0.05)</td><td class="num">770.66</td><td class="num">713.24</td><td class="num good">-7.45%</td><td class="num">+4.19%</td><td class="num">519 / 461</td><td class="num">3.39e-15</td></tr>
+        <tr><td><code>plum_soft_N500</code> (<code>1e-9</code>, 0.05)</td><td class="num">681.07</td><td class="num">678.96</td><td class="num good">-0.31%</td><td class="num">+2.75%</td><td class="num">67 / 65</td><td class="num">1.11e-14</td></tr>
+        <tr><td><code>4p_2000tp</code> (<code>1e-9</code>, 0, $N=2005$)</td><td class="num">405.14</td><td class="num">428.81</td><td class="num">+5.84%</td><td class="num good">+0.75%</td><td class="num">178 / 187</td><td class="num">3.56e-16</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="caption">
+    Median of 7 interleaved warmed runs (<code>vanilla_overhead_pr2.csv</code>). 11 of 15 systems are below $+5\%$ wall-clock overhead;
+    the remaining 4 sit at $+5.13\%..+5.95\%$ (on <code>4p_2000tp</code>, per-step cost is $+0.75\%$ and $+5.06\%$ comes from 187 vs. 178 steps).
+  </p>
+
+  <h3>4.3 Core Physical Torture Suite (<code>core_torture_pr2.csv</code>)</h3>
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Test Case</th>
+          <th>GLOBAL (2015)</th>
+          <th>PRS23 (2024 default)</th>
+          <th>PAIRWISE (PR 2, <code>e7a07da</code>)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Didymos–Dimorphos (20 shifts)</td>
+          <td><span class="bad">20/20 stalls</span> (<code>med=5.67e-1</code>)</td>
+          <td>0/20 stalls, <span class="bad"><code>med=7.12e-1</code>, <code>max=2.79</code></span> (112.5 steps)</td>
+          <td><span class="good">0/20 stalls, <code>med=4.83e-6</code>, <code>max=2.98e-5</code></span> (1,024 steps)</td>
+        </tr>
+        <tr>
+          <td>$10^{-14}\,M_\odot$ icy binary (20 shifts)</td>
+          <td><span class="bad">20/20 stalls</span> (<code>med=1.16</code>)</td>
+          <td>0/20 stalls, <span class="bad"><code>med=3.91e-2</code>, <code>max=1.42e-1</code></span> (157.9 steps)</td>
+          <td><span class="good">0/20 stalls, <code>med=4.89e-8</code>, <code>max=1.87e-7</code></span> (1,016.5 steps)</td>
+        </tr>
+        <tr>
+          <td>$a_{\mathrm{ext}} = 0.5$ circular (20 shifts)</td>
+          <td>0/20 stalls, <code>max=3.69e-12</code> (332 steps)</td>
+          <td><span class="bad">20/20 stalls</span> (<code>med=1.29</code>, 49,999 steps)</td>
+          <td><span class="good">0/20 stalls, <code>max=2.64e-12</code></span> (559 steps)</td>
+        </tr>
+        <tr>
+          <td>Static 2-center $L_1$ saddle</td>
+          <td><code>5.00e-15</code> (16 steps)</td>
+          <td><code>4.72e-15</code> (281 steps w/ <code>min_dt=1e-13</code>; stalls at 0)</td>
+          <td><span class="good"><code>5.00e-15</code> (16 steps)</span></td>
+        </tr>
+        <tr>
+          <td>Softened core ($a_{\mathrm{ext}}=0$, $A/\varepsilon=10^{-1..{-5}}$)</td>
+          <td><code>0..5.64e-13</code> (365–497 steps)</td>
+          <td><code>2.7e-16..5.86e-13</code> (4,304–4,305 steps)</td>
+          <td><span class="good"><code>0..5.43e-13</code> (440–444 steps)</span></td>
+        </tr>
+        <tr>
+          <td>Softened core ($a_{\mathrm{ext}}=10^3$, $A/\varepsilon=10^{-1..{-5}}$)</td>
+          <td><code>0..2.27e-7</code> (42–207 steps)</td>
+          <td><span class="bad"><code>1.59e-3..1.92</code></span> (19–23 steps)</td>
+          <td><span class="good"><code>0..2.27e-9</code> (207–208 steps)</span></td>
+        </tr>
+        <tr>
+          <td>Unit rescaling ($10^{-12}, 1, 10^{12}, 10^{\pm 80}$)</td>
+          <td><code>&le; 2.14e-15</code> (37 steps)</td>
+          <td><code>&le; 1.93e-15</code> (37 steps)</td>
+          <td><span class="good"><code>&le; 3.00e-15</code> (37 steps across all 5)</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>4.4 Fresh Unseen 1,000-Triple Holdout (<code>seed = 2026122801</code>)</h3>
+  <p>
+    Integrated for $10\,P_{\mathrm{bin}}$ against a pericenter-scaled fixed-step IAS15 reference ($\Delta t_{\mathrm{ref}} = \min(P_{\mathrm{bin}}/1000,\, P_{\mathrm{bin}}(1-e_{\mathrm{in}})^{3/2}/200)$, capped at 300k steps).
+  </p>
+  <div class="tbl-wrap">
+    <table class="compact-tbl">
+      <thead>
+        <tr>
+          <th>Mode</th>
+          <th class="num">steps/orb</th>
+          <th class="num">med (hi / interp)</th>
+          <th class="num">p95</th>
+          <th class="num">max (idx, $e_{\mathrm{in}}$)</th>
+          <th class="num">&gt; $10^{-4}$</th>
+          <th class="num">Stalls</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><code>GLOBAL</code></td><td class="num">5000.0</td><td class="num">8.10e-1 / 8.10e-1</td><td class="num">4.81e+0</td><td class="num">2.63e+1 (719, 0.9469)</td><td class="num bad">752 / 1000</td><td class="num bad">752 / 1000</td></tr>
+        <tr><td><code>PRS23</code></td><td class="num">41.2</td><td class="num">2.18e-9 / 2.17e-9</td><td class="num">9.75e-3</td><td class="num">3.26e+2 (566, 0.8530)</td><td class="num bad">119 / 1000</td><td class="num">0 / 1000</td></tr>
+        <tr><td><code>PAIRWISE</code></td><td class="num">49.8</td><td class="num good">8.69e-10 / 8.62e-10</td><td class="num good">8.05e-7</td><td class="num">9.73e-1 (75, 0.9196)</td><td class="num good">3 / 1000*</td><td class="num good">0 / 1000</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="tbl-wrap">
+    <table class="compact-tbl">
+      <thead>
+        <tr>
+          <th class="num">idx</th>
+          <th class="num">$e_{\mathrm{in}}$</th>
+          <th class="num">$R/r_p$</th>
+          <th class="num">PW vs /200</th>
+          <th class="num">|/200&minus;/400|</th>
+          <th class="num">PW vs /400</th>
+          <th class="num">$|\Delta a/a|$</th>
+          <th>Classification</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="num">75</td><td class="num">0.9196</td><td class="num">1.15e+4</td><td class="num">9.73e-1</td><td class="num">8.20e-1</td><td class="num">9.96e-1</td><td class="num">9.56e+2</td>
+          <td><strong>reference-limited / unclassified</strong> (chaotic tidal disruption, $r_{\mathrm{apo}}/r_{\mathrm{Hill}}\approx 0.56$; <code>PRS23</code> &amp; <code>PAIRWISE</code> match to 7 digits: <code>9.733885e-1</code>)</td>
+        </tr>
+        <tr>
+          <td class="num">482</td><td class="num">0.8888</td><td class="num">1.76e+8</td><td class="num">1.16e-4</td><td class="num">2.35e-5</td><td class="num">9.26e-5</td><td class="num">1.65e-9</td>
+          <td><strong>reference-limited / unclassified</strong></td>
+        </tr>
+        <tr>
+          <td class="num">553</td><td class="num">0.9380</td><td class="num">1.62e+8</td><td class="num">1.18e-3</td><td class="num">4.83e-4</td><td class="num">7.01e-4</td><td class="num">3.31e-7</td>
+          <td><strong>reference-limited / unclassified</strong></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="caption">
+    *All 3 <code>PAIRWISE</code> cases with <code>rel_err &gt; 1e-4</code> have unconverged fixed-step references ($|\mathrm{/200} - \mathrm{/400}| \ge 0.25\,|\mathrm{PAIRWISE} - \mathrm{/400}|$) and are labeled <code>reference-limited / unclassified</code> (<code>triples_1000_fresh_refconv.csv</code>).
+  </p>
+
+  <h3>4.5 <code>PhamReinSpiegel2024</code> Benchmarks (Plots 4–7) &amp; Plot 6 Outlier Diagnosis</h3>
+  <ul>
+    <li><strong>Plot 4 (Outer Solar System error vs. $\varepsilon$, 120 points):</strong> <code>GLOBAL</code> <code>med=8.72e-16, max=6.66e-12</code>; <code>PRS23</code> <code>med=1.56e-15, max=1.76e-10</code>; <code>PAIRWISE</code> <code>med=1.37e-15, max=1.76e-10</code> (0 stalls).</li>
+    <li><strong>Plot 5 (Brouwer's law, 32 realizations to $t = 10^7\text{ rad}$, two-point log–log slope over $[1.040\times 10^4,\, 10^7]\text{ rad}$):</strong>
+      <code>GLOBAL</code> $6{,}792{,}014 \pm 1.8$ steps, <code>med|dE/E| = 2.17e-14</code>, slope <code>0.503</code>;
+      <code>PRS23</code> $4{,}903{,}487 \pm 0.0$ steps, <code>med|dE/E| = 2.44e-14</code>, slope <code>0.534</code>;
+      <code>PAIRWISE</code> $4{,}903{,}549 \pm 0.0$ steps ($+62$ / $+0.001\%$), <code>med|dE/E| = 2.33e-14</code>, slope <code>0.442</code> (0 stalls).</li>
+    <li><strong>Plot 6 (25&times;40 coordinate-offset grid) &amp; extreme-corner diagnosis:</strong>
+      <code>GLOBAL</code> <code>max|da| = 21.79</code>, <code>p95 = 1.005</code>, 18 cells with <code>min_dt &lt; 1e-9</code>;
+      <code>PRS23</code> <code>max|da| = 0.0640</code>, <code>p95 = 1.014e-3</code>, <code>med = 8.796e-11</code>, 15 cells with <code>min_dt &lt; 1e-9</code>;
+      <code>PAIRWISE</code> <code>max|da| = 0.1705</code>, <code>p95 = 1.310e-3</code>, <code>med = 9.739e-11</code>, <strong>14 cells</strong> with <code>min_dt &lt; 1e-9</code> (1 fewer collapsed cell than <code>PRS23</code>).
+      Diagnostic perturbation tests at <code>PAIRWISE</code>'s worst corner cell $(1 - e = 10^{-4},\, \mathrm{offset} = 10^9)$—where $\mathrm{ULP}(10^9) = 1.19\times 10^{-7}$ quantizes $r_{\mathrm{peri}} = 10^{-4}$ to $\sim 10$ bits ($1.2\times 10^{-3}$ relative rounding noise) and both modes hit <code>min_dt = 1e-10</code>—show comparable perturbation spreads across both methods: over 20 velocity perturbations ($k \cdot 10^{-15}$), <code>PRS23</code> spans $[3.9\times 10^{-3},\, 0.187]$ (<code>p95 = 0.182</code>) and <code>PAIRWISE</code> spans $[0.147,\, 0.191]$ (<code>p95 = 0.190</code>); over 20 1-ULP $x$-perturbations, <code>PRS23</code> spans $[0.020,\, 0.188]$ (<code>med = 0.096</code>) and <code>PAIRWISE</code> spans $[0.012,\, 0.221]$ (<code>med = 0.106</code>). On <code>PRS23</code>'s worst cell $(1 - e = 1.266\times 10^{-4},\, \mathrm{offset} = 10^9)$, <code>PAIRWISE</code> has a smaller spread (<code>med = 0.030, max = 0.060</code> vs. <code>PRS23</code> <code>med = 0.050, max = 0.126</code>). Thus <code>0.171</code> is a phase-sensitive FP64 quantization outlier rather than a systematic <code>PAIRWISE</code> defect.</li>
+    <li><strong>Plot 7 (50-binary Plummer, $N = 100$, $b_{\mathrm{sep}} \in [10^{-2}, 10^{-11}]$):</strong> <code>PAIRWISE</code> tracks <code>PRS23</code>'s $b_{\mathrm{sep}}^{-1}$ scaling closely (<code>min_rate = 9.12e-18</code> vs. <code>9.30e-18</code>, <code>max|dE/E| = 8.71e-4</code> vs. <code>2.63e-4</code>), while <code>GLOBAL</code> diverges to <code>1.83e+25</code>.</li>
+  </ul>
+
+  <!-- SECTION 5 -->
+  <h2 id="limitations">5. Known Limitations &amp; Open Questions</h2>
+  <ol>
+    <li><strong>Direct Newtonian gravity only (<code>BASIC</code> / <code>COMPENSATED</code>, $G &gt; 0$):</strong> <code>PAIRWISE</code> skips the pairwise loop under <code>REB_GRAVITY_NONE</code>, <code>REB_GRAVITY_TREE</code>, <code>REB_GRAVITY_CUSTOM</code> (including <code>MERCURIUS</code> democratic-heliocentric encounters), or repulsive $G \le 0$, falling back to <code>max(PRS23, 0.25*A85)</code>.</li>
+    <li><strong>Non-gravitational / external-only forces (PR 3 parked):</strong> Fast non-gravitational oscillators (e.g., strong-field springs under <code>REB_GRAVITY_NONE</code> or <code>ASSIST</code> ephemeris flybys) are not resolved by <code>PAIRWISE</code> alone; the higher-derivative $\tau_{\mathrm{FF}}$ backstop explored on <code>ias15-combined-validation</code> (<code>4041103</code>) remains parked as a possible separate follow-up.</li>
+    <li><strong>Unmonitored impulsive flybys (<code>assist_ast_ast</code>):</strong> On an unmonitored close Ceres flyby ($b = 10^{-4}\text{ AU}$), both <code>PRS23</code> and <code>PAIRWISE</code> take 13 steps ($1.67\times 10^{-4}\text{ AU}$ error), whereas <code>GLOBAL</code> takes 7,314 steps ($3.59\times 10^{-14}\text{ AU}$).</li>
+    <li><strong>Simultaneous acceleration and jerk double zero ($A = 1.0$, $a(t) = 1 + \cos(\omega t + \phi)$):</strong> Both <code>PRS23</code> and <code>PAIRWISE</code> stall at 19,999 steps when $a = j = 0$ simultaneously, whereas <code>GLOBAL</code> finishes in 113 steps ($2.45\times 10^{-16}$ error).</li>
+    <li><strong>Not strict global free-fall invariance:</strong> <code>PAIRWISE</code> improves physical conditioning for bound gravitational subsystems in stronger external fields, but finite-precision absolute coordinates, predictor–corrector normalization, and the single-particle baseline remain frame-dependent—leaving the FP64 coordinate-cancellation floor ($\propto a_{\mathrm{ext}}\,\epsilon_{\mathrm{mach}}$) at extreme $a_{\mathrm{ext}}$.</li>
+    <li><strong>x86-64 GCC timing pending:</strong> All wall-clock timings above were measured on Apple M2 ARM64 clang; an x86-64 GCC spot-check remains to be run.</li>
+  </ol>
+
+  <h3>Open Questions for Hanno &amp; Dang</h3>
+  <ul>
+    <li>Does the physical-conditioning framing and opt-in <code>REB_IAS15_ADAPTIVEMODE_PAIRWISE</code> API fit REBOUND's conventions?</li>
+    <li>Is $\sim 1\text{--}6\%$ wall-clock overhead on direct $N$-body runs (pending an x86-64 GCC check) acceptable for an opt-in mode?</li>
+    <li>Do non-gravitational / <code>ASSIST</code> / <code>REB_GRAVITY_TREE</code> workloads warrant a separate follow-up later, or is direct gravity the right scope?</li>
+    <li>If the finding holds up under your review, would you be interested in a short methods note (e.g., RNAAS / OJA / MNRAS Letters)?</li>
+  </ul>
+
+  <footer class="memo-footer">
+    <span>Technical Note · <code>ias15-freefall</code> (frozen commit <code>e7a07da</code>)</span>
+    <span><a href="index.html">Interactive Overview</a> · <a href="patches/pr1_hygiene.patch">PR 1 Patch</a> · <a href="patches/pr2_pairwise.patch">PR 2 Patch</a></span>
+  </footer>
+
+</main>
+</body>
+</html>

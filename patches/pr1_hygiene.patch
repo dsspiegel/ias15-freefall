@@ -1,0 +1,409 @@
+diff --git a/rebound/tests/test_ias15_validation.py b/rebound/tests/test_ias15_validation.py
+new file mode 100644
+index 0000000..caf48ca
+--- /dev/null
++++ b/rebound/tests/test_ias15_validation.py
+@@ -0,0 +1,129 @@
++import math
++import os
++import tempfile
++import unittest
++import rebound
++
++
++class TestIAS15Validation(unittest.TestCase):
++    def test_zero_accel_and_nonfinite_pc_guard(self):
++        for mode in (1, 2, 3):  # GLOBAL, PRS23, AARSETH85
++            sim = rebound.Simulation()
++            sim.integrator = "ias15"
++            sim.integrator.adaptive_mode = mode
++            sim.gravity = "none"
++            sim.add(x=1.0, vx=0.5)
++            sim.add(x=-2.0, vy=1.0)
++            sim.dt = 0.1
++            sim.integrate(10.0)
++            self.assertEqual(sim.integrator.iterations_max_exceeded, 0)
++            self.assertAlmostEqual(sim.particles[0].x, 6.0, places=12)
++            self.assertAlmostEqual(sim.particles[1].y, 10.0, places=12)
++
++            sim_nan = rebound.Simulation()
++            sim_nan.integrator = "ias15"
++            sim_nan.integrator.adaptive_mode = mode
++            sim_nan.add(m=1.0)
++            sim_nan.add(m=1e-3, x=float("nan"), vy=1.0)
++            sim_nan.dt = 0.05
++            sim_nan.steps(1)
++            self.assertGreater(sim_nan.integrator.iterations_max_exceeded, 0)
++
++            sim_inf = rebound.Simulation()
++            sim_inf.integrator = "ias15"
++            sim_inf.integrator.adaptive_mode = mode
++            sim_inf.add(m=1.0)
++            sim_inf.add(m=1e-3, x=float("inf"), vy=1.0)
++            sim_inf.dt = 0.05
++            sim_inf.steps(1)
++            self.assertGreater(sim_inf.integrator.iterations_max_exceeded, 0)
++
++            sim_coinc = rebound.Simulation()
++            sim_coinc.integrator = "ias15"
++            sim_coinc.integrator.adaptive_mode = mode
++            sim_coinc.add(m=1.0)
++            sim_coinc.add(m=1.0)
++            sim_coinc.dt = 0.05
++            sim_coinc.steps(1)
++            self.assertGreater(sim_coinc.integrator.iterations_max_exceeded, 0)
++
++    def test_will_remove_particle_lifecycles(self):
++        # remove -> add -> step
++        sim = rebound.Simulation()
++        sim.integrator = "ias15"
++        sim.add(m=1.0)
++        for k in range(1, 5):
++            sim.add(m=1e-4, a=0.5 * k)
++        sim.integrate(1.0)
++        sim.remove(1)
++        sim.add(m=1e-4, a=2.8)
++        e0 = sim.energy()
++        sim.integrate(5.0)
++        self.assertLess(abs((sim.energy() - e0) / e0), 1e-12)
++
++        # remove -> remove -> add -> remove -> step
++        sim_m = rebound.Simulation()
++        sim_m.integrator = "ias15"
++        sim_m.add(m=1.0)
++        for k in range(1, 6):
++            sim_m.add(m=1e-4, a=0.4 * k)
++        sim_m.integrate(1.0)
++        sim_m.remove(4)
++        sim_m.remove(1)
++        sim_m.add(m=1e-4, a=2.5)
++        sim_m.remove(2)
++        e0 = sim_m.energy()
++        sim_m.integrate(5.0)
++        self.assertLess(abs((sim_m.energy() - e0) / e0), 1e-12)
++
++        # remove down to N_old == 1 -> add 2 -> step
++        sim2 = rebound.Simulation()
++        sim2.integrator = "ias15"
++        sim2.add(m=1.0)
++        sim2.add(m=1e-3, a=1.0)
++        sim2.integrate(1.0)
++        sim2.remove(1)
++        sim2.remove(0)
++        sim2.add(m=1.0)
++        sim2.add(m=1e-3, a=1.0)
++        e0 = sim2.energy()
++        sim2.integrate(5.0)
++        self.assertLess(abs((sim2.energy() - e0) / e0), 1e-12)
++
++    def test_compensated_gravity_and_alloc_growth(self):
++        sim = rebound.Simulation()
++        sim.integrator = "ias15"
++        sim.gravity = "compensated"
++        sim.add(m=1.0)
++        sim.add(m=1e-3, a=1.0, e=0.2)
++        sim.integrate(2.0)
++        # Grow particle buffer to exercise csx/csv preservation on realloc.
++        sim.add(m=1e-4, a=2.1, e=0.1)
++        e0 = sim.energy()
++        sim.integrate(10.0)
++        self.assertLess(abs((sim.energy() - e0) / e0), 1e-13)
++
++    def test_extreme_unit_rescaling(self):
++        # Verify sqrt(a)*sqrt(b) avoids overflow/underflow at 1e+-80 acceleration scales.
++        for mode in (2, 3):  # PRS23, AARSETH85
++            ref_steps = None
++            for scale in (1.0, 1e-80, 1e80):
++                sim = rebound.Simulation()
++                sim.integrator = "ias15"
++                sim.integrator.adaptive_mode = mode
++                sim.G = 1.0
++                sim.add(m=0.5 * scale, x=-0.5 * scale, vy=-0.5)
++                sim.add(m=0.5 * scale, x=0.5 * scale, vy=0.5)
++                sim.dt = 0.05 * scale
++                sim.integrate(2.0 * math.pi * scale)
++                dx = (sim.particles[1].x - sim.particles[0].x) / scale
++                dy = (sim.particles[1].y - sim.particles[0].y) / scale
++                self.assertLess(math.hypot(dx - 1.0, dy), 1e-11)
++                if ref_steps is None:
++                    ref_steps = sim.steps_done
++                else:
++                    self.assertEqual(sim.steps_done, ref_steps)
++
++
++if __name__ == "__main__":
++    unittest.main()
+diff --git a/src/integrator_ias15.c b/src/integrator_ias15.c
+index 4fbb45d..91fda20 100644
+--- a/src/integrator_ias15.c
++++ b/src/integrator_ias15.c
+@@ -49,6 +49,7 @@
+ void* reb_integrator_ias15_create();
+ void reb_integrator_ias15_free(void* p);
+ void reb_integrator_ias15_step(struct reb_simulation* const r, void* state);
++void reb_integrator_ias15_will_remove_particle(struct reb_simulation* r, size_t index);
+ const struct reb_binarydata_field_descriptor reb_integrator_ias15_field_descriptor_list[];
+ 
+ const struct reb_integrator reb_integrator_ias15 = {
+@@ -73,6 +74,7 @@ const struct reb_integrator reb_integrator_ias15 = {
+     .step = reb_integrator_ias15_step,
+     .create = reb_integrator_ias15_create,
+     .free = reb_integrator_ias15_free,
++    .will_remove_particle = reb_integrator_ias15_will_remove_particle,
+     .field_descriptor_list = reb_integrator_ias15_field_descriptor_list,
+ };
+ 
+@@ -150,6 +152,60 @@ void reb_integrator_ias15_free(void* p){
+     free(ias15);
+ }
+ 
++void reb_integrator_ias15_will_remove_particle(struct reb_simulation* r, size_t index){
++    struct reb_integrator_ias15_state* ias15 = r->integrator.state;
++    if (!ias15 || r->map || r->N == 0 || index >= r->N) return;
++    const size_t N_old = r->N;
++    const size_t N3_old = 3 * N_old;
++    if (ias15->N_allocated == 0) return;
++    // Stride mismatch guard: if particles were added/cleared or variational particles exist
++    // since the last allocation/step (so dp7 planes do not have stride N3_old), invalidate
++    // layout so the next reb_integrator_ias15_alloc reallocates and zeroes buffers cleanly.
++    if (ias15->N_allocated != N3_old){
++        ias15->N_allocated = 0;
++        return;
++    }
++    if (N_old == 1){
++        if (ias15->csx) memset(ias15->csx, 0, 3 * sizeof(double));
++        if (ias15->csv) memset(ias15->csv, 0, 3 * sizeof(double));
++        double* dp_arrs[4] = {ias15->b, ias15->e, ias15->br, ias15->er};
++        for (size_t a = 0; a < 4; a++){
++            if (dp_arrs[a]) memset(dp_arrs[a], 0, 21 * sizeof(double));
++        }
++        ias15->N_allocated = 0;
++        return;
++    }
++    const size_t N_new = N_old - 1;
++    const size_t N3_new = 3 * N_new;
++    const size_t tail = N_old - 1 - index;
++    if (ias15->csx){
++        if (tail) memmove(ias15->csx + 3*index, ias15->csx + 3*(index+1), 3*tail*sizeof(double));
++        memset(ias15->csx + N3_new, 0, 3*sizeof(double));
++    }
++    if (ias15->csv){
++        if (tail) memmove(ias15->csv + 3*index, ias15->csv + 3*(index+1), 3*tail*sizeof(double));
++        memset(ias15->csv + N3_new, 0, 3*sizeof(double));
++    }
++    double* dp_arrs[4] = {ias15->b, ias15->e, ias15->br, ias15->er};
++    for (size_t a = 0; a < 4; a++){
++        double* arr = dp_arrs[a];
++        if (!arr) continue;
++        // Forward plane order is safe because p*N3_new <= p*N3_old and (p+1)*N3_new <= (p+1)*N3_old.
++        for (size_t p = 0; p < 7; p++){
++            if (p > 0 && index > 0){
++                memmove(arr + p*N3_new, arr + p*N3_old, 3*index*sizeof(double));
++            }
++            if (tail){
++                memmove(arr + p*N3_new + 3*index, arr + p*N3_old + 3*(index+1), 3*tail*sizeof(double));
++            }
++        }
++        memset(arr + 7*N3_new, 0, (7*N3_old - 7*N3_new)*sizeof(double));
++    }
++    // Synchronize N_allocated with the repacked stride N3_new so a subsequent add triggers
++    // reb_integrator_ias15_alloc and Simulationarchive serializes exact active-stride slices.
++    ias15->N_allocated = N3_new;
++}
++
+ // Generic pointer with 7 elements, for internal use only (IAS15).
+ struct reb_dp7 {
+     double* REB_RESTRICT p0;
+@@ -250,6 +306,7 @@ static void reb_integrator_ias15_alloc(struct reb_simulation* r, struct reb_inte
+     } 
+     size_t N3 = 3*N;
+     if (N3 > ias15->N_allocated) {
++        const size_t N_allocated_old = ias15->N_allocated;
+         realloc_dp7(&ias15->g, N3);
+         realloc_dp7(&ias15->e, N3);
+         realloc_dp7(&ias15->b, N3);
+@@ -265,15 +322,23 @@ static void reb_integrator_ias15_alloc(struct reb_simulation* r, struct reb_inte
+         ias15->csa0 = realloc(ias15->csa0,sizeof(double)*N3);
+         double* REB_RESTRICT const csx = ias15->csx; 
+         double* REB_RESTRICT const csv = ias15->csv; 
+-        for (size_t i=0;i<N3;i++){
+-            // Kill compensated summation coefficients
+-            csx[i] = 0;
+-            csv[i] = 0;
++        // Preserve existing compensated-summation state; only zero newly allocated slots.
++        for (size_t i=N_allocated_old;i<N3;i++){
++            csx[i] = 0.0;
++            csv[i] = 0.0;
+         }
+         ias15->N_allocated = N3;
+     }
+ }
+ 
++static inline double ias15_gravity_cs_k(
++    const struct reb_vec3d* gravity_cs, const size_t* map, size_t N3_real, int is_comp, size_t k)
++{
++    if (!is_comp || k >= N3_real) return 0.0;
++    if (!map) return ((const double*)gravity_cs)[k];
++    return ((const double*)gravity_cs)[3*map[k/3] + (k%3)];
++}
++
+ // Tries to do one actual timestep.
+ //   Returns 1 if successful.
+ //   Returns 0 if step is rejected.
+@@ -334,13 +399,20 @@ static int reb_integrator_ias15_step_try(struct reb_simulation* r, struct reb_in
+         a0[3*k+1] = particles_var[mk].ay; 
+         a0[3*k+2] = particles_var[mk].az;
+     }
+-    if (r->gravity==REB_GRAVITY_COMPENSATED){
+-        for(size_t k=0;k<N+N_var;k++) {
++    const int is_comp = (r->gravity==REB_GRAVITY_COMPENSATED);
++    const size_t N3_real = 3*N;
++    if (is_comp){
++        for(size_t k=0;k<N;k++) {
+             size_t mk = map ? map[k] : k;
+             csa0[3*k]   = gravity_cs[mk].x;
+             csa0[3*k+1] = gravity_cs[mk].y;  
+             csa0[3*k+2] = gravity_cs[mk].z;
+         }
++        for(size_t k=N;k<N+N_var;k++) {
++            csa0[3*k]   = 0.0;
++            csa0[3*k+1] = 0.0;
++            csa0[3*k+2] = 0.0;
++        }
+     }else{
+         gravity_cs = (struct reb_vec3d*)csa0; // Always 0.
+         for(size_t k=0;k<N3;k++) {
+@@ -480,7 +552,7 @@ static int reb_integrator_ias15_step_try(struct reb_simulation* r, struct reb_in
+                     for(size_t k=0;k<N3;++k) {
+                         double tmp = g.p0[k];
+                         double gk = at[k];
+-                        double gk_cs = ((double*)(gravity_cs))[k];
++                        double gk_cs = ias15_gravity_cs_k(gravity_cs, map, N3_real, is_comp, k);
+                         add_cs(&gk, &gk_cs, -a0[k]);
+                         add_cs(&gk, &gk_cs, csa0[k]);
+                         g.p0[k]  = gk/rr[0];
+@@ -490,7 +562,7 @@ static int reb_integrator_ias15_step_try(struct reb_simulation* r, struct reb_in
+                     for(size_t k=0;k<N3;++k) {
+                         double tmp = g.p1[k];
+                         double gk = at[k];
+-                        double gk_cs = ((double*)(gravity_cs))[k];
++                        double gk_cs = ias15_gravity_cs_k(gravity_cs, map, N3_real, is_comp, k);
+                         add_cs(&gk, &gk_cs, -a0[k]);
+                         add_cs(&gk, &gk_cs, csa0[k]);
+                         g.p1[k] = (gk/rr[1] - g.p0[k])/rr[2];
+@@ -502,7 +574,7 @@ static int reb_integrator_ias15_step_try(struct reb_simulation* r, struct reb_in
+                     for(size_t k=0;k<N3;++k) {
+                         double tmp = g.p2[k];
+                         double gk = at[k];
+-                        double gk_cs = ((double*)(gravity_cs))[k];
++                        double gk_cs = ias15_gravity_cs_k(gravity_cs, map, N3_real, is_comp, k);
+                         add_cs(&gk, &gk_cs, -a0[k]);
+                         add_cs(&gk, &gk_cs, csa0[k]);
+                         g.p2[k] = ((gk/rr[3] - g.p0[k])/rr[4] - g.p1[k])/rr[5];
+@@ -515,7 +587,7 @@ static int reb_integrator_ias15_step_try(struct reb_simulation* r, struct reb_in
+                     for(size_t k=0;k<N3;++k) {
+                         double tmp = g.p3[k];
+                         double gk = at[k];
+-                        double gk_cs = ((double*)(gravity_cs))[k];
++                        double gk_cs = ias15_gravity_cs_k(gravity_cs, map, N3_real, is_comp, k);
+                         add_cs(&gk, &gk_cs, -a0[k]);
+                         add_cs(&gk, &gk_cs, csa0[k]);
+                         g.p3[k] = (((gk/rr[6] - g.p0[k])/rr[7] - g.p1[k])/rr[8] - g.p2[k])/rr[9];
+@@ -529,7 +601,7 @@ static int reb_integrator_ias15_step_try(struct reb_simulation* r, struct reb_in
+                     for(size_t k=0;k<N3;++k) {
+                         double tmp = g.p4[k];
+                         double gk = at[k];
+-                        double gk_cs = ((double*)(gravity_cs))[k];
++                        double gk_cs = ias15_gravity_cs_k(gravity_cs, map, N3_real, is_comp, k);
+                         add_cs(&gk, &gk_cs, -a0[k]);
+                         add_cs(&gk, &gk_cs, csa0[k]);
+                         g.p4[k] = ((((gk/rr[10] - g.p0[k])/rr[11] - g.p1[k])/rr[12] - g.p2[k])/rr[13] - g.p3[k])/rr[14];
+@@ -544,7 +616,7 @@ static int reb_integrator_ias15_step_try(struct reb_simulation* r, struct reb_in
+                     for(size_t k=0;k<N3;++k) {
+                         double tmp = g.p5[k];
+                         double gk = at[k];
+-                        double gk_cs = ((double*)(gravity_cs))[k];
++                        double gk_cs = ias15_gravity_cs_k(gravity_cs, map, N3_real, is_comp, k);
+                         add_cs(&gk, &gk_cs, -a0[k]);
+                         add_cs(&gk, &gk_cs, csa0[k]);
+                         g.p5[k] = (((((gk/rr[15] - g.p0[k])/rr[16] - g.p1[k])/rr[17] - g.p2[k])/rr[18] - g.p3[k])/rr[19] - g.p4[k])/rr[20];
+@@ -560,10 +632,12 @@ static int reb_integrator_ias15_step_try(struct reb_simulation* r, struct reb_in
+                     {
+                         double maxak = 0.0;
+                         double maxb6ktmp = 0.0;
++                        int has_nonzero = 0;
++                        int has_nonfinite = 0;
+                         for(size_t k=0;k<N3;++k) {
+                             double tmp = g.p6[k];
+                             double gk = at[k];
+-                            double gk_cs = ((double*)(gravity_cs))[k];
++                            double gk_cs = ias15_gravity_cs_k(gravity_cs, map, N3_real, is_comp, k);
+                             add_cs(&gk, &gk_cs, -a0[k]);
+                             add_cs(&gk, &gk_cs, csa0[k]);
+                             g.p6[k] = ((((((gk/rr[21] - g.p0[k])/rr[22] - g.p1[k])/rr[23] - g.p2[k])/rr[24] - g.p3[k])/rr[25] - g.p4[k])/rr[26] - g.p5[k])/rr[27];
+@@ -579,10 +653,15 @@ static int reb_integrator_ias15_step_try(struct reb_simulation* r, struct reb_in
+                             // Monitor change in b.p6[k] relative to at[k]. The predictor corrector scheme is converged if it is close to 0.
+                             if (ias15->adaptive_mode!=REB_IAS15_ADAPTIVEMODE_INDIVIDUAL){
+                                 const double ak  = fabs(at[k]);
++                                const double b6ktmp = fabs(tmp);  // change of b6ktmp coefficient
++                                if (!isfinite(ak) || !isfinite(b6ktmp)){
++                                    has_nonfinite = 1;
++                                }else if (ak != 0.0 || b6ktmp != 0.0){
++                                    has_nonzero = 1;
++                                }
+                                 if (isnormal(ak) && ak>maxak){
+                                     maxak = ak;
+                                 }
+-                                const double b6ktmp = fabs(tmp);  // change of b6ktmp coefficient
+                                 if (isnormal(b6ktmp) && b6ktmp>maxb6ktmp){
+                                     maxb6ktmp = b6ktmp;
+                                 }
+@@ -596,7 +675,13 @@ static int reb_integrator_ias15_step_try(struct reb_simulation* r, struct reb_in
+                             }
+                         } 
+                         if (ias15->adaptive_mode!=REB_IAS15_ADAPTIVEMODE_INDIVIDUAL){
+-                            predictor_corrector_error = maxb6ktmp/maxak;
++                            if (has_nonfinite){
++                                predictor_corrector_error = NAN;
++                            }else if (!has_nonzero){
++                                predictor_corrector_error = 0.0;
++                            }else{
++                                predictor_corrector_error = maxb6ktmp/maxak;
++                            }
+                         }
+ 
+                         break;
+@@ -663,6 +748,7 @@ static int reb_integrator_ias15_step_try(struct reb_simulation* r, struct reb_in
+             };
+         }else{ // adaptive_mode >= 2 (New adaptive timestepping method, default since January 2024)
+             double min_timescale2 = INFINITY;  // note factor of dt_done**2 not included
++            const int is_a85 = (ias15->adaptive_mode == REB_IAS15_ADAPTIVEMODE_AARSETH85);
+             for(size_t i=0;i<N;i++){
+                 double a0i = 0; // (acceleration at beginning of timestep)^2
+                 double y2 = 0;  // (accaleration at end of timestep)^2
+@@ -677,8 +763,10 @@ static int reb_integrator_ias15_step_try(struct reb_simulation* r, struct reb_in
+                     y3 += tmp*tmp;
+                     tmp = 2.* b.p1[k] + 6.* b.p2[k] + 12.* b.p3[k] + 20.* b.p4[k] + 30.* b.p5[k] + 42.* b.p6[k];
+                     y4 += tmp*tmp;
+-                    tmp = 6.* b.p2[k] + 24.* b.p3[k] + 60.* b.p4[k] + 120.* b.p5[k] + 210.* b.p6[k];
+-                    y5 += tmp*tmp;
++                    if (is_a85){
++                        tmp = 6.* b.p2[k] + 24.* b.p3[k] + 60.* b.p4[k] + 120.* b.p5[k] + 210.* b.p6[k];
++                        y5 += tmp*tmp;
++                    }
+                 }
+                 if (!isnormal(a0i)){
+                     // Skip particles which do not experience any acceleration or
+@@ -687,9 +775,9 @@ static int reb_integrator_ias15_step_try(struct reb_simulation* r, struct reb_in
+                 }
+                 double timescale2 = 0;
+                 if (ias15->adaptive_mode == REB_IAS15_ADAPTIVEMODE_PRS23){
+-                    timescale2 = 2.*y2/(y3+sqrt(y4*y2)); // PRS23
+-                }else if (ias15->adaptive_mode == REB_IAS15_ADAPTIVEMODE_AARSETH85){
+-                    timescale2 = (sqrt(y2*y4)+y3) / (sqrt(y3*y5)+y4); // A85
++                    timescale2 = 2.*y2/(y3+sqrt(y4)*sqrt(y2)); // PRS23
++                }else if (is_a85){
++                    timescale2 = (sqrt(y2)*sqrt(y4)+y3) / (sqrt(y3)*sqrt(y5)+y4); // A85
+                 }
+ 
+                 if (isnormal(timescale2) && timescale2<min_timescale2){
