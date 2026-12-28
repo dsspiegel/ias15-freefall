@@ -423,6 +423,13 @@
     so it is more accurate than <code>PRS23</code> at $e = 0$ under large uniform $a_{\mathrm{ext}}$. At $\varepsilon = 10^{-9}$ it hits the step cap at 24 of 42 points for $e = 0.7$ and on 752 of 1,000 hierarchical triples, consistent with <code>b6</code> roundoff amplification.
   </p>
 
+  <h3 id="prior-work">Earlier work</h3>
+  <ul>
+    <li><strong><a href="https://arxiv.org/abs/2401.02849">Pham, Rein &amp; Spiegel (2024)</a>, Section 5</strong> already describes the timestep-inflation problem. In the Earth–Moon–Sun system the Sun accelerates the Moon about twice as strongly as the Earth does, so <code>PRS23</code>'s step is about twice as long as for the Earth–Moon pair alone. The paper suggests lowering $\varepsilon$, or computing $\tau_{\mathrm{PRS23}}$ for each particle pair and taking the minimum, and notes the added computational cost. <code>PAIRWISE</code> develops that second suggestion.</li>
+    <li><strong><a href="https://arxiv.org/abs/1910.06349">Grudi&cacute; &amp; Hopkins (2020)</a></strong> argue that acceleration-based timesteps violate the equivalence principle and fail where the acceleration vanishes, also using the Earth–Moon–Sun example. They propose a timescale from the tidal tensor, for a second-order integrator.</li>
+    <li><strong>Pairwise free-fall and flyby timescales</strong> are used by <a href="https://arxiv.org/abs/1205.5668">Pelupessy, J&auml;nes &amp; Portegies Zwart (2012)</a>, <a href="https://arxiv.org/abs/1407.7105">J&auml;nes, Pelupessy &amp; Portegies Zwart (2014)</a> and <a href="https://arxiv.org/abs/2212.09745">Boekholt, Vaillant &amp; Correia (2022)</a>. These depend only on the pair's masses, separation and relative velocity, so a uniform external field does not change them.</li>
+  </ul>
+
   <!-- SECTION 2 -->
   <h2 id="implementation">2. Proposed Two-PR Implementation (<code>PR 1</code> + <code>PR 2</code>)</h2>
   <p>
@@ -940,6 +947,64 @@
   </div>
   <p class="caption">
     <code>PRS23</code> is still bound at $a_{\mathrm{ext}} = 316$ ($e = 0$) and $1{,}000$ ($e = 0.7$), although both position errors exceed 1. All 1,000 triple references stay bound. The small differences from §4.3 come from converged references. No run here reached the <code>min_dt</code> floor.
+  </p>
+
+  <h3 id="fresh-seed">4.8 Fresh Seed: Failures Against External Pull (<code>79cf263</code>)</h3>
+  <p>
+    The pull ratio is $(M_\star/R^2)/(m_{\mathrm{bin}}/r^2)$ with semi-major axes $R$ and $r$. Its bins were chosen after seeing seed <code>2026122801</code>, so we repeated the test once on a new seed, <code>2026122901</code>, fixed before it was generated. All 1,000 references converged (largest difference between two Taylor orders $1.3\times10^{-18}$). Failures are errors above $10^{-4}$ at $\varepsilon = 10^{-9}$.
+  </p>
+  <div class="tbl-wrap">
+    <table class="compact-tbl">
+      <thead><tr><th>Pull ratio</th><th class="num">PRS23, new seed</th><th class="num">PAIRWISE, new seed</th><th class="num">PRS23, old seed</th><th class="num">PAIRWISE, old seed</th></tr></thead>
+      <tbody>
+        <tr><td>Below 10</td><td class="num">5 / 776</td><td class="num">2 / 776</td><td class="num">5 / 795</td><td class="num">3 / 795</td></tr>
+        <tr><td>10 to 100</td><td class="num bad">28 / 134</td><td class="num good">1 / 134</td><td class="num bad">36 / 119</td><td class="num good">1 / 119</td></tr>
+        <tr><td>100 to 1,000</td><td class="num bad">61 / 70</td><td class="num good">0 / 70</td><td class="num bad">59 / 67</td><td class="num good">0 / 67</td></tr>
+        <tr><td>Above 1,000</td><td class="num bad">19 / 20</td><td class="num good">1 / 20</td><td class="num bad">18 / 19</td><td class="num good">0 / 19</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="caption">
+    Three of <code>PAIRWISE</code>'s four misses on the new seed (<code>68</code>, <code>540</code>, <code>547</code>) fall to $2\times10^{-7}$ or below in a frame moving with the binary, so they are coordinate roundoff. The fourth (<code>671</code>, error 0.019) does not. Its pericenter shrinks to $8\times10^{-9}$ AU, and all three pairwise rules below miss it at every tolerance checked ($10^{-5}$ to $10^{-12}$), in both frames. That suggests roundoff sensitivity but does not prove it.
+  </p>
+
+  <h3 id="simpler-rules">4.9 Do Simpler Published Rules Work as Well?</h3>
+  <p>
+    We put three alternatives into the same IAS15 code: <code>PRS23</code> applied to each pair's total relative acceleration, jerk and snap, taking the minimum (our reading of the suggestion in Pham, Rein &amp; Spiegel 2024); a pair free-fall plus flyby timescale (after Boekholt et al. 2022); and the tidal-tensor timescale (Grudi&cacute; &amp; Hopkins 2020). Each is scaled to give <code>PRS23</code>'s step on an isolated circular orbit. These are our implementations, not the authors' codes.
+  </p>
+  <div class="tbl-wrap">
+    <table class="compact-tbl">
+      <thead>
+        <tr><th>Failures of 1,000 (new seed), and total force evaluations</th><th class="num">$10^{-7}$</th><th class="num">evals</th><th class="num">$10^{-9}$</th><th class="num">evals</th><th class="num">$10^{-11}$</th><th class="num">evals</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>PRS23</code> (default)</td><td class="num">193</td><td class="num">8.5M</td><td class="num">113</td><td class="num">12.5M</td><td class="num">51</td><td class="num">20.2M</td></tr>
+        <tr><td><code>PRS23</code> on each pair's relative motion</td><td class="num">8</td><td class="num">9.6M</td><td class="num">4</td><td class="num">15.0M</td><td class="num">4</td><td class="num">25.9M</td></tr>
+        <tr><td>Pair free-fall + flyby</td><td class="num">35</td><td class="num">7.7M</td><td class="num">15</td><td class="num">11.8M</td><td class="num">4</td><td class="num">18.8M</td></tr>
+        <tr><td>Tidal tensor</td><td class="num">41</td><td class="num">7.3M</td><td class="num">21</td><td class="num">11.1M</td><td class="num">6</td><td class="num">17.6M</td></tr>
+        <tr><td><code>PAIRWISE</code></td><td class="num">9</td><td class="num">9.6M</td><td class="num">4</td><td class="num">15.0M</td><td class="num">4</td><td class="num">25.9M</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="tbl-wrap">
+    <table class="compact-tbl">
+      <thead><tr><th>Median steps, 5 random starts, $\varepsilon = 10^{-9}$</th><th class="num">PRS23</th><th class="num">PRS23 per pair</th><th class="num">Free-fall + flyby</th><th class="num">Tidal</th><th class="num">PAIRWISE</th></tr></thead>
+      <tbody>
+        <tr><td>Disk, <em>N</em> = 200</td><td class="num">177</td><td class="num">234</td><td class="num">172</td><td class="num">172</td><td class="num">184</td></tr>
+        <tr><td>Plummer sphere, <em>N</em> = 200</td><td class="num">87</td><td class="num">221</td><td class="num">49</td><td class="num">22</td><td class="num">87</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <ul>
+    <li><strong>All three alternatives fix the problem.</strong> The remedy does not depend on <code>PAIRWISE</code>'s particular form.</li>
+    <li><strong>On the triples, the 2024 suggestion matches <code>PAIRWISE</code></strong> in failures and in cost.</li>
+    <li><strong>With 200 bodies, the 2024 suggestion took 1.3 to 2.5 times as many steps as <code>PAIRWISE</code></strong> in these two systems. A likely reason is that some unrelated pair often has a relative acceleration near zero; we have not tested that directly. No rule stalled.</li>
+    <li><strong><code>GLOBAL</code> with retries is accurate but slower.</strong> Its stalls are visible, so a user can rerun at a looser tolerance. Starting at $10^{-6}$ and loosening tenfold after each stall, every triple finishes, with 7 misses on the new seed and 9 on the old one, for 112M and 94M force evaluations (all attempts counted, 50,000-step cap). <code>PAIRWISE</code> at $10^{-9}$ has 4 misses on each, for about 15M. In a separate test by Codex on the old seed, changing only the first step rescued 6 of 752 stalls.</li>
+    <li><strong>The free-fall and tidal rules take fewer steps, and miss more triples at a given cost.</strong> They need a tighter tolerance to match <code>PAIRWISE</code>. They are also much simpler, and they respond only to gravity.</li>
+  </ul>
+  <p class="caption">
+    The $N$-body runs are short (30 time units for the disk, 0.3 for the sphere), and at this tolerance energy error was at most $3\times10^{-10}$ in both. Wall-clock cost was not compared.
+    Plan, code and data: <a href="https://github.com/dsspiegel/ias15-freefall/tree/main/validation/prior_work"><code>validation/prior_work/</code></a>. Implemented and run by Claude Code (Claude Opus); not reproduced by a person.
   </p>
 
   <!-- SECTION 5 -->

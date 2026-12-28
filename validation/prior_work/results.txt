@@ -1,0 +1,54 @@
+
+##### seed A: refs converged 1000 max diff 2.4977e-19
+
+frame inertial   failures (completed err>1e-4) [+stalled] / total force evals in thousands
+GLOBAL          88/7598    29+7/22137    4+72/79812  0+221/205046  0+470/419806  0+752/630703  0+962/777003 0+1000/800025 0+1000/769208
+PRS23          346/5360      279/6047      242/7109      198/8326     159/10147     118/12233      80/15250      41/19895      24/26399
+PAIRWISE        60/5888       17/6423        9/7769        5/9422       5/11879       4/14674       4/18894       1/25225       3/34072
+RELPRS          61/5852       14/6427        9/7772        4/9427       2/11885       2/14679       3/18902       4/25239       2/34082
+KEPPAIR        431/4444      194/6225       59/6410       30/7639       21/9386      10/11651       5/14722       4/18653       3/24799
+TIDAL          442/3908      272/5561      120/6265       38/7264       28/8916      19/10966       6/13874       5/17494       3/22970
+
+frame boosted   failures (completed err>1e-4) [+stalled] / total force evals in thousands
+PRS23          342/5425      283/5992      238/7683      194/8227      159/9767     116/11404      77/14276      39/17748      24/21385
+PAIRWISE        60/5917       12/6370        6/7631        0/9152       0/11310       0/13460       0/17470       0/22599       0/28427
+RELPRS          62/5886       11/6374        6/7633        0/9160       0/11316       0/13463       0/17475       0/22606       0/28441
+KEPPAIR        431/4517      195/6248       60/6346       30/7511       21/9061       6/11093       0/13508       0/17113       0/22368
+TIDAL          442/3998      272/5620      120/6246       36/7138       29/8688      18/10470       3/12949       0/15958       0/20958
+
+failures (+stalls) by a_ext/a_bin at eps=1e-9, inertial
+0-0.1 n=387 GLOBAL=0+259 PRS23=0 PAIRWISE=0 RELPRS=0 KEPPAIR=3 TIDAL=7
+0.1-1 n=244 GLOBAL=0+181 PRS23=2 PAIRWISE=1 RELPRS=1 KEPPAIR=2 TIDAL=6
+1-10 n=164 GLOBAL=0+146 PRS23=3 PAIRWISE=2 RELPRS=1 KEPPAIR=4 TIDAL=4
+10-100 n=119 GLOBAL=0+107 PRS23=36 PAIRWISE=1 RELPRS=0 KEPPAIR=1 TIDAL=1
+100-1000 n=67 GLOBAL=0+51 PRS23=59 PAIRWISE=0 RELPRS=0 KEPPAIR=0 TIDAL=1
+1000-1e+99 n=19 GLOBAL=0+8 PRS23=18 PAIRWISE=0 RELPRS=0 KEPPAIR=0 TIDAL=0
+0-10 n=795 GLOBAL=0+586 PRS23=5 PAIRWISE=3 RELPRS=2 KEPPAIR=9 TIDAL=17
+10-1e+99 n=205 GLOBAL=0+166 PRS23=113 PAIRWISE=1 RELPRS=0 KEPPAIR=1 TIDAL=2
+
+##### seed B: refs converged 1000 max diff 1.3223e-18
+
+frame inertial   failures (completed err>1e-4) [+stalled] / total force evals in thousands
+GLOBAL         101/7678    33+4/23894    2+82/96499  0+236/219190  0+454/414055  0+775/651897  0+966/785751 0+1000/803462 0+1000/768821
+PRS23          374/6025      293/6242      238/7363      193/8510     148/10373     113/12488      85/15470      51/20171      27/26717
+PAIRWISE        59/6053       17/6556       11/7939        9/9622       6/12168       4/15029       4/19360       4/25880       3/34996
+RELPRS          64/6014       16/6561        7/7944        8/9630       7/12176       4/15042       6/19376       4/25892       4/35018
+KEPPAIR        454/4575      188/6307       66/6500       35/7714       27/9482      15/11763       4/14855       4/18832       5/25041
+TIDAL          477/3944      272/5516      114/6342       41/7332       34/9007      21/11070      10/13998       6/17644       6/23171
+
+frame boosted   failures (completed err>1e-4) [+stalled] / total force evals in thousands
+PRS23          368/5607      287/6222      238/7256      192/8361      147/9945     109/11653      80/14475      50/17953      25/21725
+PAIRWISE        57/6089       10/6509        7/7808        3/9368       1/11602       1/13824       1/17903       1/23202       1/29376
+RELPRS          65/6049       10/6510        4/7809        1/9372       1/11607       1/13831       1/17914       1/23218       1/29398
+KEPPAIR        454/4656      187/6331       63/6446       33/7600       23/9189      13/11262       1/13711       1/17302       1/22645
+TIDAL          477/4033      272/5581      113/6330       39/7217       32/8804      20/10626       6/13140       1/16141       1/21239
+
+failures (+stalls) by a_ext/a_bin at eps=1e-9, inertial
+0-0.1 n=379 GLOBAL=0+257 PRS23=0 PAIRWISE=0 RELPRS=0 KEPPAIR=6 TIDAL=7
+0.1-1 n=204 GLOBAL=0+171 PRS23=2 PAIRWISE=1 RELPRS=0 KEPPAIR=4 TIDAL=5
+1-10 n=193 GLOBAL=0+181 PRS23=3 PAIRWISE=1 RELPRS=2 KEPPAIR=2 TIDAL=6
+10-100 n=134 GLOBAL=0+114 PRS23=28 PAIRWISE=1 RELPRS=1 KEPPAIR=1 TIDAL=1
+100-1000 n=70 GLOBAL=0+42 PRS23=61 PAIRWISE=0 RELPRS=0 KEPPAIR=0 TIDAL=0
+1000-1e+99 n=20 GLOBAL=0+10 PRS23=19 PAIRWISE=1 RELPRS=1 KEPPAIR=2 TIDAL=2
+0-10 n=776 GLOBAL=0+609 PRS23=5 PAIRWISE=2 RELPRS=2 KEPPAIR=12 TIDAL=18
+10-1e+99 n=224 GLOBAL=0+166 PRS23=108 PAIRWISE=2 RELPRS=2 KEPPAIR=3 TIDAL=3

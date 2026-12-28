@@ -1239,6 +1239,32 @@
       <span>Frozen Validation Snapshot · REBOUND main (<code>b162b14</code>) → PR 1 (<code>1b36f3f</code>) → PR 2 (<code>79cf263</code>)</span>
     </div>
     <h1>IAS15 Under Common External Accelerations</h1>
+    <div class="evidence-card" id="headlineTable" style="margin:1rem 0 1.4rem;">
+      <div class="evidence-head">
+        <h3>PRS23 often fails when the star's pull dominates; PAIRWISE rarely does</h3>
+        <a class="text-link" style="font-size:0.82rem;" href="note.html#fresh-seed">Method and full results →</a>
+      </div>
+      <div class="evidence-scroll">
+        <table class="evidence-tbl" style="min-width:0;">
+          <thead>
+            <tr><th>Star's pull &divide; binary's own pull</th><th>PRS23 (2024 default) failures</th><th>PAIRWISE failures</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Below 10</td><td>5 of 776</td><td>2 of 776</td></tr>
+            <tr><td>10 to 100</td><td><span class="ev-bad">28 of 134</span></td><td><span class="ev-good">1 of 134</span></td></tr>
+            <tr><td>100 to 1,000</td><td><span class="ev-bad">61 of 70</span></td><td><span class="ev-good">0 of 70</span></td></tr>
+            <tr><td>Above 1,000</td><td><span class="ev-bad">19 of 20</span></td><td><span class="ev-good">1 of 20</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="ev-note">
+        1,000 synthetic hierarchical triples (a tight binary orbiting a star), 10 binary orbits each, &epsilon; = 10<sup>&minus;9</sup>, fresh <code>seed = 2026122901</code>.
+        A failure is a relative position error above 10<sup>&minus;4</sup> against a converged reference; neither method stalled.
+        The pull ratio is (<em>M</em><sub>star</sub>/<em>R</em><sup>2</sup>)/(<em>m</em><sub>bin</sub>/<em>r</em><sup>2</sup>), using semi-major axes.
+        Below 10 the two methods perform about the same. The ratio bins were chosen on an earlier set of 1,000, which gave the same pattern: above 10, <code>PRS23</code> failed 113 of 205 and <code>PAIRWISE</code> 1.
+        These are stress tests, not a real population.
+      </p>
+    </div>
     <p class="lead">
       In REBOUND, the 2024 default criterion (<code>PRS23</code>, Pham, Rein &amp; Spiegel 2024) avoids the 9th-derivative (<code>b6</code>)
       timestep ratio behind the stalls of 2015 <code>GLOBAL</code> (Rein &amp; Spiegel 2015). Because it scales with each body's total acceleration
@@ -1250,6 +1276,12 @@
       ends above 10<sup>&minus;4</sup> relative position error on 118. Below is a compact, opt-in <strong>two-PR proposal</strong> (<code>PR 1</code> bug fixes &amp; hygiene +
       <code>PR 2</code> direct-gravity <code>PAIRWISE</code> + <code>0.25&middot;A85</code> + softened-core cap) aimed at improving
       physical conditioning for direct Newtonian gravity while keeping <code>PRS23</code> as the default.
+    </p>
+    <p class="ev-note" style="margin:0 0 1rem;">
+      <strong>The problem was already known.</strong>
+      <a class="text-link" href="https://arxiv.org/abs/2401.02849">Pham, Rein &amp; Spiegel (2024)</a>, Section 5, describes it for the Earth–Moon–Sun system:
+      the Sun's pull makes the timestep about twice as long as for the Earth–Moon pair alone. The paper suggests lowering &epsilon;, or taking the minimum timescale over particle pairs, which costs more.
+      This work measures how large the errors become and compares pairwise fixes, including that one, for accuracy and cost. <a class="text-link" href="note.html#prior-work">Earlier work →</a>
     </p>
     <p class="ev-note" style="margin:0 0 1rem;">
       <strong>AI-generated work.</strong> AI tools wrote the code, derivations, benchmarks, text and audits here. No person has independently reproduced them yet.

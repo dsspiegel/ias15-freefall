@@ -1,0 +1,14 @@
+A GLOBAL starting at 1e-09 errors>1e-4: 5 never finished: 0 force evals 1330.1M
+A GLOBAL starting at 1e-08 errors>1e-4: 5 never finished: 0 force evals 703.2M
+A GLOBAL starting at 1e-07 errors>1e-4: 5 never finished: 0 force evals 290.1M
+A GLOBAL starting at 1e-06 errors>1e-4: 9 never finished: 0 force evals 93.7M
+A GLOBAL starting at 1e-05 errors>1e-4: 30 never finished: 0 force evals 22.3M
+A GLOBAL starting at 0.0001 errors>1e-4: 88 never finished: 0 force evals 7.6M
+A PAIRWISE 1e-9 errors 4 14.7M
+B GLOBAL starting at 1e-09 errors>1e-4: 7 never finished: 0 force evals 1378.4M
+B GLOBAL starting at 1e-08 errors>1e-4: 7 never finished: 0 force evals 729.8M
+B GLOBAL starting at 1e-07 errors>1e-4: 7 never finished: 0 force evals 322.6M
+B GLOBAL starting at 1e-06 errors>1e-4: 7 never finished: 0 force evals 112.0M
+B GLOBAL starting at 1e-05 errors>1e-4: 34 never finished: 0 force evals 23.9M
+B GLOBAL starting at 0.0001 errors>1e-4: 101 never finished: 0 force evals 7.7M
+B PAIRWISE 1e-9 errors 4 15.0M
