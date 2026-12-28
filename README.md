@@ -9,10 +9,10 @@ Interactive overview, technical note, and two stacked patches for improving **ph
 
 The code, derivations, benchmarks, figures, text and audits in this project are **AI-generated**, produced by the tools below at Dave Spiegel's direction. They have **not yet had independent human reproduction**. The tools checked one another's work, but agreement between AI models is not independent confirmation.
 
-- **Antigravity (Gemini):** literature and code audit, early prototypes, first PR 1 and PR 2 branches, the `e7a07da` benchmark suite including Plots 4–7, and the original versions of these pages.
+- **Antigravity (Gemini):** literature and code audit, early prototypes, first PR 1 and PR 2 branches, the `e7a07da` benchmark suite including Plots 4–6, and the original versions of these pages.
 - **Claude (web):** technical critique, the original `PAIRWISE` patch and its optimized second version, and the preliminary Xeon timing.
 - **ChatGPT (web):** technical critique, proposed experiments and later reviews.
-- **Claude Code (Claude Opus):** the PR 1 regression fix that produced `1b36f3f` and `79cf263`, the tolerance sweep, the converged references, the binding and roundoff diagnostics, and the current revision.
+- **Claude Code (Claude Opus):** the PR 1 regression fix that produced `1b36f3f` and `79cf263`, the tolerance sweep, the converged references, the binding and roundoff diagnostics, the reproducible Plot 7, and the current revision.
 - **Codex (OpenAI):** read-only recounts and the scientific audit behind the current revision. It ran no simulations.
 - **Other AI reviews:** a web Gemini review and a local panel of Claude, Codex and Gemini reviewers commented on earlier versions.
 
@@ -30,8 +30,10 @@ The code, derivations, benchmarks, figures, text and audits in this project are 
 
 ## What was measured where
 
-- **`79cf263`:** the tolerance sweep, the 1,000 triples against converged references, and the binding diagnostics.
-- **`e7a07da`:** the `a_ext` sweep, core suite, timings and Plots 4–7. The patches differ from it only by restoring upstream's zeroing of the compensated-summation buffers on growth. The `a_ext` sweep, core suite and the original 1,000-triple run give identical results on `79cf263`. Timings and Plots 4–7 have not been rerun on `79cf263`.
+- **`79cf263`:** the tolerance sweep, the 1,000 triples against converged references, the binding diagnostics, and Plot 7.
+- **`e7a07da`:** the `a_ext` sweep, core suite, timings and Plots 4–6. The patches differ from it only by restoring upstream's zeroing of the compensated-summation buffers on growth. The `a_ext` sweep, core suite and the original 1,000-triple run give identical results on `79cf263`. Timings and Plots 4–6 have not been rerun on `79cf263`.
+
+All initial conditions are fixed or come from fixed seeds, and no result depends on machine speed except the wall-clock timings.
 
 The triple sample (`seed = 2026122801`) has informed later work, so it is not an unseen holdout.
 

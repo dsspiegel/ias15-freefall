@@ -15,6 +15,7 @@ REBOUND commits:
 |---|---|
 | `diagnostics/triples_1000_converged/` | 1,000 triples at 9 tolerances × 3 modes against converged Taylor-series references. **These are the triple results quoted on the site.** Start with `summary.md`. `data/runs_raw.csv.gz` holds every raw run. |
 | `diagnostics/` | Physical binding of the Figure 1 sweep, the Didymos cases and the icy binary, plus three outlier triples (75, 482, 553). Start with `diagnostics_report.md`. |
+| `prs24_pr2_plot7.csv`, `prs24_pr2_plot7_ics.csv` | Plot 7: 50 binaries in a Plummer cluster at 40 separations, plus the exact initial conditions as hexadecimal doubles. |
 | `rerun_79cf263/` | Core suite and `a_ext` sweep rerun with the drivers in this directory. Errors and step counts match the `e7a07da` files, stalled runs have `nan` errors, and `min_dt` floor hits are counted. |
 | `triples_eps_sweep.csv`, `triples_eps_sweep_summary.csv` | The same triple sweep against the **superseded** fixed-step (`/200`) references. Kept for the record; do not use its accuracy counts. |
 
@@ -26,7 +27,7 @@ REBOUND commits:
 | `core_torture_pr2.csv` | Didymos-like and icy binaries, zero crossings, saddle, softened cores, rescaling, known failures | yes, identical |
 | `triples_1000_fresh.csv`, `triples_1000_fresh_refconv.csv` | 1,000 triples at ε = 1e-9, **superseded** `/200` references | yes, identical |
 | `vanilla_overhead_pr2.csv` | Wall-clock overhead on an Apple M2 | no |
-| `prs24_pr2_plot4.npz` … `plot7.npz`, `prs24_pr2_plot5.csv` | Pham, Rein & Spiegel (2024) Plots 4–7 | no |
+| `prs24_pr2_plot4.npz`, `prs24_pr2_plot5.csv`, `prs24_pr2_plot6.npz` | Pham, Rein & Spiegel (2024) Plots 4–6 | no |
 | `diag_plot6_perturbations.csv` | The 160 perturbed runs behind the Plot 6 discussion, regenerated on `e7a07da` | no |
 
 "Identical" means every completed run has the same error and step count to all printed digits. In the historical files, the error column of a stalled run compares states at different times and means nothing; check `stalled` first. The current drivers write `nan` there.
@@ -37,15 +38,29 @@ REBOUND commits:
 - The `diagnostics/` runs, and reruns of the `a_ext` sweep and the 1,000 triples at ε = 1e-9, recorded **0** floor hits on `79cf263`.
 - The core suite does reach it. `PRS23` hits the floor in the `a_ext = 0.5` runs (all 20 stall), the saddle (53 of 281 steps) and the softened cores at `a_ext = 0` (161–162 of about 4,304 steps). `PRS23` and `PAIRWISE` hit it in the known double-zero failure. In the runs that finish, step counts depend on the chosen floor.
 - Plot 6 records the smallest step rather than a count; both `PRS23` and `PAIRWISE` reach its `1e-10` floor in the most extreme cells.
-- No floor data exist for the timings or Plots 4, 5 and 7.
+- Plot 7 recorded 0 floor hits. No floor data exist for the timings or Plots 4 and 5.
 
 ## Not archived
 
 - Individual runs behind the 20-start rows of the core suite (only medians, maxima and means are saved).
 - The seven individual repetitions behind each timing. The driver now saves them.
-- Plot 7 initial conditions. The orbit angles are seeded, but the Plummer positions come from REBOUND's time-based seed, so an exact repeat is not possible. Results also depend on machine speed, because each run gets 0.5 s of wall time. The saved file has no stop flags; the driver now writes them.
+- The original Plot 7. It used a clock-based seed and a 0.5 s wall-clock budget, so it could not be repeated. It is withdrawn and replaced; the old file is in git history (`2efcc10`).
 - The dense-grid check mentioned in the note, single-level-screen timings, and the original `unittest` and oracle logs.
 - Per-step dumps for the 1,000-triple replay (`run_all.sh` regenerates them). Dumps and time series for triples 75, 482 and 553 are in `diagnostics/data/`.
+
+## Reproducibility
+
+Every initial condition is either fixed in the code or drawn from a fixed seed:
+
+| Driver | Seed |
+|---|---|
+| `a_ext` sweep, core suite, Plots 4, 5 and 6 | none needed: fixed initial conditions (Plot 5's 32 realizations use fixed phase offsets) |
+| 1,000 triples (all drivers) | `2026122801` |
+| Plot 7 | `20240700 + j` for separation `j`, so each separation gets its own cluster |
+| Overhead | `77777 + N` (Plummer), `99999` (test particles) |
+| `test_pr2_oracle.c` | `42` |
+
+Runs end at a fixed epoch or a fixed step cap. Wall-clock caps are only emergency stops; `bench_plot7_pr2.c` aborts without writing results if one trips. The wall-clock timings are the one thing that will always vary between runs and machines. Exact bit-for-bit agreement has been checked only on an Apple M2 with clang 16; another compiler, math library or CPU can change the last digits, and roundoff-limited or chaotic cases by more.
 
 ## Drivers
 
@@ -57,7 +72,8 @@ The drivers here were corrected after the historical results were made: every in
 | `bench_triples_eps_sweep.c` | 24 of 1,000 triples rerun and match; `--reduce` reproduces the published summary from the CSV |
 | `test_pr2_oracle.c` | 5/5 sections pass on `79cf263` |
 | `diag_plot6.py` | full run on `e7a07da` |
-| `run_prs24_pr2.py` | full run on `e7a07da`: Plots 4 and 6 match exactly; Plot 7 is wall-clock limited and differs, as expected |
+| `run_prs24_pr2.py` (Plots 4 and 6) | full run on `e7a07da` matches exactly |
+| `bench_plot7_pr2.c` | two full runs on `79cf263`, with 3 and 4 threads, are byte-identical |
 | `bench_plot5_pr2.c` | shortened run only (to 10^4 rad instead of 10^7) |
 | `bench_overhead_pr2.c` | `--quick` run only; no new timings are published |
 

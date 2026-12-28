@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-Step 4.6: PhamReinSpiegel2024 Plots 4, 6, 7 for GLOBAL, PRS23, PAIRWISE at frozen commit.
+Step 4.6: PhamReinSpiegel2024 Plots 4, 6 for GLOBAL, PRS23, PAIRWISE at frozen commit.
 Obeys AGENTS.md safety rules (heartbeat step/wall-clock cap + non-zero min_dt on every run).
 """
-import os, sys, time, ctypes
+import os, sys
 import numpy as np
 
 REPO_ROOT = os.environ.get("REBOUND_ROOT", "../rebound")
@@ -109,66 +109,5 @@ np.savez(os.path.join(OUT, "prs24_pr2_plot6.npz"),
          commit=GITHASH, modes=np.array(MODES), offsets=offsets, es=es_p6,
          mindts=mindts, das=das, steps=p6_steps, stalled=p6_stalled, dt_expected=dt_expected)
 
-# ---------------- Plot 7: 50-binary Plummer cluster (N=100) ----------------
-print("Computing Plot 7 (50-binary Plummer cluster, N=100)...", flush=True)
-bseps = np.logspace(-2, -11, 40)
-p7_rt = np.zeros((len(MODES), len(bseps)))
-p7_err = np.zeros((len(MODES), len(bseps)))
-p7_t = np.zeros((len(MODES), len(bseps)))
-p7_stopped = np.zeros((len(MODES), len(bseps)), dtype=int)    # heartbeat hit the 0.5 s budget
-p7_completed = np.zeros((len(MODES), len(bseps)), dtype=int)  # reached t >= 1
-
-_p7_deadline = [0.0]; _p7_stopped = [False]
-def _hb_p7(simp):
-    if time.monotonic() >= _p7_deadline[0]:
-        _p7_stopped[0] = True
-        simp.contents.stop()
-
-for j, bsep in enumerate(bseps):
-    sim0 = rebound.Simulation()
-    rebound.clibrebound.reb_simulation_add_plummer(ctypes.byref(sim0), ctypes.c_int(50), ctypes.c_double(100), ctypes.c_double(1))
-    ics = []
-    np.random.seed(1000 + j)
-    for k in range(sim0.N):
-        p0 = sim0.particles[k]; p0.m = 0.0
-        p1 = rebound.Particle(m=0.5)
-        tmp = rebound.Simulation(); tmp.add(p1)
-        p2 = rebound.Particle(m=0.5, a=float(bsep), primary=p1, simulation=tmp,
-                              inc=np.arccos(2*np.random.rand()-1),
-                              Omega=2*np.pi*np.random.rand(),
-                              omega=2*np.pi*np.random.rand(),
-                              f=2*np.pi*np.random.rand())
-        ics.append((p0 + p1, p0 + p2))
-    for mi, mname in enumerate(MODES):
-        sim = rebound.Simulation()
-        for a, b in ics:
-            sim.add(a); sim.add(b)
-        sim.integrator = "ias15"
-        sim.integrator.adaptive_mode = mname
-        sim.integrator.min_dt = float(1e-6 * (bsep**1.5))
-        sim.heartbeat = _hb_p7
-        sim.move_to_com()
-        E0 = sim.energy()
-        start = time.monotonic()
-        _p7_deadline[0] = start + 0.5
-        _p7_stopped[0] = False
-        stop = start
-        while sim.t < 1.0 and (stop - start) < 0.5 and not _p7_stopped[0]:
-            sim.integrate(sim.t + 1e-2 * (bsep**1.5), exact_finish_time=0)
-            stop = time.monotonic()
-        E1 = sim.energy()
-        p7_t[mi, j] = sim.t
-        p7_stopped[mi, j] = int(_p7_stopped[0])
-        p7_completed[mi, j] = int(sim.t >= 1.0)
-        p7_rt[mi, j] = sim.t / max(stop - start, 1e-9)
-        p7_err[mi, j] = abs((E1 - E0) / E0)
-    if (j + 1) % 10 == 0:
-        print(f"  Plot 7 progress: {j+1}/{len(bseps)}", flush=True)
-
-for mi, mname in enumerate(MODES):
-    print(f"  Plot 7 {mname:10s}: max|dE/E|={np.max(p7_err[mi]):.2e} min_rate(bsep=1e-11)={p7_rt[mi,-1]:.2e} completed={int(p7_completed[mi].sum())}/{len(bseps)} (wall-time budget: errors are not at matched times)", flush=True)
-
-np.savez(os.path.join(OUT, "prs24_pr2_plot7.npz"),
-         commit=GITHASH, modes=np.array(MODES), bseps=bseps, rate=p7_rt, err=p7_err, t_reached=p7_t,
-         stopped=p7_stopped, completed=p7_completed)
-print("ALL PRS24 PR2 benchmarks complete!", flush=True)
+# Plot 7 is in bench_plot7_pr2.c (fixed seed, fixed epoch). The version once here used a clock-based seed and a 0.5 s budget.
+print("Plots 4 and 6 complete!", flush=True)

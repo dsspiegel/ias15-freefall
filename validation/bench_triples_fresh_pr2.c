@@ -6,7 +6,7 @@
 #include "run_guard.h"
 
 /*
- * Step 4.5: Brand-new unseen 1,000-triple holdout (seed 2026122801ULL).
+ * Step 4.5: 1,000 synthetic triples (seed 2026122801ULL). No longer an unseen holdout.
  * Modes: GLOBAL, PRS23, PAIRWISE.
  * Reference: pericenter-scaled fixed-step IAS15 (dt_ref = min(P_bin/1000, P_bin*(1-e)^1.5/200), capped at 300k steps).
  * For EVERY PAIRWISE case with rel_err > 1e-4, automatically runs /200 vs /400 reference convergence
