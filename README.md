@@ -21,7 +21,7 @@ The direct rule's extra steps have two causes: weak pairs in the disk, and the u
 
 ## AI Disclosure
 
-**This is heavily AI-assisted work, directed by Dave Spiegel. AI tools (Claude, Codex, ChatGPT and Gemini) produced the derivations, code, experiments, analysis, figures and text.** No person has independently reproduced the results, and agreement among AI tools is not independent confirmation.
+**This is heavily AI-assisted work, directed by Dave Spiegel. AI agents working through Antigravity, Claude Code, and Codex produced the derivations, code, experiments, analysis, figures and text.** No person has independently reproduced the results, and agreement among AI tools is not independent confirmation.
 
 ## Contents
 
