@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="Revisiting the pairwise timestep idea of Pham, Rein &amp; Spiegel (2024) for REBOUND's IAS15 integrator: head-to-head test, 2015 vs 2024 comparison, astrophysical binary acceleration-ratio ruler, frozen PR 1 and PR 2 patches, and technical note.">
-<title>Revisiting Pairwise Timesteps in IAS15 — Overview &amp; Two-PR Proposal</title>
+<meta name="description" content="When a star accelerates both members of a binary, IAS15 can take steps that miss their relative motion. Two pairwise rules reduced large errors from 113 to 4 in 1,000 synthetic triples.">
+<title>Resolving tight binaries with IAS15</title>
 <style>
   :root {
     --bg: #fafaf8;
@@ -41,7 +41,7 @@
   }
 
   * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; scroll-padding-top: 4.75rem; }
+  html { scroll-behavior: auto; scroll-padding-top: 4.75rem; }
   body {
     margin: 0;
     background: var(--bg);
@@ -168,111 +168,56 @@
     max-width: 84ch;
     margin: 0 0 1.1rem;
   }
-  .hero-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.55rem;
-    margin-bottom: 1.3rem;
+  .hero .lead { font-size:1.12rem; max-width:77ch; color:var(--ink); }
+  .hero .context { max-width:82ch; margin: .95rem 0; }
+  .story { max-width:850px; margin-inline:auto; }
+  .story .sec-intro { max-width:78ch; margin:0 0 .9rem; }
+  .story .ev-note, .hero .ev-note { font-size:.91rem; }
+  .story .evidence-card,.hero .evidence-card { box-shadow:none; margin:1rem 0; }
+  .story table.compare-tbl, .hero table.compare-tbl { font-size:1rem; }
+  .story table.compare-tbl thead th,.hero table.compare-tbl thead th {
+    font-size:.87rem; text-transform:none; letter-spacing:0; line-height:1.35; vertical-align:bottom;
   }
-  .action-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.42rem;
-    text-decoration: none;
-    font-size: 0.85rem;
-    font-weight: 600;
-    padding: 0.46rem 0.88rem;
-    border-radius: 7px;
-    border: 1px solid var(--border-strong);
-    background: var(--surface);
-    color: var(--ink);
-    transition: background 0.14s, border-color 0.14s, color 0.14s, transform 0.12s;
+  .hero table.compare-tbl td:nth-child(2) { font-size:1.18rem; font-weight:700; }
+  .hero table.compare-tbl tbody tr:first-child td:nth-child(2) {color:var(--red)}
+  .hero table.compare-tbl tbody tr+tr td:nth-child(2) {color:var(--teal)}
+  .hero .method { color:var(--ink-muted); display:block; font-weight:400; font-size:.88rem; }
+  .guide {display:flex; flex-wrap:wrap; gap:.45rem 1.15rem; margin:1rem 0; font-size:.94rem;}
+  .guide a, .jump a {color:var(--accent); text-underline-offset:3px;}
+  .jump {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr)); gap:1rem; margin:1.2rem 0;}
+  .jump div {display:grid; gap:.45rem; align-content:start; font-size:.92rem;}
+  .reading {border-left:3px solid var(--teal); padding:.25rem 1rem; margin:1.4rem 0; max-width:79ch;}
+  .reading p {margin:.3rem 0;}
+  .support {margin:1.4rem 0; border-top:1px solid var(--border); padding-top:1rem;}
+  .support>summary {font-weight:600;cursor:pointer;color:var(--accent);padding:.35rem 0;}
+  .support>summary:hover {text-decoration:underline;}
+  .support>summary:focus-visible {outline:2px solid var(--accent);}
+  .story h2 {line-height:1.23;}
+  .story .subheading {font-size:1.13rem;margin:1.4rem 0 .5rem;}
+  @media(max-width:850px) {
+    .topbar-inner {flex-wrap:wrap;gap:.3rem;padding:.48rem .85rem;}
+    .topbar-inner .brand {display:none;}
+    .topbar-inner nav.links {width:100%;flex-wrap:wrap;justify-content:center;gap:.1rem .32rem;}
+    .topbar-inner nav.links a {padding:.18rem .24rem;font-size:.8rem;}
+    .topbar-inner nav.links a.nav-note {padding:.15rem .3rem;}
+    main {padding:1.3rem .85rem 3rem;}
+    .hero .lead {font-size:1rem;}
+    .hero .context {font-size:.95rem;}
+    .hero table.compare-tbl, .story table.compare-tbl {font-size:.9rem;}
+    .hero table.compare-tbl thead th, .story table.compare-tbl thead th {font-size:.8rem;}
+    .hero .method {font-size:.8rem;}
+    .story .evidence-card {padding:.65rem;}
+    .story .eps-chart-card {padding:.8rem;}
+    .story .evidence-scroll {max-width:100%;}
+    .story h2 {font-size:1.4rem;}
+    .guide {gap:.35rem .9rem;}
+    .story .evidence-tbl {overflow-wrap:anywhere;}
+    .hero table.compare-tbl th:first-child {width:50%;}
+    html {scroll-padding-top:6rem;}
+    main {overflow-wrap:anywhere;}
+    .dag-shell, .card, .regime-detail, .resource-grid > *, .question-grid > * {min-width:0;}
   }
-  .action-btn:hover {
-    background: var(--surface-alt);
-    border-color: var(--ink-subtle);
-    transform: translateY(-1px);
-  }
-  .action-btn.primary {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: #fff;
-  }
-  .action-btn.primary:hover {
-    background: #1e40af;
-    border-color: #1e40af;
-  }
-  .action-btn .mono-tag {
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    opacity: 0.82;
-  }
-
-  .hero-cards {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
-    gap: 0.85rem;
-  }
-  .mini-stat {
-    display: flex;
-    flex-direction: column;
-    text-decoration: none;
-    color: inherit;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-top: 3px solid var(--card-accent, var(--accent));
-    border-radius: var(--radius);
-    padding: 0.88rem 1rem 0.76rem;
-    box-shadow: var(--shadow);
-    cursor: pointer;
-    transition: transform 0.14s ease, box-shadow 0.16s ease, border-color 0.16s ease, background 0.16s ease;
-  }
-  .mini-stat:hover,
-  .mini-stat:focus-visible {
-    transform: translateY(-2px);
-    background: var(--card-hover-bg, var(--accent-soft));
-    border-color: var(--card-accent, var(--accent));
-    box-shadow: 0 6px 18px rgba(24, 26, 31, 0.08);
-    outline: none;
-  }
-  .mini-stat.card-data  { --card-accent: var(--red);    --card-hover-bg: var(--red-soft); }
-  .mini-stat.card-phys  { --card-accent: var(--accent); --card-hover-bg: var(--accent-soft); }
-  .mini-stat.card-prs   { --card-accent: var(--teal);   --card-hover-bg: var(--teal-soft); }
-  .mini-stat.card-paper { --card-accent: var(--amber);  --card-hover-bg: var(--amber-soft); }
-  .mini-stat .label {
-    font-size: 0.74rem;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--ink-subtle);
-    font-weight: 700;
-  }
-  .mini-stat .val {
-    font-size: 1.02rem;
-    font-weight: 700;
-    margin-top: 0.22rem;
-    color: var(--ink);
-  }
-  .mini-stat .sub {
-    font-size: 0.82rem;
-    color: var(--ink-muted);
-    margin-top: 0.18rem;
-    flex: 1;
-  }
-  .mini-stat .card-cta {
-    margin-top: 0.6rem;
-    padding-top: 0.42rem;
-    border-top: 1px solid rgba(20, 24, 31, 0.07);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    font-size: 0.76rem;
-    font-weight: 600;
-    color: var(--card-accent, var(--accent));
-  }
-  .mini-stat .card-arrow { display: inline-block; transition: transform 0.15s ease; }
-  .mini-stat:hover .card-arrow,
-  .mini-stat:focus-visible .card-arrow { transform: translate(2px, 2px); }
-
+  @media print { .support>summary {color:var(--ink);} }
   @keyframes targetPulse {
     0%   { box-shadow: 0 0 0 0 rgba(29, 78, 216, 0.36); }
     45%  { box-shadow: 0 0 0 6px rgba(29, 78, 216, 0.16); }
@@ -281,11 +226,11 @@
   .pulse-highlight { animation: targetPulse 1.05s ease-out; border-radius: var(--radius); }
   @media (prefers-reduced-motion: reduce) {
     .pulse-highlight { animation: none; }
-    .mini-stat, .dag-node, .action-btn { transition: none; }
+    .dag-node { transition: none; }
   }
 
   /* Sections */
-  section { margin-bottom: 3.3rem; scroll-margin-top: 4.75rem; }
+  section { margin-bottom: 3rem; }
   .sec-kicker {
     font-family: var(--font-mono);
     font-size: 0.75rem;
@@ -1242,134 +1187,150 @@
   <div class="topbar-inner">
     <a class="brand" href="#top">
       <span class="brand-pill">ias15-freefall</span>
-      <span class="brand-title">REBOUND IAS15 Note</span>
+      <span class="brand-title">REBOUND · IAS15</span>
     </a>
     <nav class="links" aria-label="Page sections">
-      <a href="#benchmark">2015 vs 2024</a>
-      <a href="#freefall">Mechanism</a>
-      <a href="#architecture">2-PR Stack</a>
-      <a href="#regimes">Regimes</a>
-      <a href="#scope">Scope</a>
+      <a href="#top">Triples</a>
+      <a href="#step-cost">200 bodies</a>
+      <a href="#weak-torque">Weak encounters</a>
+      <a href="#explore">All tests</a>
       <a href="#notes-questions">Patches</a>
-      <a href="#authorship">AI Disclosure</a>
-      <a href="note.html" class="nav-note">Technical Note →</a>
+      <a href="note.html" class="nav-note">Technical note →</a>
     </nav>
   </div>
 </header>
 
 <main id="top">
 
-  <!-- HERO -->
-  <div class="hero">
-    <div class="status-banner">
-      <span class="status-dot"></span>
-      <span>Frozen Validation Snapshot · REBOUND main (<code>b162b14</code>) → PR 1 (<code>1b36f3f</code>) → PR 2 (<code>79cf263</code>)</span>
+  <div class="hero story">
+    <div class="sec-kicker">REBOUND · Adaptive timesteps</div>
+    <h1>How IAS15 can miss a tight binary’s orbit</h1>
+    <p class="lead">A star pulls nearly equally on both members of a tight binary. That shared pull barely changes how they orbit each other, yet it can make IAS15’s default rule take steps so long that the simulation finishes with the wrong orbit.</p>
+    <p class="context">We tested the <a class="text-link" href="https://arxiv.org/abs/2401.02849">2024 suggestion</a> to check pairs of bodies. <strong>On 1,000 synthetic triples, both pairwise rules cut the number of runs above our error threshold from 113 to 4.</strong></p>
+    <div class="evidence-card" id="pairwiseComparison">
+      <table class="evidence-tbl compare-tbl" aria-label="Accuracy and force evaluations for the fresh ensemble of 1,000 synthetic triples">
+        <thead><tr><th scope="col">Timestep rule</th><th scope="col">Misses in 1,000</th><th scope="col">Force calls</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">PRS23<span class="method">2024 default · individual bodies</span></th><td>113</td><td>12.49 M</td></tr>
+          <tr><th scope="row">RELPRS<span class="method">2024 suggestion · relative motion</span></th><td>4</td><td>15.04 M</td></tr>
+          <tr><th scope="row">PAIRWISE<span class="method">Proposed · mutual gravity</span></th><td>4</td><td>15.03 M</td></tr>
+        </tbody>
+      </table>
+      <p class="ev-note">Each triple is a binary orbiting a star. We counted a miss when the error in the binary’s separation vector exceeded 0.01% of its reference length after ten binary orbits. Only two misses were common to both pairwise rules.</p>
+      <p class="ev-note">Fresh ensemble · ε = 10<sup>−9</sup> · Total force calls in millions. These are stress tests. The counts do not estimate how often real systems fail. <a class="text-link" href="note.html#simpler-rules">Methods and other rules →</a></p>
     </div>
-    <h1>Revisiting pairwise timesteps in IAS15</h1>
-    <p class="lead">
-      In <a class="text-link" href="https://arxiv.org/abs/2401.02849">Section 5 of Pham, Rein &amp; Spiegel (2024)</a>, we suggested choosing the shortest timescale among particle pairs
-      to keep a star's pull from masking the motion of a tight binary. How well does that idea work, and what does it cost when there are many pairs?
-    </p>
-    <p class="lead">
-      This project tested a direct implementation of that suggestion against a modified rule, <code>PAIRWISE</code>.
-      <strong>Both exceeded the error threshold on 4 of 1,000 synthetic triples. In two short 200-body tests, <code>PAIRWISE</code> took fewer steps.</strong>
-      The median fell from 234 to 184 in a disk and from 221 to 87 in a Plummer sphere.
-    </p>
-    <div class="evidence-card" id="pairwiseComparison" style="margin:1rem 0 1.4rem;">
+    <p class="context">In two short <a class="text-link" href="#step-cost">200-body tests</a>, PAIRWISE took fewer steps than RELPRS. <strong>Whether it runs faster is still open.</strong> Its treatment of <a class="text-link" href="#weak-torque">weak encounters</a> can also introduce an error that builds up over many orbits.</p>
+    <p class="ev-note"><strong>Heavily AI-assisted research.</strong> No person has independently reproduced the results. <a class="text-link" href="#authorship">AI disclosure</a></p>
+  </div>
+
+  <section class="story" id="freefall">
+    <div class="sec-kicker">01 · The physical problem</div>
+    <h2>Why does a common acceleration matter?</h2>
+    <p class="sec-intro">Imagine adding exactly the same acceleration to both bodies. It cancels when you subtract their accelerations, so their relative orbit is unchanged. A real star also exerts a tidal force because it pulls a little harder on the nearer body. That difference matters.</p>
+    <p class="sec-intro">The default rule, <code>PRS23</code>, compares each body’s total acceleration with how rapidly it changes. A large, nearly constant contribution makes the motion look slower than it is. <code>RELPRS</code> applies the same test to the difference between the two bodies’ accelerations. This is our implementation of the idea in <a class="text-link" href="note.html#prior-work">Pham, Rein &amp; Spiegel (2024)</a>.</p>
+    <!-- PULL-RATIO TABLE (fresh seed) -->
+    <div class="evidence-card" id="headlineTable" style="margin:1.15rem 0 0;">
+      <div class="evidence-head">
+        <h3>Most misses occur where the star’s pull dominates</h3>
+        <a class="text-link" style="font-size:0.82rem;" href="note.html#fresh-seed">Method and full results →</a>
+      </div>
       <div class="evidence-scroll">
-        <table class="evidence-tbl compare-tbl">
+        <table class="evidence-tbl compare-tbl" style="min-width:0;">
           <thead>
-            <tr><th scope="col">Rule at <span style="text-transform:none;">&epsilon;</span> = 10<sup>&minus;9</sup></th><th scope="col">Triples above threshold</th><th scope="col">Triple force evaluations</th><th scope="col">Disk steps</th><th scope="col">Plummer steps</th></tr>
+            <tr><th>Star's pull &divide; binary's own pull</th><th>PRS23 misses</th><th>PAIRWISE misses</th></tr>
           </thead>
           <tbody>
-            <tr><th scope="row">PRS23 (2024 default)</th><td>113/1,000</td><td>12.49 M</td><td>177</td><td>87</td></tr>
-            <tr><th scope="row">PRS23 on relative motion (RELPRS)</th><td>4/1,000</td><td>15.04 M</td><td>234</td><td>221</td></tr>
-            <tr><th scope="row">PAIRWISE (proposed)</th><td>4/1,000</td><td>15.03 M</td><td>184</td><td>87</td></tr>
+            <tr><td>Below 10</td><td>5 of 776</td><td>2 of 776</td></tr>
+            <tr><td>10 to 100</td><td><span class="ev-bad">28 of 134</span></td><td><span class="ev-good">1 of 134</span></td></tr>
+            <tr><td>100 to 1,000</td><td><span class="ev-bad">61 of 70</span></td><td><span class="ev-good">0 of 70</span></td></tr>
+            <tr><td>Above 1,000</td><td><span class="ev-bad">19 of 20</span></td><td><span class="ev-good">1 of 20</span></td></tr>
           </tbody>
         </table>
       </div>
       <p class="ev-note">
-        <strong>Triples:</strong> 1,000 tight binaries, each orbiting a star, for ten inner periods (fresh <code>seed = 2026122901</code>). The threshold is a relative position error of 10<sup>&minus;4</sup> against converged Taylor-series references. Force evaluations are totals over all 1,000.
-        <strong>Disk and Plummer sphere:</strong> median steps over five random starts at <em>N</em> = 200, for 30 disk time units and 0.3 Plummer time units.
-      </p>
-      <p class="ev-note">
-        <strong>The rules:</strong> <code>PRS23</code> is REBOUND's shipped default and works particle by particle. The other two are experimental.
-        <code>RELPRS</code>, this project's reading of the 2024 suggestion and not code from that paper, uses each pair's total relative acceleration, jerk and snap; <code>PAIRWISE</code> estimates each pair's mutual gravitational timescale and keeps a single-particle check.
-      </p>
-      <p class="ev-note">
-        <strong>Why the direct rule took more steps:</strong> 20 new starts per system point to two costs. In the disk, it keeps steps short for close neighbours whose pull on each other barely matters.
-        In the Plummer sphere, the cost comes from using each pair's <em>total</em> relative motion, which includes the pull of all the other stars. <code>PAIRWISE</code> avoids both.
-        But so does its single-particle check with no pair estimate at all, so these two tests do not show that the pair estimate is needed.
-        <a class="text-link" href="note.html#step-cost">Step counts by rule →</a>
-      </p>
-      <p class="ev-note">
-        <strong>What this shows:</strong> the miss counts tie at this tolerance, though only two triples are missed by both. The 200-body tests count steps. They do not show that <code>PAIRWISE</code> is faster in wall-clock time or more accurate, and other published rules can take fewer steps.
-        Still open: do the saved steps mean less computing time at comparable accuracy on longer runs?
-        <a class="text-link" href="note.html#simpler-rules">All rules and limits →</a> <a class="text-link" href="note.html#prior-work">Earlier work →</a>
+        In the fresh ensemble, 108 of the default’s 113 misses occurred in the 224 systems with a pull ratio of 10 or more.
+        We estimate both pulls at the orbital semimajor axes, using the total binary mass for its internal pull.
+        The bins came from the <a class="text-link" href="#evidenceCard">original ensemble</a>. Neither rule stalled on the fresh set.
       </p>
     </div>
-    <p class="ev-note" style="margin:0 0 1rem;">
-      <strong>This is heavily AI-assisted work.</strong> AI tools produced the derivations, code, experiments and text. No person has independently reproduced the results.
-      <a class="text-link" href="#authorship">AI disclosure →</a>
-    </p>
-    <p class="lead">
-      In REBOUND, the 2024 default criterion (<code>PRS23</code>, Pham, Rein &amp; Spiegel 2024) avoids the 9th-derivative (<code>b6</code>)
-      timestep ratio behind the stalls of 2015 <code>GLOBAL</code> (Rein &amp; Spiegel 2015). Because it scales with each body's total acceleration
-      ‖<strong>y</strong><sup>(2)</sup>‖, a common external acceleration <em>a</em><sub>ext</sub> &gg; <em>a</em><sub>bin</sub>
-      inflates &Delta;<em>t</em> &prop; (<em>a</em><sub>ext</sub>/<em>a</em><sub>bin</sub>)<sup>1/2</sup>, and a zero-acceleration
-      crossing drives the predicted &Delta;<em>t</em> → 0. On circular binaries under large uniform <em>a</em><sub>ext</sub>, <code>GLOBAL</code>
-      inflates more slowly (&Delta;<em>t</em> &prop; <em>a</em><sub>ext</sub><sup>1/7</sup>). At &epsilon; = 10<sup>&minus;9</sup>, <code>GLOBAL</code>
-      exhausts its step budget on 752 of an earlier set of 1,000 synthetic hierarchical triples (<code>seed = 2026122801</code>), while <code>PRS23</code> finishes all 1,000 but
-      ends above 10<sup>&minus;4</sup> relative position error on 118. Below is a compact, opt-in <strong>two-PR proposal</strong> (<code>PR 1</code> bug fixes &amp; hygiene +
-      <code>PR 2</code> direct-gravity <code>PAIRWISE</code> + <code>0.25&middot;A85</code> + softened-core cap) aimed at improving
-      physical conditioning for direct Newtonian gravity while keeping <code>PRS23</code> as the default.
-    </p>
-    <div class="hero-actions">
-      <a class="action-btn primary" href="note.html">
-        <span>Technical Note &amp; Derivations</span>
-        <span class="mono-tag">note.html →</span>
-      </a>
-      <a class="action-btn" href="patches/pr1_hygiene.patch">
-        <span>PR 1 Patch</span>
-        <span class="mono-tag">1b36f3f · +87 LOC</span>
-      </a>
-      <a class="action-btn" href="patches/pr2_pairwise.patch">
-        <span>PR 2 Patch</span>
-        <span class="mono-tag">79cf263 · +407 LOC</span>
-      </a>
-    </div>
-    <div class="hero-cards">
-      <a class="mini-stat card-data" href="#benchmark" data-hero-action="data">
-        <div class="label">Frozen REBOUND Data (e7a07da)</div>
-        <div class="val">2015 vs. 2024 Tradeoff</div>
-        <div class="sub">At large a_ext: GLOBAL beats PRS23 at e = 0; at e = 0.7 GLOBAL hits its step cap and PRS23 loses accuracy (ε = 10⁻⁹)</div>
-        <div class="card-cta"><span>Inspect sweep &amp; triples</span><span class="card-arrow">↘</span></div>
-      </a>
-      <a class="mini-stat card-phys" href="#freefall" data-hero-action="phys">
-        <div class="label">Physical Conditioning</div>
-        <div class="val">Step Inflation &amp; Zero Crossing</div>
-        <div class="sub">Analytical scaling, astrophysical binary acceleration-ratio ruler, and key equations</div>
-        <div class="card-cta"><span>Inspect Mechanism</span><span class="card-arrow">↘</span></div>
-      </a>
-      <a class="mini-stat card-prs" href="#architecture" data-hero-action="prs">
-        <div class="label">Opt-In Two-PR Stack</div>
-        <div class="val">PR 1 + PR 2 (&minus;7.5%..+6.0%)</div>
-        <div class="sub">+1.2%..+2.8% on N = 200–500 disks, &minus;7.5%..+1.6% on softened Plummer; 11/15 vanilla systems below +5% (Apple M2)</div>
-        <div class="card-cta"><span>Inspect patches &amp; proofs</span><span class="card-arrow">↘</span></div>
-      </a>
-      <a class="mini-stat card-paper" href="#notes-questions" data-hero-action="paper">
-        <div class="label">Technical Note &amp; Review</div>
-        <div class="val">Derivations &amp; Questions</div>
-        <div class="sub">KaTeX derivations, validation tables, explicit limitations, and 4 questions for Hanno &amp; Dang</div>
-        <div class="card-cta"><span>See patches &amp; questions</span><span class="card-arrow">↘</span></div>
-      </a>
-    </div>
-  </div>
 
-  <!-- SECTION 1: FROZEN REBOUND 2015 vs 2024 vs PAIRWISE BENCHMARK -->
+    <p class="ev-note">A run can finish without warning. In the <em>original</em> ensemble, 11 of 118 default-rule misses gave no convergence warning, including a binary that ended unbound. <a class="text-link" href="#evidenceCard">See warnings and binding checks →</a></p>
+    <p class="ev-note"><strong>Ten orbits are a short test.</strong> In a separate experiment with four synthetic Didymos analogues, <code>PAIRWISE</code> exceeded the same error threshold in 47 of 80 starts after 300 orbits at the original first step size. <a class="text-link" href="note.html#long-binaries">How the first step affected the result →</a></p>
+  </section>
+
+  <section class="story" id="step-cost">
+    <div class="sec-kicker">02 · The cost of looking at every pair</div>
+    <h2>Which pairs should set the step?</h2>
+    <p class="sec-intro">IAS15 advances all bodies together. In a disk, two neighbours can pass close enough to demand a short step under <code>RELPRS</code> even when their pull on each other is negligible. Every body must then take that short step.</p>
+    <p class="sec-intro">The proposed <code>PAIRWISE</code> rule estimates how quickly each pair’s <em>mutual gravitational force</em> changes. It allows a longer step for weak interactions and keeps a separate check on individual bodies.</p>
+    <div class="evidence-card">
+      <table class="evidence-tbl compare-tbl" aria-label="Median integration steps in two short 200-body tests">
+        <thead><tr><th scope="col">Median steps</th><th scope="col">Disk</th><th scope="col">Plummer sphere</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">PRS23</th><td>177</td><td>87</td></tr>
+          <tr><th scope="row">RELPRS</th><td>234</td><td>221</td></tr>
+          <tr><th scope="row">PAIRWISE</th><td>184</td><td>87</td></tr>
+          <tr><th scope="row">Individual check alone</th><td>177</td><td>87</td></tr>
+        </tbody>
+      </table>
+      <p class="ev-note">Five starts per system, 200 bodies, ε = 10<sup>−9</sup>. The disk ran for 30 time units and the Plummer sphere for 0.3. Compare rules within a column. <strong>Fewer steps do not establish a wall-clock speedup or better accuracy.</strong></p>
+    </div>
+    <p class="sec-intro">Tests with 20 more starts per system helped separate the causes. Allowing longer steps for weak neighbours explained most of the step reduction in the disk. In the Plummer sphere, the key change was isolating mutual gravity from the pull of the other stars.</p>
+    <p class="sec-intro">The individual check alone matched <code>PAIRWISE</code>’s step count in 42 of 50 starts. The reason to include a pair check comes from the binaries. Step counts alone omit the time spent checking pairs on each step. <a class="text-link" href="note.html#step-cost">Compare each change separately →</a></p>
+  </section>
+
+  <section class="story" id="weak-torque">
+    <div class="sec-kicker">03 · A limit of the proposed rule</div>
+    <h2>Can conserved angular momentum hide an error?</h2>
+    <!-- WEAK TORQUE (validation/weak_torque) -->
+    <figure class="eps-chart-card">
+
+      <p>
+        In a separate test of <code>PAIRWISE</code>, two small bodies circle a star on perpendicular orbits and pass each other twice per orbit.
+        The repeated passes gradually tilt the first body’s orbit. We measure that tilt through the change in one component of its angular momentum per unit mass about the star.
+        <strong>After 64 orbits the calculation underestimated that change by about 3%, while the system’s total angular momentum held to a few parts in 10<sup>16</sup>.</strong>
+        Errors in how the bodies share angular momentum can cancel in the total.
+      </p>
+      <a href="validation/weak_torque/transfer_vs_total_L.svg"><picture><source media="(max-width: 640px)" srcset="validation/weak_torque/transfer_vs_total_L_narrow.svg" width="365" height="630"><img class="heatmap-img" src="validation/weak_torque/transfer_vs_total_L.svg" width="730" height="310" loading="lazy" alt="Two panels with separate scales, frozen PAIRWISE, one physical system run as 8 numerical variants. Left, median signed error in angular momentum transfer: -3.6 percent at 1 orbit, -2.9 percent at 8 orbits, -3.1 percent at 64 orbits. Right, median relative drift in total angular momentum: 0.6e-16 at 1, 1.9e-16 at 8, 4.3e-16 at 64."></picture></a>
+      <figcaption>
+        <p>
+          <strong>Measured integrations, frozen <code>PAIRWISE</code> (<code>79cf263</code>), &epsilon; = 10<sup>&minus;9</sup>.</strong> The two panels use different scales. Each dot is one run and each black line is a median.
+          The eight dots per column are the <em>same</em> physical system with rotated coordinates and a different first step, not eight systems. Transfer error is measured against a much tighter integration.
+        </p>
+        <p>
+          <strong>The size and sign vary.</strong> With slightly different orbital periods (16 synthetic configurations, three numerical variants each), errors passed 1% in 6 of the 16 configurations and reached 14%, this time too large.
+          The absolute errors are small: at most 2 &times; 10<sup>&minus;9</sup> of a body's own angular momentum. <code>PRS23</code> and <code>RELPRS</code> are outside this particular comparison.
+        </p>
+        <details class="support" id="stretch-tests"><summary>What if we take shorter steps for weak pairs?</summary><p>
+          Combining a smaller timestep increase for weak pairs (exponent 1/15 instead of 1/7) with a looser tolerance used 3% more force calls in those 16 configurations and left no error above the resolution limit.
+          On 2,000 triples it used 23% fewer force calls but missed 10, against 8 for the frozen rule. In a longer test of synthetic Didymos analogues, it exceeded the position error threshold in 55 of 80 starts, compared with 47 for the frozen rule. Reducing the initial step by 20% reversed that comparison (54 versus 58), though the frozen rule still had the lower median error. The experimental setting is not a proposed default.
+          <a class="text-link" href="note.html#weak-torque">Comparison, method and limits →</a> <a class="text-link" href="validation/weak_torque/README.md">Data →</a>
+        </p></details>
+      </figcaption>
+    </figure>
+
+    <div class="reading">
+      <p><strong>What we’d take forward</strong></p>
+      <p>Checking pairs sharply reduced the number of missed binary orbits. The open question is how much we can relax the step for a weak interaction when its cumulative effect is exactly what we want to measure.</p>
+      <p>The proposed patches leave the 2024 default unchanged. <a class="text-link" href="#notes-questions">Patches and questions for discussion →</a></p>
+    </div>
+  </section>
+
+  <section id="explore">
+    <div class="sec-kicker">Supporting evidence</div>
+    <h2>Explore the experiments</h2>
+    <p class="sec-intro">We used two sets of 1,000 synthetic triples. The <strong>original ensemble</strong> (seed 2026122801) helped us choose the pull ratios to examine. We tested that pattern on the <strong>fresh ensemble</strong> (seed 2026122901) shown at the top.</p>
+    <nav class="jump" aria-label="Experiment and implementation guide">
+      <div><strong>Binary motion</strong><a href="#benchmark">Uniform acceleration sweep</a><a href="#rulerCard">Real systems on the pull scale</a><a href="#evidenceCard">Binary tests and warnings</a><a href="note.html#fresh-seed">Both ensembles side by side</a><a href="note.html#long-binaries">300-orbit binary tests</a></div>
+      <div><strong>Older rules and retries</strong><a href="#epsSweepFigure">Nine tolerances</a><a href="#global-recovery">GLOBAL recovery heatmap</a><a href="note.html#original-benchmarks">Solar System and 2024 tests</a><a href="#stretch-tests">Experimental weighting</a></div>
+      <div><strong>Implementation</strong><a href="#architecture">Inspect the two patches</a><a href="#regimes">Performance and limits</a><a href="#scope">Alternatives considered</a><a href="note.html#contents">Technical note contents</a></div>
+    </nav>
+  </section>
+
   <section id="benchmark">
-    <div class="sec-kicker">01 · Motivation &amp; Frozen REBOUND Data (e7a07da)</div>
-    <h2>Where 2015 GLOBAL and 2024 PRS23 Break Down</h2>
+    <div class="sec-kicker">Controlled experiment</div>
+    <h2>What changes when we add only a uniform acceleration?</h2>
+    <p class="sec-intro">The relative orbit should stay the same. In this experiment, the 2024 rule can finish with a large error. The 2015 rule (<code>GLOBAL</code>) can instead exhaust its step budget. The figure compares those rules with the proposed patch and a fixed timestep.</p>
     <p class="sec-intro">
       A well-conditioned direct-gravity timestep criterion should be insensitive to a uniform external acceleration
       <strong>a</strong><sub>ext</sub> shared by a bound subsystem (while still resolving physical tidal gradients).
@@ -1431,7 +1392,7 @@
         <div class="takeaway-box t-2015">
           <strong>2015 GLOBAL (Rein &amp; Spiegel)</strong>
           More accurate than <code>PRS23</code> on circular binaries at large <em>a</em><sub>ext</sub> (&Delta;<em>t</em> &prop; <em>a</em><sub>ext</sub><sup>1/7</sup>),
-          and resolves the synthetic flyby below. At &epsilon; = 10<sup>&minus;9</sup> it hits the step cap on eccentric hierarchies, consistent with 9th-derivative <code>b6</code> roundoff (cf. Pham+24, Fig. 6).
+          and resolves the synthetic flyby in the benchmark suite. At &epsilon; = 10<sup>&minus;9</sup> it hits the step cap on eccentric hierarchies, consistent with 9th-derivative <code>b6</code> roundoff (cf. Pham+24, Fig. 6).
         </div>
         <div class="takeaway-box t-2024">
           <strong>2024 PRS23 (Pham, Rein &amp; Spiegel)</strong>
@@ -1446,38 +1407,82 @@
       </div>
     </div>
 
-    <!-- PULL-RATIO TABLE (fresh seed) -->
-    <div class="evidence-card" id="headlineTable" style="margin:1.15rem 0 0;">
-      <div class="evidence-head">
-        <h3>PRS23 often fails when the star's pull dominates; PAIRWISE rarely does</h3>
-        <a class="text-link" style="font-size:0.82rem;" href="note.html#fresh-seed">Method and full results →</a>
+
+    <details class="support" id="binary-scale"><summary>Where do real binaries fall on this scale? Explore the ruler and equations</summary>
+    <p class="sec-intro">
+      Both members of a tight binary orbiting a host star experience nearly the same external acceleration <strong>a</strong><sub>ext</sub>.
+      In the uniform-field limit they fall together and their relative orbit is unchanged; a real host also raises tides. Because <code>PRS23</code> scales with each body's <em>total</em> acceleration
+      ‖<strong>y</strong><sup>(2)</sup>‖, a large common external field (<em>a</em><sub>ext</sub> &gg; <em>a</em><sub>body</sub>, where
+      <em>a</em><sub>body</sub> is one component's internal acceleration) inflates the predicted timescale by
+      &tau;<sub>PRS23</sub> / &tau;<sub>PRS23</sub>(0) &approx; (2<em>a</em><sub>ext</sub> / <em>a</em><sub>body</sub>)<sup>1/2</sup>
+      for a circular mutual orbit whose own motion dominates the jerk and snap.
+      Exact cancellation <strong>a</strong><sub>ext</sub> = &minus;<strong>a</strong><sub>body</sub> (&rho; = <em>a</em><sub>ext</sub>/<em>a</em><sub>body</sub> = 1, at one orbital phase)
+      drives ‖<strong>y</strong><sup>(2)</sup>‖ → 0 and collapses the predicted step toward zero.
+    </p>
+
+    <div class="card" id="rulerCard">
+      <div class="widget-head">
+        <h3>How strongly does the host pull on a binary?</h3>
+        <span class="toy-badge">Analytical scaling · a<sub>ext</sub>/a<sub>bin</sub> = 3<sup>&minus;2/3</sup> f<sup>2</sup> (M/m)<sup>1/3</sup></span>
       </div>
-      <div class="evidence-scroll">
-        <table class="evidence-tbl" style="min-width:0;">
-          <thead>
-            <tr><th>Star's pull &divide; binary's own pull</th><th>PRS23 (2024 default) failures</th><th>PAIRWISE failures</th></tr>
-          </thead>
-          <tbody>
-            <tr><td>Below 10</td><td>5 of 776</td><td>2 of 776</td></tr>
-            <tr><td>10 to 100</td><td><span class="ev-bad">28 of 134</span></td><td><span class="ev-good">1 of 134</span></td></tr>
-            <tr><td>100 to 1,000</td><td><span class="ev-bad">61 of 70</span></td><td><span class="ev-good">0 of 70</span></td></tr>
-            <tr><td>Above 1,000</td><td><span class="ev-bad">19 of 20</span></td><td><span class="ev-good">1 of 20</span></td></tr>
-          </tbody>
-        </table>
+      <div class="ruler-wrap">
+        <svg id="rulerSvg" viewBox="0 0 820 168" role="img" aria-label="Analytical logarithmic ruler of a_ext / a_bin from 10^-4 to 10^6, with six observed-system entries and two illustrative ones. The shaded band above 50 is illustrative: idealized PRS23 timescale inflation above about 10 times. No integrations are shown."></svg>
+      </div>
+      <div class="ruler-info" id="rulerInfo">
+        Hover or click any system to inspect the inputs behind its ratio, including the Hill fraction <em>f</em> = <em>a</em> / <em>r</em><sub>Hill</sub>.
       </div>
       <p class="ev-note">
-        1,000 synthetic hierarchical triples (a tight binary orbiting a star), 10 binary orbits each, &epsilon; = 10<sup>&minus;9</sup>, fresh <code>seed = 2026122901</code>.
-        A failure is a relative position error above 10<sup>&minus;4</sup> against a converged reference; neither method stalled.
-        The pull ratio is (<em>M</em><sub>star</sub>/<em>R</em><sup>2</sup>)/(<em>m</em><sub>bin</sub>/<em>r</em><sup>2</sup>), using semi-major axes.
-        Below 10 the two methods perform about the same. The ratio bins were chosen on an earlier set of 1,000, which gave the same pattern: above 10, <code>PRS23</code> failed 113 of 205 and <code>PAIRWISE</code> 1.
-        These are stress tests, not a real population.
+        <strong>Normalization:</strong> the axis uses the mutual relative acceleration <em>a</em><sub>bin</sub> = <em>Gm</em><sub>tot</sub>/<em>r</em><sup>2</sup> at the quoted separation.
+        The ratio on the lighter component is &rho; = (1 + <em>q</em>) <em>a</em><sub>ext</sub>/<em>a</em><sub>bin</sub> with <em>q</em> = <em>m</em><sub>light</sub>/<em>m</em><sub>heavy</sub>: about the same for <em>q</em> &ll; 1, and twice as large for equal masses.
+        <strong>Inflation estimates</strong> &approx; (2&rho;)<sup>1/2</sup> assume a circular mutual orbit and &rho; &gg; 1, and are local in orbital phase. They are predictions of the timescale formula, not accepted IAS15 steps.
+        This axis also does not say where coordinate roundoff matters; that depends on the origin, duration and length scales.
       </p>
     </div>
 
+    <!-- COLLAPSIBLE NOTATION & EQUATIONS -->
+    <details class="notation">
+      <summary><span>Unified Notation &amp; Key Equations (PRS23, 0.25&middot;A85, PAIRWISE Pre-Filter)</span></summary>
+      <div class="not-body">
+        <p style="margin-top:0.6rem;">
+          <strong>Naming note:</strong> <code>PRS23</code> is REBOUND's <code>adaptive_mode</code> name for the Pham, Rein &amp; Spiegel (2024) criterion;
+          <code>A85</code> is Aarseth (1985). For each particle, <strong>y</strong><sup>(<em>n</em>)</sup> denotes the <em>n</em>-th time derivative of position.
+          Full step-by-step derivations appear in the <a class="text-link" href="note.html#derivations">Technical Note</a>.
+        </p>
+        <div class="eq-row">
+          <div class="eq-card">
+            <span class="eq-lbl">PRS23 (Pham, Rein &amp; Spiegel 2024)</span>
+            &tau;<sub>PRS23</sub><sup>2</sup> = 2 ‖<b>y</b><sup>(2)</sup>‖<sup>2</sup> / (‖<b>y</b><sup>(3)</sup>‖<sup>2</sup> + ‖<b>y</b><sup>(2)</sup>‖ ‖<b>y</b><sup>(4)</sup>‖)
+          </div>
+          <div class="eq-card">
+            <span class="eq-lbl">Zero-Accel Floor (PR 2 · 18/49 Keplerian Bound)</span>
+            &tau;<sub>1</sub><sup>2</sup> = max(&tau;<sub>PRS23</sub><sup>2</sup>, 0.25 &middot; &tau;<sub>A85</sub><sup>2</sup>)<br>
+            <span style="font-size:0.8rem;color:var(--ink-muted);font-family:var(--font-sans);">0.25 is below the 18/49 apocenter ratio at e = 1/9, while keeping a finite floor at ‖y<sup>(2)</sup>‖ = 0 when jerk is nonzero and snap or crackle does not also vanish.</span>
+          </div>
+          <div class="eq-card">
+            <span class="eq-lbl">Conservative Pairwise Screen (PR 2, <em>r</em><sub>s</sub> &gt; 0)</span>
+            Skip pair if &nbsp; <em>r</em><sub>s</sub><sup>2</sup> &ge; 10 <em>m</em> <em>v</em><sup>2</sup> + <em>m</em><sup>2</sup> <em>a</em><sup>2</sup><br>
+            <span style="font-size:0.8rem;color:var(--ink-muted);font-family:var(--font-sans);">With 3<em>r</em><sub>s</sub><sup>3</sup> &ge; <em>m</em>&mu; softened-core cap check and 3&times;10<sup>&minus;12</sup> FP64 margin.</span>
+          </div>
+          <div class="eq-card">
+            <span class="eq-lbl">Pair Timescale, Cap &amp; Stretch Order (PR 2, 79cf263)</span>
+            &tau;<sub>pair</sub><sup>2</sup> = <em>S</em> &middot; min(<em>B</em>, <em>C</em>)<br>
+            <span style="font-size:0.8rem;color:var(--ink-muted);font-family:var(--font-sans);"><em>B</em>: raw pair timescale squared. <em>C</em> = 3<em>r</em><sub>s</sub><sup>3</sup>/&mu; if softened, else &infin;. <em>S</em> = max(1, |<b>a</b>|<em>r</em><sub>s</sub><sup>2</sup>/&mu;)<sup>2/7</sup>. The stretch is applied <em>after</em> the cap, so the result can exceed <em>C</em>.</span>
+          </div>
+        </div>
+      </div>
+    </details>
+    </details>
+  </section>
+
+  <section id="older-rules">
+    <div class="sec-kicker">Original ensemble · 2015 and 2024 criteria</div>
+    <h2>Finishing a run and getting the orbit right are different tests</h2>
+    <p class="sec-intro">At ε = 10<sup>−9</sup>, <code>GLOBAL</code> reached the step cap in 752 of 1,000 runs. All 248 that finished met the accuracy threshold. <code>PRS23</code> finished every run, but 118 exceeded the threshold. The proposed <code>PAIRWISE</code> rule finished all 1,000 with four misses.</p>
+    <details class="support" id="original-results"><summary>Inspect the binary examples, warnings and original ensemble results</summary>
     <!-- HIERARCHICAL BINARIES EVIDENCE CARD -->
     <div class="evidence-card" id="evidenceCard">
       <div class="evidence-head">
-        <h3>Hierarchical Binaries &amp; 1,000-Triple Ensemble</h3>
+        <h3>Binary examples and the original 1,000 triples</h3>
         <a class="text-link" style="font-size:0.82rem;" href="note.html#validation">Full tables in Technical Note →</a>
       </div>
       <div class="evidence-scroll">
@@ -1504,7 +1509,7 @@
               <td><span class="ev-good">0/20 stalls</span><br><code>med = 4.9&times;10<sup>&minus;8</sup></code>, <code>max = 1.9&times;10<sup>&minus;7</sup></code> (1,017 steps)</td>
             </tr>
             <tr>
-              <td><strong>Didymos at its nominal separation</strong> (<em>a</em> = 1.19 km, mutual <em>e</em> = 0.03)<br><span style="color:var(--ink-subtle);font-size:0.78rem;">20 starts at heliocentric perihelion, <code>79cf263</code></span></td>
+              <td><strong>Didymos analogue at nominal separation</strong> (<em>a</em> = 1.19 km, mutual <em>e</em> = 0.03)<br><span style="color:var(--ink-subtle);font-size:0.78rem;">20 starts at heliocentric perihelion, <code>79cf263</code></span></td>
               <td><span class="ev-bad">20/20 stalls</span><br><code>&mdash;</code> (50k step cap)</td>
               <td>0/20 stalls; <span class="ev-bad">error &gt; 0.1 in 5/20</span> after 10 orbits (<code>max = 1.1</code>) and <span class="ev-bad">20/20</span> after 300; bound 20/20</td>
               <td><span class="ev-good">0/20 stalls</span><br><code>max = 2.8&times;10<sup>&minus;6</sup></code> after 10 orbits, <code>3.1&times;10<sup>&minus;4</sup></code> after 300</td>
@@ -1535,8 +1540,7 @@
         <strong>Binding.</strong> <code>PRS23</code> ends with <em>E</em><sub>rel</sub> &ge; 0 in 3 of the 118 (<code>375</code>, <code>566</code>, <code>822</code>). <code>PAIRWISE</code> and all 1,000 references stay bound.
       </p>
       <p class="ev-note">
-        <strong><code>PAIRWISE</code>'s misses are coordinate roundoff.</strong> All 4 at &epsilon; = 10<sup>&minus;9</sup>, and every one at &epsilon; &le; 10<sup>&minus;7</sup>, come from FP64 roundoff in heliocentric coordinates:
-        rerun in a frame moving with the binary, 0 of 1,000 exceed 10<sup>&minus;4</sup> at those tolerances.
+        <strong>The four misses depend on the coordinate frame.</strong> All 4 at &epsilon; = 10<sup>&minus;9</sup>, and every one at &epsilon; &le; 10<sup>&minus;7</sup>, are consistent with roundoff in heliocentric coordinates. In a frame moving with the binary, 0 of 1,000 exceed 10<sup>&minus;4</sup> at those tolerances.
       </p>
       <p class="ev-note">
         <strong>Sample and correction.</strong> The triples are a stress test, not a population: inner and outer phases are drawn uniformly in <em>true</em> anomaly, and this seed has informed later analysis, so it is no longer an unseen holdout.
@@ -1545,6 +1549,8 @@
       </p>
     </div>
 
+    </details>
+    <h3>How much depends on tolerance?</h3>
     <!-- STATIC INLINE SVG: 1,000-TRIPLE TOLERANCE SWEEP -->
     <figure class="eps-chart-card" id="epsSweepFigure">
       <svg class="eps-chart-svg" viewBox="0 0 760 374" width="100%" role="img" aria-label="Line chart of failures among 1,000 synthetic hierarchical triples versus IAS15 tolerance, from 10^-4 to 10^-12. A failure is a stalled run or a relative position error above 10^-4 against a converged Taylor-series reference. GLOBAL: 88, 36, 76, 221, 470, 752, 962, 1000, 1000. PRS23: 346, 279, 242, 198, 159, 118, 80, 41, 24. PAIRWISE: 60, 17, 9, 5, 5, 4, 4, 1, 3.">
@@ -1679,7 +1685,7 @@
     <figure class="eps-chart-card" id="global-recovery">
       <h3>Can a small change rescue a stalled GLOBAL run?</h3>
       <p>
-        This is a separate question about the older 2015 rule. On the earlier set of 1,000 triples (<code>seed = 2026122801</code>), <code>GLOBAL</code> hit the 50,000-step limit on 752 systems.
+        On the original ensemble of 1,000 triples (<code>seed = 2026122801</code>), <code>GLOBAL</code> hit the 50,000-step limit on 752 systems.
         Changing just the initial timestep rescued 6 of those 752. <strong>739 hit the limit in all 16 variants.</strong>
         Raising the limit to 200,000 steps without changing the initial conditions let 26 of the 752 finish.
       </p>
@@ -1706,106 +1712,13 @@
       </figcaption>
     </figure>
 
-    <!-- WEAK TORQUE (validation/weak_torque) -->
-    <figure class="eps-chart-card" id="weak-torque">
-      <h3>Can conserved angular momentum hide an error?</h3>
-      <p>
-        In this test of the frozen <code>PAIRWISE</code> patch, yes. Two tiny bodies circle a star on perpendicular orbits and pass each other twice per orbit.
-        Each close pass slightly tilts the first body’s orbit. We measure that tilt through the change in one component of its angular momentum per unit mass about the star.
-        <strong>After 64 orbits the calculation underestimated that change by about 3%, while the system’s total angular momentum held to a few parts in 10<sup>16</sup>.</strong>
-        Errors in how the bodies share angular momentum can cancel in the total.
-      </p>
-      <a href="validation/weak_torque/transfer_vs_total_L.svg"><picture><source media="(max-width: 640px)" srcset="validation/weak_torque/transfer_vs_total_L_narrow.svg" width="365" height="630"><img class="heatmap-img" src="validation/weak_torque/transfer_vs_total_L.svg" width="730" height="310" loading="lazy" alt="Two panels with separate scales, frozen PAIRWISE, one physical system run as 8 numerical variants. Left, median signed error in angular momentum transfer: -3.6 percent at 1 orbit, -2.9 percent at 8 orbits, -3.1 percent at 64 orbits. Right, median relative drift in total angular momentum: 0.6e-16 at 1, 1.9e-16 at 8, 4.3e-16 at 64."></picture></a>
-      <figcaption>
-        <p>
-          <strong>Measured integrations, frozen <code>PAIRWISE</code> (<code>79cf263</code>), &epsilon; = 10<sup>&minus;9</sup>.</strong> The two panels use different scales. Each dot is one run and each black line is a median.
-          The eight dots per column are the <em>same</em> physical system with rotated coordinates and a different first step, not eight systems. Transfer error is measured against a much tighter integration.
-        </p>
-        <p>
-          <strong>The size and sign vary.</strong> With slightly different orbital periods (16 synthetic configurations, three numerical variants each), errors passed 1% in 6 of the 16 configurations and reached 14%, this time too large.
-          The absolute errors are small: at most 2 &times; 10<sup>&minus;9</sup> of a body's own angular momentum. <code>PRS23</code> and <code>RELPRS</code> were not run in this test.
-        </p>
-        <p>
-          <strong>Experimental setting, not in the patches:</strong> a weaker stretch (<em>S</em><sup>1/15</sup>) with a looser tolerance used 3% more force calls in those 16 configurations and left no error above the resolution limit.
-          On 2,000 triples it used 23% fewer force calls but missed 10, against 8 for the frozen rule. In a longer test of synthetic Didymos analogues, it exceeded the position error threshold in 55 of 80 starts, compared with 47 for the frozen rule. Reducing the initial step by 20% reversed that comparison (54 versus 58), though the frozen rule still had the lower median error. The experimental setting is not a proposed default.
-          <a class="text-link" href="note.html#weak-torque">Comparison, method and limits →</a> <a class="text-link" href="validation/weak_torque/README.md">Data →</a>
-        </p>
-      </figcaption>
-    </figure>
-  </section>
 
-  <!-- SECTION 2: PHYSICAL MECHANISM, ASTROPHYSICAL RULER & EQUATIONS -->
-  <section id="freefall">
-    <div class="sec-kicker">02 · Physical Mechanism</div>
-    <h2>Timestep Inflation and Zero-Acceleration Stalls Under External Fields</h2>
-    <p class="sec-intro">
-      Both members of a tight binary orbiting a host star experience nearly the same external acceleration <strong>a</strong><sub>ext</sub>.
-      In the uniform-field limit they fall together and their relative orbit is unchanged; a real host also raises tides. Because <code>PRS23</code> scales with each body's <em>total</em> acceleration
-      ‖<strong>y</strong><sup>(2)</sup>‖, a large common external field (<em>a</em><sub>ext</sub> &gg; <em>a</em><sub>body</sub>, where
-      <em>a</em><sub>body</sub> is one component's internal acceleration) inflates the predicted timescale by
-      &tau;<sub>PRS23</sub> / &tau;<sub>PRS23</sub>(0) &approx; (2<em>a</em><sub>ext</sub> / <em>a</em><sub>body</sub>)<sup>1/2</sup>
-      for a circular mutual orbit whose own motion dominates the jerk and snap.
-      Exact cancellation <strong>a</strong><sub>ext</sub> = &minus;<strong>a</strong><sub>body</sub> (&rho; = <em>a</em><sub>ext</sub>/<em>a</em><sub>body</sub> = 1, at one orbital phase)
-      drives ‖<strong>y</strong><sup>(2)</sup>‖ → 0 and collapses the predicted step toward zero.
-    </p>
-
-    <div class="card" id="rulerCard">
-      <div class="widget-head">
-        <h3>Astrophysical Binaries on the Acceleration-Ratio Axis</h3>
-        <span class="toy-badge">Analytical scaling · a<sub>ext</sub>/a<sub>bin</sub> = 3<sup>&minus;2/3</sup> f<sup>2</sup> (M/m)<sup>1/3</sup></span>
-      </div>
-      <div class="ruler-wrap">
-        <svg id="rulerSvg" viewBox="0 0 820 168" role="img" aria-label="Analytical logarithmic ruler of a_ext / a_bin from 10^-4 to 10^6, with six observed-system entries and two illustrative ones. The shaded band above 50 is illustrative: idealized PRS23 timescale inflation above about 10 times. No integrations are shown."></svg>
-      </div>
-      <div class="ruler-info" id="rulerInfo">
-        Hover or click any system to inspect the inputs behind its ratio, including the Hill fraction <em>f</em> = <em>a</em> / <em>r</em><sub>Hill</sub>.
-      </div>
-      <p class="ev-note">
-        <strong>Normalization:</strong> the axis uses the mutual relative acceleration <em>a</em><sub>bin</sub> = <em>Gm</em><sub>tot</sub>/<em>r</em><sup>2</sup> at the quoted separation.
-        The ratio on the lighter component is &rho; = (1 + <em>q</em>) <em>a</em><sub>ext</sub>/<em>a</em><sub>bin</sub> with <em>q</em> = <em>m</em><sub>light</sub>/<em>m</em><sub>heavy</sub>: about the same for <em>q</em> &ll; 1, and twice as large for equal masses.
-        <strong>Inflation estimates</strong> &approx; (2&rho;)<sup>1/2</sup> assume a circular mutual orbit and &rho; &gg; 1, and are local in orbital phase. They are predictions of the timescale formula, not accepted IAS15 steps.
-        This axis also does not say where coordinate roundoff matters; that depends on the origin, duration and length scales.
-      </p>
-    </div>
-
-    <!-- COLLAPSIBLE NOTATION & EQUATIONS -->
-    <details class="notation">
-      <summary><span>Unified Notation &amp; Key Equations (PRS23, 0.25&middot;A85, PAIRWISE Pre-Filter)</span></summary>
-      <div class="not-body">
-        <p style="margin-top:0.6rem;">
-          <strong>Naming note:</strong> <code>PRS23</code> is REBOUND's <code>adaptive_mode</code> name for the Pham, Rein &amp; Spiegel (2024) criterion;
-          <code>A85</code> is Aarseth (1985). For each particle, <strong>y</strong><sup>(<em>n</em>)</sup> denotes the <em>n</em>-th time derivative of position.
-          Full step-by-step derivations appear in the <a class="text-link" href="note.html#derivations">Technical Note</a>.
-        </p>
-        <div class="eq-row">
-          <div class="eq-card">
-            <span class="eq-lbl">PRS23 (Pham, Rein &amp; Spiegel 2024)</span>
-            &tau;<sub>PRS23</sub><sup>2</sup> = 2 ‖<b>y</b><sup>(2)</sup>‖<sup>2</sup> / (‖<b>y</b><sup>(3)</sup>‖<sup>2</sup> + ‖<b>y</b><sup>(2)</sup>‖ ‖<b>y</b><sup>(4)</sup>‖)
-          </div>
-          <div class="eq-card">
-            <span class="eq-lbl">Zero-Accel Floor (PR 2 · 18/49 Keplerian Bound)</span>
-            &tau;<sub>1</sub><sup>2</sup> = max(&tau;<sub>PRS23</sub><sup>2</sup>, 0.25 &middot; &tau;<sub>A85</sub><sup>2</sup>)<br>
-            <span style="font-size:0.8rem;color:var(--ink-muted);font-family:var(--font-sans);">0.25 is below the 18/49 apocenter ratio at e = 1/9, while keeping a finite floor at ‖y<sup>(2)</sup>‖ = 0 when jerk is nonzero and snap or crackle does not also vanish.</span>
-          </div>
-          <div class="eq-card">
-            <span class="eq-lbl">Conservative Pairwise Screen (PR 2, <em>r</em><sub>s</sub> &gt; 0)</span>
-            Skip pair if &nbsp; <em>r</em><sub>s</sub><sup>2</sup> &ge; 10 <em>m</em> <em>v</em><sup>2</sup> + <em>m</em><sup>2</sup> <em>a</em><sup>2</sup><br>
-            <span style="font-size:0.8rem;color:var(--ink-muted);font-family:var(--font-sans);">With 3<em>r</em><sub>s</sub><sup>3</sup> &ge; <em>m</em>&mu; softened-core cap check and 3&times;10<sup>&minus;12</sup> FP64 margin.</span>
-          </div>
-          <div class="eq-card">
-            <span class="eq-lbl">Pair Timescale, Cap &amp; Stretch Order (PR 2, 79cf263)</span>
-            &tau;<sub>pair</sub><sup>2</sup> = <em>S</em> &middot; min(<em>B</em>, <em>C</em>)<br>
-            <span style="font-size:0.8rem;color:var(--ink-muted);font-family:var(--font-sans);"><em>B</em>: raw pair timescale squared. <em>C</em> = 3<em>r</em><sub>s</sub><sup>3</sup>/&mu; if softened, else &infin;. <em>S</em> = max(1, |<b>a</b>|<em>r</em><sub>s</sub><sup>2</sup>/&mu;)<sup>2/7</sup>. The stretch is applied <em>after</em> the cap, so the result can exceed <em>C</em>.</span>
-          </div>
-        </div>
-      </div>
-    </details>
   </section>
 
   <!-- SECTION 3: 2-PR STACK & LIVE PR 2 ALGORITHM VERIFICATIONS -->
   <section id="architecture">
-    <div class="sec-kicker">03 · Upstream Patch Stack</div>
-    <h2>Two-PR Architecture and Algorithm Verification</h2>
+    <div class="sec-kicker">Implementation · Direct Newtonian gravity</div>
+    <h2>How the two patches work</h2>
     <p class="sec-intro">
       Both patches target <code>hannorein/rebound</code> (<code>src/integrator_ias15.{c,h}</code> and
       <code>rebound/tests/test_ias15_validation.py</code>, branched from pristine <code>main</code> at <code>b162b14</code> / v5.2.5)
@@ -1876,8 +1789,8 @@
 
   <!-- SECTION 4: REGIME COMPARISON MATRIX -->
   <section id="regimes">
-    <div class="sec-kicker">04 · Coverage &amp; Limitations (Frozen e7a07da)</div>
-    <h2>Physical and Numerical Regime Matrix</h2>
+    <div class="sec-kicker">Benchmarks · Frozen revision e7a07da</div>
+    <h2>Where each rule worked and where it struggled</h2>
     <p class="sec-intro">
       Entries below reflect the frozen commit <code>e7a07da</code> (Apple M2 ARM64 clang, full REBOUND
       <code>unittest</code> 917/918 pass on both <code>PRS23</code> and temporary <code>PAIRWISE</code> default flip; sole error is
@@ -1910,8 +1823,8 @@
 
   <!-- SECTION 5: SCOPE & ALTERNATIVES CONSIDERED -->
   <section id="scope">
-    <div class="sec-kicker">05 · Scope &amp; Design Tradeoffs</div>
-    <h2>Proposed Scope, Parked Work &amp; Alternatives Considered</h2>
+    <div class="sec-kicker">Design choices</div>
+    <h2>What the proposal covers and what we set aside</h2>
     <p class="sec-intro">
       This proposal stays within IAS15's single-global-&Delta;<em>t</em> architecture and direct Newtonian gravity so the patches remain
       small, self-contained, and straightforward to audit. Below is the exact boundary of PR 1 + PR 2 alongside alternatives evaluated
@@ -2005,11 +1918,10 @@
 
   <!-- SECTION 6: TECHNICAL NOTE, PATCHES & OPEN QUESTIONS -->
   <section id="notes-questions">
-    <div class="sec-kicker">06 · Technical Note, Patches &amp; Discussion</div>
+    <div class="sec-kicker">For review</div>
     <h2>Technical Note, Exact Diffs &amp; Questions for Hanno &amp; Dang</h2>
     <p class="sec-intro">
-      The interactive overview above is backed by a concise KaTeX technical memo (derivations, validation tables,
-      and explicit limitations), <a class="text-link" href="https://github.com/dsspiegel/ias15-freefall/tree/main/validation">benchmark drivers and saved results</a>, plus the exact exported patches against <code>hannorein/rebound</code> <code>main</code> (<code>b162b14</code>).
+      The <a class="text-link" href="note.html#contents">technical note</a> collects the derivations, validation tables and limitations. You can also inspect the <a class="text-link" href="https://github.com/dsspiegel/ias15-freefall/tree/main/validation">benchmark drivers and saved results</a>, plus the exact exported patches against <code>hannorein/rebound</code> <code>main</code> (<code>b162b14</code>).
     </p>
 
     <div class="resource-grid" id="resourceGrid">
@@ -2044,7 +1956,7 @@
       </a>
     </div>
 
-    <div class="alt-subhead" style="margin-top:0.4rem;">Questions We'd Love Your Take On</div>
+    <div class="alt-subhead" style="margin-top:0.4rem;">Questions for discussion</div>
     <div class="question-grid">
       <div class="question-card">
         <div class="question-num">Question 1 · Framing &amp; API</div>
@@ -2085,7 +1997,7 @@
 
   <!-- AI DISCLOSURE -->
   <section id="authorship">
-    <div class="sec-kicker">07 · AI Disclosure</div>
+    <div class="sec-kicker">Research process</div>
     <h2>AI Disclosure</h2>
     <div class="card attribution">
     <p>
@@ -3278,7 +3190,7 @@ regimeDetail.addEventListener('click', (e) => {
 });
 
 // ========================
-// 5. HERO QUICK-JUMP CARDS
+// 5. Highlight the selected demonstration
 // ========================
 function pulseElement(el) {
   if (!el || REDUCED_MOTION) return;
@@ -3288,20 +3200,27 @@ function pulseElement(el) {
   setTimeout(() => el.classList.remove('pulse-highlight'), 1100);
 }
 
-document.querySelectorAll('[data-hero-action]').forEach(card => {
-  card.addEventListener('click', () => {
-    const action = card.dataset.heroAction;
-    if (action === 'data') {
-      setTimeout(() => pulseElement(document.getElementById('benchCard')), 320);
-    } else if (action === 'phys') {
-      setTimeout(() => pulseElement(document.getElementById('rulerCard')), 320);
-    } else if (action === 'prs') {
-      renderInspector('pr2');
-      setTimeout(() => pulseElement(document.getElementById('dagShell')), 320);
-    } else if (action === 'paper') {
-      setTimeout(() => pulseElement(document.getElementById('resourceGrid')), 320);
-    }
-  });
+// Open the supporting material when following a link to a chart or table.
+function revealTarget() {
+  const target = document.getElementById(location.hash.slice(1));
+  if (!target) return;
+  let changed = false;
+  for (let node=target; node; node=node.parentElement) {
+    if (node.matches('details:not([open])')) { node.open=true; changed=true; }
+  }
+  if (changed) requestAnimationFrame(()=>target.scrollIntoView({behavior:'instant'}));
+}
+window.addEventListener('hashchange', revealTarget);
+window.addEventListener('load', revealTarget);
+document.addEventListener('click', e=>{
+  const link=e.target.closest('a[href^="#"]');
+  if (link && link.hash===location.hash) revealTarget();
+});
+window.addEventListener('beforeprint', ()=>{
+  document.querySelectorAll('details:not([open])').forEach(el=>{el.dataset.printOpen='1';el.open=true;});
+});
+window.addEventListener('afterprint', ()=>{
+  document.querySelectorAll('[data-print-open]').forEach(el=>{el.open=false;delete el.dataset.printOpen;});
 });
 
 // Boot everything cleanly
