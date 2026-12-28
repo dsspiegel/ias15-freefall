@@ -1,0 +1,59 @@
+Equal periods: 768 runs; largest reference difference 3.86e-16
+
+Frozen PAIRWISE, S0=1e7, 8 numerical variants of one system
+ 1 orbits: transfer -7.989e-11; signed error median -3.6280% (-8.1810% to 0.2066%); |error| median 2.9e-12; total-L drift median 6.43e-17 (1.3e-17 to 1.52e-16)
+ 8 orbits: transfer -6.391e-10; signed error median -2.8586% (-4.4887% to -1.3198%); |error| median 1.83e-11; total-L drift median 1.88e-16 (8.54e-17 to 2.87e-16)
+64 orbits: transfer -5.113e-09; signed error median -3.0757% (-3.7266% to -2.7978%); |error| median 1.57e-10; total-L drift median 4.3e-16 (1.22e-16 to 8.47e-16)
+
+64 orbits, all nominal strengths: median calls | median |error| | median signed % | max |error|
+1e+05 frozen PAIRWISE (79cf263)                    73967.0 5.5e-15 -1.081e-06 7.05e-15 resolved 6/8
+1e+05 experimental: 1/15, eta=0.175               103947.0 1.04e-16 2.048e-08 3.23e-16 resolved 0/8
+1e+05 experimental: 1/15, matched at S=1e6         79737.0 2.46e-15 -4.832e-07 3e-15 resolved 7/8
+1e+05 experimental: 1/15, eta=0.26                 83480.0 2.33e-16 -1.172e-08 5.01e-16 resolved 0/8
+1e+05 experimental: 1/7, eta=0.075                133075.5 1.7e-16 1.305e-08 4.44e-16 resolved 0/8
+1e+05 experimental: no stretch, eta=0.175         228936.0 1.42e-16 -1.196e-08 4.05e-16 resolved 0/8
+1e+06 frozen PAIRWISE (79cf263)                    75691.0 6.29e-14 0.0001231 3.33e-13 resolved 8/8
+1e+06 experimental: 1/15, eta=0.175                95437.5 8.01e-17 3.471e-08 4.25e-16 resolved 0/8
+1e+06 experimental: 1/15, matched at S=1e6         71168.5 1.84e-14 3.594e-05 1.91e-14 resolved 8/8
+1e+06 experimental: 1/15, eta=0.26                 74488.0 2e-16 -1.23e-07 5.21e-16 resolved 0/8
+1e+06 experimental: 1/7, eta=0.075                123252.0 8.07e-17 4.561e-08 1.38e-16 resolved 0/8
+1e+06 experimental: no stretch, eta=0.175         228734.0 2.01e-16 3.349e-08 4.52e-16 resolved 0/8
+1e+07 frozen PAIRWISE (79cf263)                    61960.0 1.57e-10 -3.076 1.91e-10 resolved 8/8
+1e+07 experimental: 1/15, eta=0.175                88113.0 1.32e-16 7.592e-07 4.31e-16 resolved 0/8
+1e+07 experimental: 1/15, matched at S=1e6         65380.5 9.71e-15 -0.0001899 1.09e-14 resolved 8/8
+1e+07 experimental: 1/15, eta=0.26                 66405.0 1.63e-16 -1.069e-06 3.69e-16 resolved 0/8
+1e+07 experimental: 1/7, eta=0.075                115225.0 3.32e-17 2.378e-08 3.02e-16 resolved 0/8
+1e+07 experimental: no stretch, eta=0.175         228659.0 1.61e-16 -8.894e-07 5.52e-16 resolved 0/8
+1e+08 frozen PAIRWISE (79cf263)                    59505.5 4.35e-12 -0.4172 8.69e-12 resolved 8/8
+1e+08 experimental: 1/15, eta=0.175                82178.5 7.71e-17 1.483e-05 5.66e-16 resolved 0/8
+1e+08 experimental: 1/15, matched at S=1e6         62384.0 3.37e-13 0.06591 3.4e-13 resolved 8/8
+1e+08 experimental: 1/15, eta=0.26                 63733.0 2.64e-16 -9.814e-06 5.72e-16 resolved 0/8
+1e+08 experimental: 1/7, eta=0.075                109024.5 1.31e-16 -2.467e-05 4.94e-16 resolved 0/8
+1e+08 experimental: no stretch, eta=0.175         228851.5 9.3e-17 9.274e-07 3.1e-16 resolved 0/8
+
+Replay of recorded step times (frozen PAIRWISE, S0=1e7): max |replayed - measured| fractional error
+ 1 orbits: median replayed -3.6280%, max mismatch 1.26e-06
+ 8 orbits: median replayed -2.8586%, max mismatch 2.77e-07
+64 orbits: median replayed -3.0763%, max mismatch 8.33e-06
+
+Detuned, 32 orbits: 16 configurations x 3 variants = 48 runs per rule; largest reference difference 3.59e-16
+rule | mean calls | mean accepted | mean rejected | median |err| | worst |err| | worst % | resolved | configs with a resolved error | runs > 1%
+frozen PAIRWISE (79cf263)                34359 1447 45.1 8.79e-13 1.63e-09 14.19 45/48 15/16 16 runs in 6 configs
+experimental: 1/15, eta=0.26             35409 1629 9.9 1.06e-16 1.01e-15 0.0004989 0/48 0/16 0 runs in 0 configs
+experimental: 1/7, eta=0.075             60832 3368 11.8 9.44e-17 3.78e-16 0.0002054 0/48 0/16 0 runs in 0 configs
+experimental: no stretch, eta=0.547      44085 2242 0.0 1.52e-16 8.07e-16 0.0002364 0/48 0/16 0 runs in 0 configs
+post hoc: 1/7, eta=0.16                  37103 1595 49.4 3.16e-13 1.79e-10 15.54 39/48 13/16 12 runs in 4 configs
+post hoc: 1/7, eta=0.15                  38512 1696 44.2 2.29e-14 1.12e-10 10.42 41/48 14/16 10 runs in 4 configs
+post hoc: 1/7, eta=0.13                  42114 1967 44.3 2.18e-15 3.09e-11 6.337 28/48 10/16 9 runs in 3 configs
+post hoc: 1/7, eta=0.10                  49783 2535 24.9 1.42e-16 1.31e-12 1.135 8/48 3/16 1 runs in 1 configs
+post hoc: 1/15, eta=0.28                 34588 1521 19.5 1.33e-16 6.98e-16 0.0003784 0/48 0/16 0 runs in 0 configs
+post hoc: 1/15, eta=0.30                 34160 1431 29.8 1.28e-16 1.06e-15 0.0003075 1/48 1/16 0 runs in 0 configs
+Frozen PAIRWISE misses over 1%: phase offsets ['0.025'] signs ['+', '-']
+Worst frozen case: index 79 detune1 1000000.0 seed 36 ref -1.15017e-08 err -1.6319e-09 (14.19%) rejected 127 drift 3.87e-16
+Total-L drift, frozen, detuned: max 8.11e-16
+Largest corrector-limit, floor or stall count in any row used above: 0 (asserted)
+
+Triples, relative position error above 1e-4, of 2,000 (1,000 per seed)
+frozen PAIRWISE (79cf263)        misses 8 (seed 2026122801: 4, seed 2026122901: 4); new 0, cleared 0; force calls 29.70M (+0.0%)
+experimental: 1/15, eta=0.175    misses 7 (seed 2026122801: 3, seed 2026122901: 4); new 2, cleared 3; force calls 29.70M (+0.0%)
+experimental: 1/15, eta=0.26     misses 10 (seed 2026122801: 4, seed 2026122901: 6); new 4, cleared 2; force calls 22.88M (-23.0%)

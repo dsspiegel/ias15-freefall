@@ -1,0 +1,41 @@
+system,starts,n_starts,rule,median_steps,min_steps,max_steps
+disk,archived 0-4,5,PRS23 (2024 default),177,170,185
+disk,archived 0-4,5,frozen PAIRWISE (79cf263),184,170,185
+disk,archived 0-4,5,"experimental: RELPRS, total relative motion, no P1",234,230,243
+disk,archived 0-4,5,"experimental: P1 alone, no pair estimate",177,170,185
+disk,archived 0-4,5,experimental: P1 + total relative,237,230,245
+disk,archived 0-4,5,experimental: P1 + total relative + stretch,180,170,185
+disk,archived 0-4,5,"experimental: P1 + mutual, no stretch",220,213,234
+disk,archived 0-4,5,experimental build of PAIRWISE (check),184,170,185
+disk,archived 0-4,5,"experimental: P1 + total relative, max(PRS23, 0.25 A85)",237,230,245
+disk,archived 0-4,5,"experimental: P1 + total relative, max(PRS23, A85)",215,212,230
+disk,new 5-24,20,PRS23 (2024 default),187.0,175,206
+disk,new 5-24,20,frozen PAIRWISE (79cf263),186.5,175,198
+disk,new 5-24,20,"experimental: RELPRS, total relative motion, no P1",235.0,231,239
+disk,new 5-24,20,"experimental: P1 alone, no pair estimate",186.5,175,197
+disk,new 5-24,20,experimental: P1 + total relative,240.5,233,253
+disk,new 5-24,20,experimental: P1 + total relative + stretch,186.5,175,197
+disk,new 5-24,20,"experimental: P1 + mutual, no stretch",226.0,215,247
+disk,new 5-24,20,experimental build of PAIRWISE (check),186.5,175,198
+disk,new 5-24,20,"experimental: P1 + total relative, max(PRS23, 0.25 A85)",240.5,233,253
+disk,new 5-24,20,"experimental: P1 + total relative, max(PRS23, A85)",223.0,214,239
+plummer,archived 0-4,5,PRS23 (2024 default),87,69,142
+plummer,archived 0-4,5,frozen PAIRWISE (79cf263),87,70,142
+plummer,archived 0-4,5,"experimental: RELPRS, total relative motion, no P1",221,211,308
+plummer,archived 0-4,5,"experimental: P1 alone, no pair estimate",87,69,142
+plummer,archived 0-4,5,experimental: P1 + total relative,221,211,308
+plummer,archived 0-4,5,experimental: P1 + total relative + stretch,192,158,262
+plummer,archived 0-4,5,"experimental: P1 + mutual, no stretch",87,70,142
+plummer,archived 0-4,5,experimental build of PAIRWISE (check),87,70,142
+plummer,archived 0-4,5,"experimental: P1 + total relative, max(PRS23, 0.25 A85)",158,125,218
+plummer,archived 0-4,5,"experimental: P1 + total relative, max(PRS23, A85)",118,92,178
+plummer,new 5-24,20,PRS23 (2024 default),77.0,46,161
+plummer,new 5-24,20,frozen PAIRWISE (79cf263),76.5,46,161
+plummer,new 5-24,20,"experimental: RELPRS, total relative motion, no P1",212.5,146,338
+plummer,new 5-24,20,"experimental: P1 alone, no pair estimate",76.5,46,161
+plummer,new 5-24,20,experimental: P1 + total relative,212.5,146,338
+plummer,new 5-24,20,experimental: P1 + total relative + stretch,178.0,118,258
+plummer,new 5-24,20,"experimental: P1 + mutual, no stretch",76.5,47,161
+plummer,new 5-24,20,experimental build of PAIRWISE (check),76.5,46,161
+plummer,new 5-24,20,"experimental: P1 + total relative, max(PRS23, 0.25 A85)",152.0,99,215
+plummer,new 5-24,20,"experimental: P1 + total relative, max(PRS23, A85)",103.0,69,193

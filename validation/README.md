@@ -16,7 +16,9 @@ REBOUND commits:
 | `diagnostics/triples_1000_converged/` | 1,000 triples at 9 tolerances × 3 modes against converged Taylor-series references. **These are the triple results quoted on the site.** Start with `summary.md`. `data/runs_raw.csv.gz` holds every raw run. |
 | `diagnostics/` | Physical binding of the Figure 1 sweep, the Didymos cases and the icy binary, plus three outlier triples (75, 482, 553). Start with `diagnostics_report.md`. |
 | `prior_work/` | Comparison of timestep rules and the fresh-seed test (Sections 4.8 and 4.9 of the note). |
-| `global_recovery/` | Can a small change rescue a stalled `GLOBAL` run? Heatmap and outcomes (Section 4.10). Run by Codex; the driver and full run file are not archived here. |
+| `global_recovery/` | Can a small change rescue a stalled `GLOBAL` run? Heatmap and outcomes (Section 4.10). The driver and full run file are not archived here. |
+| `step_cost/` | Why the direct relative rule took more steps, and what the single-particle check does alone (Section 4.11). Frozen `PAIRWISE` and `PRS23` plus **experimental** rules. |
+| `weak_torque/` | Angular momentum transfer in repeated weak encounters and 300-period binary analogues with selected high-precision replays (Section 4.12). Frozen `PAIRWISE` plus **experimental** settings. |
 | `prs24_pr2_plot7.csv`, `prs24_pr2_plot7_ics.csv` | Plot 7: 50 binaries in a Plummer cluster at 40 separations, plus the exact initial conditions as hexadecimal doubles. |
 | `rerun_79cf263/` | Core suite and `a_ext` sweep rerun with the drivers in this directory. Errors and step counts match the `e7a07da` files, stalled runs have `nan` errors, and `min_dt` floor hits are counted. |
 | `triples_eps_sweep.csv`, `triples_eps_sweep_summary.csv` | The same triple sweep against the **superseded** fixed-step (`/200`) references. Kept for the record; do not use its accuracy counts. |
@@ -40,6 +42,7 @@ REBOUND commits:
 - The `diagnostics/` runs, and reruns of the `a_ext` sweep and the 1,000 triples at ε = 1e-9, recorded **0** floor hits on `79cf263`.
 - The core suite does reach it. `PRS23` hits the floor in the `a_ext = 0.5` runs (all 20 stall), the saddle (53 of 281 steps) and the softened cores at `a_ext = 0` (161–162 of about 4,304 steps). `PRS23` and `PAIRWISE` hit it in the known double-zero failure. In the runs that finish, step counts depend on the chosen floor.
 - Plot 6 records the smallest step rather than a count; both `PRS23` and `PAIRWISE` reach its `1e-10` floor in the most extreme cells.
+- `step_cost/` and `weak_torque/` recorded 0 floor hits.
 - Plot 7 recorded 0 floor hits. No floor data exist for the timings or Plots 4 and 5.
 
 ## Not archived
@@ -59,6 +62,8 @@ Every initial condition is either fixed in the code or drawn from a fixed seed:
 | `a_ext` sweep, core suite, Plots 4, 5 and 6 | none needed: fixed initial conditions (Plot 5's 32 realizations use fixed phase offsets) |
 | 1,000 triples (drivers in this directory, `diagnostics/`, `global_recovery/`) | `2026122801` |
 | Fresh-seed triples (`prior_work/`, seed B) | `2026122901` |
+| `step_cost/` | `2026122950 + 1000*kind + 17*200 + start`, starts 0–24 |
+| `weak_torque/` | none: fixed initial conditions; the "seed" column is a variant number |
 | Plot 7 | `20240700 + j` for separation `j`, so each separation gets its own cluster |
 | Overhead | `77777 + N` (Plummer), `99999` (test particles) |
 | `test_pr2_oracle.c` | `42` |

@@ -1,6 +1,6 @@
 # Can a small change rescue a stalled `GLOBAL` run?
 
-Behind the heatmap on `index.html` and Section 4.10 of `note.html`. Codex (OpenAI) ran and analyzed the study. Claude Code (Claude Opus) supplied the earlier initial conditions and reference code, and wrote `extract.py` and this page. AI-generated; no person has reproduced it.
+Behind the heatmap on `index.html` and Section 4.10 of `note.html`. AI-generated; no person has reproduced it.
 
 | File | Contents |
 |---|---|
