@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="description" content="When a star accelerates both members of a binary, IAS15 can take steps that miss their relative motion. Two pairwise rules reduced large errors from 113 to 4 in 1,000 synthetic triples.">
-<title>Resolving tight binaries with IAS15</title>
+<title>Which encounters should set the IAS15 timestep?</title>
 <style>
   :root {
     --bg: #fafaf8;
@@ -178,10 +178,15 @@
   .story table.compare-tbl thead th,.hero table.compare-tbl thead th {
     font-size:.87rem; text-transform:none; letter-spacing:0; line-height:1.35; vertical-align:bottom;
   }
-  .hero table.compare-tbl td:nth-child(2) { font-size:1.18rem; font-weight:700; }
-  .hero table.compare-tbl tbody tr:first-child td:nth-child(2) {color:var(--red)}
-  .hero table.compare-tbl tbody tr+tr td:nth-child(2) {color:var(--teal)}
-  .hero .method { color:var(--ink-muted); display:block; font-weight:400; font-size:.88rem; }
+  .opening-tests {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:1rem;margin:1.2rem 0;}
+  .opening-tests .evidence-card {min-width:0;margin:0;}
+  .opening-tests h3 {margin:0;font:700 1.25rem var(--font-serif);}
+  .opening-tests p {margin:.4rem 0 .8rem;font-size:.95rem;}
+  .opening-tests p:last-child {margin:.8rem 0 0;}
+  .opening-tests table.compare-tbl td {font-weight:600;}
+  .opening-tests table.compare-tbl :is(th,td) {padding:.55rem .2rem;}
+  .opening-tests table.compare-tbl thead th {vertical-align:bottom;}
+
   .guide {display:flex; flex-wrap:wrap; gap:.45rem 1.15rem; margin:1rem 0; font-size:.94rem;}
   .guide a, .jump a {color:var(--accent); text-underline-offset:3px;}
   .jump {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr)); gap:1rem; margin:1.2rem 0;}
@@ -205,14 +210,14 @@
     .hero .context {font-size:.95rem;}
     .hero table.compare-tbl, .story table.compare-tbl {font-size:.9rem;}
     .hero table.compare-tbl thead th, .story table.compare-tbl thead th {font-size:.8rem;}
-    .hero .method {font-size:.8rem;}
+
     .story .evidence-card {padding:.65rem;}
     .story .eps-chart-card {padding:.8rem;}
     .story .evidence-scroll {max-width:100%;}
     .story h2 {font-size:1.4rem;}
     .guide {gap:.35rem .9rem;}
     .story .evidence-tbl {overflow-wrap:anywhere;}
-    .hero table.compare-tbl th:first-child {width:50%;}
+    .hero table.compare-tbl th:first-child {width:36%;}
     html {scroll-padding-top:6rem;}
     main {overflow-wrap:anywhere;}
     .dag-shell, .card, .regime-detail, .resource-grid > *, .question-grid > * {min-width:0;}
@@ -1204,22 +1209,40 @@
 
   <div class="hero story">
     <div class="sec-kicker">REBOUND · Adaptive timesteps</div>
-    <h1>How IAS15 can miss a tight binary’s orbit</h1>
-    <p class="lead">A star pulls nearly equally on both members of a tight binary. That shared pull barely changes how they orbit each other, yet it can make IAS15’s default rule take steps so long that the simulation finishes with the wrong orbit.</p>
-    <p class="context">We tested the <a class="text-link" href="https://arxiv.org/abs/2401.02849">2024 suggestion</a> to check pairs of bodies. <strong>On 1,000 synthetic triples, both pairwise rules cut the number of runs above our error threshold from 113 to 4.</strong></p>
-    <div class="evidence-card" id="pairwiseComparison">
+    <h1>Which encounters should set the IAS15 timestep?</h1>
+    <p class="lead">A tight binary needs short steps to follow its orbit. A close flyby between two tiny bodies can be just as brief, yet barely deflect either one. Should both force the entire simulation to take equally short steps?</p>
+    <p class="context">IAS15’s default rule (<strong>PRS23</strong>) can miss the binary’s motion when a star pulls strongly on both bodies. The <a class="text-link" href="https://arxiv.org/abs/2401.02849">2024 paper suggested</a> checking each pair’s relative motion instead. We call that approach <strong>RELPRS</strong>.</p>
+    <p class="context">In a crowded system, even one weak flyby can then dictate the step for everyone. Our proposed rule (<strong>PAIRWISE</strong>) checks how rapidly each pair’s mutual gravity changes and allows longer steps when that interaction is weak. Can it keep the binary accuracy while avoiding extra steps elsewhere?</p>
+    <div class="opening-tests" id="pairwiseComparison">
+     <div class="evidence-card">
+      <h3>1,000 synthetic triples</h3>
+      <p>Both pairwise rules cut misses from 113 to 4.</p>
       <table class="evidence-tbl compare-tbl" aria-label="Accuracy and force evaluations for the fresh ensemble of 1,000 synthetic triples">
-        <thead><tr><th scope="col">Timestep rule</th><th scope="col">Misses in 1,000</th><th scope="col">Force calls</th></tr></thead>
+        <thead><tr><th scope="col">Rule</th><th scope="col">Misses</th><th scope="col">Force calls</th></tr></thead>
         <tbody>
-          <tr><th scope="row">PRS23<span class="method">2024 default · individual bodies</span></th><td>113</td><td>12.49 M</td></tr>
-          <tr><th scope="row">RELPRS<span class="method">2024 suggestion · relative motion</span></th><td>4</td><td>15.04 M</td></tr>
-          <tr><th scope="row">PAIRWISE<span class="method">Proposed · mutual gravity</span></th><td>4</td><td>15.03 M</td></tr>
+          <tr><th scope="row">PRS23</th><td>113</td><td>12.49 M</td></tr>
+          <tr><th scope="row">RELPRS</th><td>4</td><td>15.04 M</td></tr>
+          <tr><th scope="row">PAIRWISE</th><td>4</td><td>15.03 M</td></tr>
         </tbody>
       </table>
-      <p class="ev-note">Each triple is a binary orbiting a star. We counted a miss when the error in the binary’s separation vector exceeded 0.01% of its reference length after ten binary orbits. Only two misses were common to both pairwise rules.</p>
-      <p class="ev-note">Fresh ensemble · ε = 10<sup>−9</sup> · Total force calls in millions. These are stress tests. The counts do not estimate how often real systems fail. <a class="text-link" href="note.html#simpler-rules">Methods and other rules →</a></p>
+      <p class="ev-note">A miss means the binary separation vector was off by more than 0.01% of its reference length after ten orbits. Only two misses overlapped. Force calls are totals in millions. <a class="text-link" href="#freefall">Why binaries are missed →</a></p>
+     </div>
+     <div class="evidence-card">
+      <h3>Two 200-body systems</h3>
+      <p>PAIRWISE took fewer steps than RELPRS.</p>
+      <table class="evidence-tbl compare-tbl" aria-label="Median integration steps in two short 200-body tests">
+        <thead><tr><th scope="col">Rule</th><th scope="col">Disk</th><th scope="col">Plummer sphere</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">PRS23</th><td>177</td><td>87</td></tr>
+          <tr><th scope="row">RELPRS</th><td>234</td><td>221</td></tr>
+          <tr><th scope="row">PAIRWISE</th><td>184</td><td>87</td></tr>
+        </tbody>
+      </table>
+      <p class="ev-note">Median steps over five starts per system. Compare within each column. These short tests establish neither a runtime advantage nor equal accuracy. <a class="text-link" href="#step-cost">Why step counts differ →</a></p>
+     </div>
     </div>
-    <p class="context">In two short <a class="text-link" href="#step-cost">200-body tests</a>, PAIRWISE took fewer steps than RELPRS. <strong>Whether it runs faster is still open.</strong> Its treatment of <a class="text-link" href="#weak-torque">weak encounters</a> can also introduce an error that builds up over many orbits.</p>
+    <p class="ev-note">Both tests used ε = 10<sup>−9</sup>. The triples are a fresh set of deliberately challenging binaries orbiting a star. Their miss rates do not estimate failure rates in nature. <a class="text-link" href="note.html#simpler-rules">Methods and other rules →</a></p>
+    <p class="context"><strong>How much can we safely relax the timestep?</strong> A small error in one weak encounter can accumulate over many orbits. In <a class="text-link" href="#weak-torque">one synthetic system</a>, PAIRWISE conserved total angular momentum to a few parts in 10<sup>16</sup> while missing the change in one component of one body’s angular momentum by about 3%.</p>
     <p class="ev-note"><strong>Heavily AI-assisted research.</strong> No person has independently reproduced the results. <a class="text-link" href="#authorship">AI disclosure</a></p>
   </div>
 
@@ -1260,7 +1283,7 @@
 
   <section class="story" id="step-cost">
     <div class="sec-kicker">02 · The cost of looking at every pair</div>
-    <h2>Which pairs should set the step?</h2>
+    <h2>Why did the step count fall in each system?</h2>
     <p class="sec-intro">IAS15 advances all bodies together. In a disk, two neighbours can pass close enough to demand a short step under <code>RELPRS</code> even when their pull on each other is negligible. Every body must then take that short step.</p>
     <p class="sec-intro">The proposed <code>PAIRWISE</code> rule estimates how quickly each pair’s <em>mutual gravitational force</em> changes. It allows a longer step for weak interactions and keeps a separate check on individual bodies.</p>
     <div class="evidence-card">
