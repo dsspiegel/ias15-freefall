@@ -15,15 +15,17 @@ Triples: seed `2026122901`, ten inner periods, relative position error above 1e-
 - **Live interactive overview:** https://dsspiegel.github.io/ias15-freefall/
 - **Technical note & derivations (KaTeX, print-ready):** https://dsspiegel.github.io/ias15-freefall/note.html
 
-## Authorship & AI Attribution
+## Research Contributions & AI Disclosure
 
-The code, derivations, benchmarks, figures, text and audits in this project are **AI-generated**, produced by the tools below at Dave Spiegel's direction. They have **not yet had independent human reproduction**. The tools checked one another's work, but agreement between AI models is not independent confirmation.
+Dave Spiegel initiated the investigation and proposed measuring how a binary’s orbital error changes as both bodies experience an increasingly strong common acceleration. He set accuracy and computational cost goals, directed the evaluation of candidate timestep rules, and proposed testing whether small perturbations could rescue stalled integrations.
+
+AI tools contributed to the mathematical derivations, algorithm design, implementation, numerical experiments, analysis, figures, writing and review. No person has independently reproduced the numerical results. Agreement among AI tools does not establish independent confirmation.
 
 - **Antigravity (Gemini):** literature and code audit, early prototypes, first PR 1 and PR 2 branches, the `e7a07da` benchmark suite including Plots 4–6, and the original versions of these pages.
 - **Claude (web):** technical critique, the original `PAIRWISE` patch and its optimized second version, and the preliminary Xeon timing.
 - **ChatGPT (web):** technical critique, proposed experiments and later reviews.
-- **Claude Code (Claude Opus):** the PR 1 regression fix that produced `1b36f3f` and `79cf263`, the tolerance sweep, the converged references, the binding and roundoff diagnostics, the reproducible Plot 7, the fresh-seed test and comparison of timestep rules, the initial conditions and reference code reused in the recovery study, and the edits in the current revision.
-- **Codex (OpenAI):** read-only recounts and the scientific audit behind an earlier revision. In a separate session it ran and analyzed the `GLOBAL` recovery study (`validation/global_recovery/`), and it wrote the plan for the current revision.
+- **Claude Code (Claude Opus):** the PR 1 regression fix that produced `1b36f3f` and `79cf263`, the tolerance sweep, the converged references, the binding and roundoff diagnostics, the reproducible Plot 7, the fresh-seed test and comparison of timestep rules, the initial conditions and reference code reused in the recovery study, and the integration of the recovery heatmap into the site.
+- **Codex (OpenAI):** read-only recounts and the scientific audit behind an earlier revision. In a separate session it ran and analyzed the `GLOBAL` recovery study (`validation/global_recovery/`), and it drafted the website update plan and contribution statement.
 - **Other AI reviews:** a web Gemini review and a local panel of Claude, Codex and Gemini reviewers commented on earlier versions.
 
 ## Contents
