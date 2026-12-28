@@ -1,0 +1,7 @@
+triple_75 bits=106 K=24 steps=1466 ok=1 t=0.1s
+triple_75 bits=106 K=30 steps=1494 ok=1 t=0.2s
+triple_75 bits=106 K=36 steps=1165 ok=1 t=0.2s
+triple_75 bits=106 K=44 steps=808 ok=1 t=0.2s
+triple_75 bits=256 K=40 steps=1357 ok=1 t=2.5s
+triple_75 bits=256 K=50 steps=1285 ok=1 t=3.4s
+triple_75 done

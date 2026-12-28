@@ -142,7 +142,7 @@ static double compute_softened_energy(const struct reb_simulation* r) {
 
 int main(int argc, char** argv) {
     int quick = (argc > 1 && strcmp(argv[1], "--quick") == 0);
-    const char* out_csv = (argc > 2) ? argv[2] : "vanilla_overhead_pr2.csv";
+    const char* out_csv = (argc > 2) ? argv[2] : "vanilla_overhead_pr2_rerun.csv";
 
     /* 1.0 s CPU clock warmup */
     {
@@ -182,6 +182,11 @@ int main(int argc, char** argv) {
         fprintf(fc, "tag,system,N,eps,softening,mode,median_ms,overhead_pct,us_per_step,steps,rel_E_err,stalled\n");
     }
 
+    /* Every repetition is kept, so the spread can be checked. */
+    char rep_csv[512]; snprintf(rep_csv, sizeof(rep_csv), "%s.reps.csv", out_csv);
+    FILE* fr = quick ? NULL : fopen(rep_csv, "w");
+    if (fr) fprintf(fr, "# commit=%s\ntag,mode,rep,ms\n", REB_GITHASH);
+
     printf("=== Vanilla Wall-Clock Overhead (PRS23 vs PAIRWISE, median of 7 interleaved reps) ===\n");
     for (int ci = 0; ci < NC; ci++) {
         if (quick && !cfgs[ci].in_quick) continue;
@@ -197,6 +202,15 @@ int main(int argc, char** argv) {
                 double t0 = now_sec();
                 reb_simulation_integrate(r, cfgs[ci].T);
                 times[mi][rep] = (now_sec() - t0) * 1e3;
+                if (g_stalled || r->status != REB_STATUS_SUCCESS || !(r->t >= cfgs[ci].T)) {
+                    fprintf(stderr, "FATAL: %s %s rep %d stopped at t=%.6e of %.6e\n", cfgs[ci].tag, mnames[mi], rep, r->t, cfgs[ci].T);
+                    exit(1);
+                }
+                if (rep > 0 && r->steps_done != steps[mi]) {
+                    fprintf(stderr, "FATAL: %s %s rep %d took a different number of steps\n", cfgs[ci].tag, mnames[mi], rep);
+                    exit(1);
+                }
+                if (fr) fprintf(fr, "%s,%s,%d,%.4f\n", cfgs[ci].tag, mnames[mi], rep, times[mi][rep]);
                 if (rep == 0) {
                     steps[mi] = r->steps_done;
                     stalled[mi] = g_stalled;

@@ -3,7 +3,7 @@
 #include <math.h>
 #include <string.h>
 #include <pthread.h>
-#include "rebound.h"
+#include "run_guard.h"
 
 /*
  * Step 4.6: PhamReinSpiegel2024 Plot 5 Brouwer's law (32 realizations to t = 1e7 rad)
@@ -26,11 +26,8 @@ static double g_times[NSAMP];
 static double g_errs[NMODES][NREAL][NSAMP];
 static double g_signed[NMODES][NREAL][NSAMP];
 static uint64_t g_steps[NMODES][NREAL];
-static int g_stalled[NMODES][NREAL];
-
-static void hb_p5_cap(struct reb_simulation* r) {
-    if (r->steps_done >= 20000000ULL) r->status = REB_STATUS_USER;
-}
+static int g_stalled[NMODES][NREAL];  /* stays 0: an incomplete run aborts */
+static uint64_t g_floor[NMODES][NREAL];
 
 static void* run_one(void* arg) {
     int tid = *(int*)arg;
@@ -42,7 +39,6 @@ static void* run_one(void* arg) {
     st->adaptive_mode = MODES[mi];
     st->epsilon = 1e-9;
     st->min_dt = 1e-13;
-    r->heartbeat = hb_p5_cap;
 
     struct reb_particle sun = {0}; sun.m = 1.0; reb_simulation_add(r, sun);
     double pm[4] = {9.547919384243266e-4, 2.858859806661308e-4, 4.366244043351563e-5, 5.151389020466115e-5};
@@ -57,14 +53,18 @@ static void* run_one(void* arg) {
     r->dt = 1.0;
     double E0 = reb_simulation_energy(r);
     for (int si = 0; si < NSAMP; si++) {
-        reb_simulation_integrate(r, g_times[si]);
+        /* 20M steps per leg and 2 h of wall time; once a leg fails, no later epoch is trusted. */
+        if (!guard_run(r, g_times[si], 20000001ULL, 7200.0, st->min_dt)) {
+            fprintf(stderr, "FATAL: %s realization %d stopped before t=%.3e\n", MNAMES[mi], ri, g_times[si]);
+            exit(1);
+        }
+        g_floor[mi][ri] += g_guard.floor_hits;
         double E = reb_simulation_energy(r);
         double se = (E - E0) / E0;
         g_signed[mi][ri][si] = se;
         g_errs[mi][ri][si] = fabs(se);
     }
     g_steps[mi][ri] = r->steps_done;
-    g_stalled[mi][ri] = (r->status == REB_STATUS_USER);
     reb_simulation_free(r);
     return NULL;
 }
@@ -88,7 +88,7 @@ int main(void) {
         }
         for (int k = 0; k < n; k++) pthread_join(th[k], NULL);
     }
-    FILE* f = fopen("prs24_pr2_plot5.csv", "w");
+    FILE* f = fopen("prs24_pr2_plot5_rerun.csv", "w");
     fprintf(f, "# commit=%s nreal=%d slope_window=[%.4e,%.4e] rad\n", REB_GITHASH, NREAL, g_times[15], g_times[NSAMP-1]);
     fprintf(f, "t_rad,years,mode,median_dE,p25_dE,p75_dE,max_dE,mean_signed_dE,std_signed_dE,mean_steps,std_steps,stalls\n");
     printf("=== Plot 5 Brouwer's Law (32 realizations, t in [%.3e, %.3e] rad slope window) ===\n", g_times[15], g_times[NSAMP-1]);
@@ -97,6 +97,9 @@ int main(void) {
         int stalls = 0;
         for (int ri = 0; ri < NREAL; ri++) { mean_steps += (double)g_steps[mi][ri]; stalls += g_stalled[mi][ri]; }
         mean_steps /= NREAL;
+        uint64_t floor_hits = 0;
+        for (int ri = 0; ri < NREAL; ri++) floor_hits += g_floor[mi][ri];
+        printf("  %-10s | min_dt floor hits=%llu\n", MNAMES[mi], (unsigned long long)floor_hits);
         for (int ri = 0; ri < NREAL; ri++) { double ds = (double)g_steps[mi][ri] - mean_steps; var_steps += ds * ds; }
         double std_steps = sqrt(var_steps / NREAL);
         for (int si = 0; si < NSAMP; si++) {

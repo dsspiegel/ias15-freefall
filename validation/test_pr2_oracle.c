@@ -3,7 +3,7 @@
 #include <stdint.h>
 #include <math.h>
 #include <string.h>
-#include "rebound.h"
+#include "run_guard.h"
 
 /*
  * Session 3 Hardened PR 1 + PR 2 Oracle & Sanity Test Suite (zero no-ops):
@@ -33,7 +33,7 @@
  *   5. Simulationarchive bitwise restart + remove->save->reload->add->step + schema check
  */
 
-struct test_dpconst7 {
+struct reb_dpconst7 {
     double* p0; double* p1; double* p2; double* p3; double* p4; double* p5; double* p6;
 };
 
@@ -43,7 +43,7 @@ extern double reb_integrator_ias15_pair_timescale2(
     size_t N, const size_t* map,
     const double* x0, const double* v0, const double* a0,
     const double* csx, const double* csv,
-    const struct test_dpconst7 b, double dt_done,
+    const struct reb_dpconst7 b, double dt_done,
     double min_seed_ts2_norm);
 
 extern int reb_integrator_ias15_ensure_pair_buf(
@@ -54,9 +54,9 @@ extern int reb_integrator_ias15_ensure_pair_buf(
 extern void reb_integrator_ias15_will_remove_particle(struct reb_simulation* r, size_t index);
 extern int reb_pop_message(char** messages, char* const buf);
 
-static int g_hb_steps = 0, g_hb_lim = 50000;
-static void hb_guard(struct reb_simulation* r) {
-    if (++g_hb_steps >= g_hb_lim) r->status = REB_STATUS_USER;
+/* All integrations below use run_guard.h; an incomplete one fails the test. */
+static void guarded(struct reb_simulation* r, double T) {
+    guard_run_or_die(r, T, 50000, 60.0, 1e-13, "oracle test integration");
 }
 
 /* Completely independent unfiltered brute-force oracle (no prefilter, no q7 short-circuit, no warm-start). */
@@ -144,8 +144,8 @@ static double urand(void) {
     return (rng >> 11) * (1.0 / 9007199254740992.0);
 }
 
-static struct test_dpconst7 make_dp7(double* b, size_t N3) {
-    struct test_dpconst7 d = {b, b+N3, b+2*N3, b+3*N3, b+4*N3, b+5*N3, b+6*N3};
+static struct reb_dpconst7 make_dp7(double* b, size_t N3) {
+    struct reb_dpconst7 d = {b, b+N3, b+2*N3, b+3*N3, b+4*N3, b+5*N3, b+6*N3};
     return d;
 }
 
@@ -478,7 +478,7 @@ static int test_section2_pc_guards(void) {
         struct reb_particle p = {0}; p.x = 1.0; p.vx = 0.5;
         reb_simulation_add(r, p);
         r->dt = 0.1;
-        reb_simulation_integrate(r, 10.0);
+        guarded(r, 10.0);
         if (st->iterations_max_exceeded != 0 || fabs(r->particles[0].x - 6.0) > 1e-12) {
             printf("[FAIL] 2 force-free mode=%d\n", modes[m]); reb_simulation_free(r); return 1;
         }
@@ -510,16 +510,15 @@ static int test_section2_pc_guards(void) {
         reb_simulation_set_integrator(r, "ias15");
         struct reb_integrator_ias15_state* st = r->integrator.state;
         st->adaptive_mode = REB_IAS15_ADAPTIVEMODE_PAIRWISE; st->min_dt = 1e-13;
-        g_hb_steps = 0; r->heartbeat = hb_guard;
         struct reb_particle s = {0}; s.m = 1.0; reb_simulation_add(r, s);
         struct reb_particle p = {0}; p.m = 1e-3; p.x = 1.0; p.vy = 1.0; reb_simulation_add(r, p);
         r->N_active = 1; r->testparticle_type = 1;
-        reb_simulation_integrate(r, 1.0);
+        guarded(r, 1.0);
         r->testparticle_type = 0;
         double e0 = reb_simulation_energy(r);
-        reb_simulation_integrate(r, 5.0);
+        guarded(r, 5.0);
         double e1 = reb_simulation_energy(r);
-        if (r->status == REB_STATUS_USER || st->iterations_max_exceeded != 0 || fabs((e1 - e0)/e0) > 1e-12) {
+        if (st->iterations_max_exceeded != 0 || fabs((e1 - e0)/e0) > 1e-12) {
             printf("[FAIL] 2 tp_type 1->0 guard\n"); reb_simulation_free(r); return 1;
         }
         reb_simulation_free(r);
@@ -541,7 +540,7 @@ static int test_section3_will_remove(void) {
             p.x = (i == 0) ? 0.0 : (0.5 * i); p.vy = (i == 0) ? 0.0 : sqrt(1.0 / (0.5 * i));
             reb_simulation_add(r, p);
         }
-        reb_simulation_integrate(r, 0.5);
+        guarded(r, 0.5);
         size_t N3_old = 15, N3_new = 12, rm = idxs[k];
         double* csx_ref = malloc(N3_old * sizeof(double)); memcpy(csx_ref, st->csx, N3_old * sizeof(double));
         double* b_ref = malloc(7 * N3_old * sizeof(double)); memcpy(b_ref, st->b, 7 * N3_old * sizeof(double));
@@ -577,7 +576,7 @@ static int test_section3_will_remove(void) {
         st->adaptive_mode = REB_IAS15_ADAPTIVEMODE_PAIRWISE; st->min_dt = 1e-13;
         struct reb_particle s = {0}; s.m = 1.0; reb_simulation_add(r, s);
         struct reb_particle p = {0}; p.m = 1e-3; p.x = 1.0; p.vy = 1.0; reb_simulation_add(r, p);
-        reb_simulation_integrate(r, 0.5);
+        guarded(r, 0.5);
         reb_simulation_remove_particle(r, 1);
         reb_simulation_remove_particle(r, 0);
         if (st->N_allocated != 0 || st->pair_buf != NULL || st->pair_buf_N != 0) {
@@ -585,7 +584,7 @@ static int test_section3_will_remove(void) {
         }
         reb_simulation_add(r, s); reb_simulation_add(r, p);
         double e0 = reb_simulation_energy(r);
-        reb_simulation_integrate(r, 3.0);
+        guarded(r, 3.0);
         if (fabs((reb_simulation_energy(r) - e0) / e0) > 1e-12) {
             printf("[FAIL] 3c post-N_old==1 energy drift\n"); reb_simulation_free(r); return 1;
         }
@@ -596,7 +595,7 @@ static int test_section3_will_remove(void) {
         if (st->N_allocated != 0) {
             printf("[FAIL] 3d stride mismatch did not invalidate N_allocated\n"); reb_simulation_free(r); return 1;
         }
-        reb_simulation_integrate(r, 5.0);
+        guarded(r, 5.0);
         /* r->map != NULL guard */
         size_t dummy_map[2] = {1, 0};
         r->map = dummy_map; r->N_map = 2;
@@ -628,7 +627,7 @@ static int test_section4_modes_and_scaling(void) {
         r->root_size = 50.0; r->opening_angle2 = 0.25;
         struct reb_particle s = {0}; s.m = 1.0; reb_simulation_add(r, s);
         struct reb_particle p = {0}; p.m = 1e-3; p.x = 1.0; p.vy = 1.0; reb_simulation_add(r, p);
-        reb_simulation_integrate(r, 1.0);
+        guarded(r, 1.0);
         if (st->pair_buf != NULL || !isfinite(r->particles[1].x)) {
             printf("[FAIL] 4a TREE should skip pair_buf\n"); reb_simulation_free(r); return 1;
         }
@@ -646,7 +645,7 @@ static int test_section4_modes_and_scaling(void) {
         size_t umap[3] = {2, 0, 1};
         r->map = umap; r->N_map = 3;
         double e0 = reb_simulation_energy(r);
-        reb_simulation_integrate(r, 2.0);
+        guarded(r, 2.0);
         double e1 = reb_simulation_energy(r);
         r->map = NULL;
         if (fabs((e1 - e0)/e0) > 1e-13) {
@@ -664,7 +663,7 @@ static int test_section4_modes_and_scaling(void) {
         r->gravity_custom = custom_zero_grav;
         struct reb_particle p = {0}; p.m = 1.0; p.vx = 1.0; reb_simulation_add(r, p);
         struct reb_particle p2 = {0}; p2.m = 1.0; p2.x = 1.0; reb_simulation_add(r, p2);
-        reb_simulation_integrate(r, 1.0);
+        guarded(r, 1.0);
         if (st->pair_buf != NULL) {
             printf("[FAIL] 4a CUSTOM should skip pair_buf\n"); reb_simulation_free(r); return 1;
         }
@@ -682,7 +681,7 @@ static int test_section4_modes_and_scaling(void) {
         int vc = reb_simulation_add_variation_1st_order(r, -1);
         (void)vc;
         double e0 = reb_simulation_energy(r);
-        reb_simulation_integrate(r, 2.0);
+        guarded(r, 2.0);
         if (fabs((reb_simulation_energy(r) - e0)/e0) > 1e-13 || !isfinite(r->particles_var[1].x)) {
             printf("[FAIL] 4b BASIC + N_var\n"); reb_simulation_free(r); return 1;
         }
@@ -715,7 +714,7 @@ static int test_section4_modes_and_scaling(void) {
                 struct reb_particle p1 = {0}; p1.m = 0.5*sc; p1.x =  0.5*sc; p1.vy =  0.5;
                 reb_simulation_add(r, p0); reb_simulation_add(r, p1);
                 r->dt = 0.05 * sc;
-                reb_simulation_integrate(r, 2.0 * M_PI * sc);
+                guarded(r, 2.0 * M_PI * sc);
                 double dx = (r->particles[1].x - r->particles[0].x) / sc;
                 double dy = (r->particles[1].y - r->particles[0].y) / sc;
                 double err = hypot(dx - 1.0, dy);
@@ -739,7 +738,7 @@ static int test_section4_modes_and_scaling(void) {
         struct reb_particle p2 = {0}; p2.m = 1e-3; p2.x = 1.02; p2.y = 0.01; p2.vy = 0.99; reb_simulation_add(r, p2);
         r->dt = 0.01;
         double e0 = reb_simulation_energy(r);
-        reb_simulation_integrate(r, 1.0);
+        guarded(r, 1.0);
         if (fabs((reb_simulation_energy(r) - e0)/e0) > 1e-9) {
             printf("[FAIL] 4d MERCURIUS encounter\n"); reb_simulation_free(r); return 1;
         }
@@ -754,7 +753,7 @@ static int test_section4_modes_and_scaling(void) {
         reb_simulation_move_to_com(r);
         r->dt = 0.01;
         e0 = reb_simulation_energy(r);
-        reb_simulation_integrate(r, 10.0);
+        guarded(r, 10.0);
         if (fabs((reb_simulation_energy(r) - e0)/e0) > 1e-6) {
             printf("[FAIL] 4d TRACE FULL_IAS15 encounter dE=%.3e\n", fabs((reb_simulation_energy(r)-e0)/e0));
             reb_simulation_free(r); return 1;
@@ -778,19 +777,19 @@ static int test_section5_sa(void) {
     reb_simulation_add(s1, a); reb_simulation_add(s1, b); reb_simulation_add(s1, c);
     s1->dt = 0.1313; s1->exact_finish_time = 0;
     reb_simulation_save_to_file_interval(s1, fn, 10.0);
-    reb_simulation_integrate(s1, 40.0);
+    guarded(s1, 40.0);
     reb_simulation_free(s1);
 
     struct reb_simulation* s2 = reb_simulation_create_from_file((char*)fn, -1);
     s2->exact_finish_time = 0;
-    reb_simulation_integrate(s2, 80.0);
+    guarded(s2, 80.0);
 
     struct reb_simulation* s3 = reb_simulation_create();
     reb_simulation_set_integrator(s3, "ias15");
     ((struct reb_integrator_ias15_state*)s3->integrator.state)->adaptive_mode = REB_IAS15_ADAPTIVEMODE_PAIRWISE;
     reb_simulation_add(s3, a); reb_simulation_add(s3, b); reb_simulation_add(s3, c);
     s3->dt = 0.1313; s3->exact_finish_time = 0;
-    reb_simulation_integrate(s3, 80.0);
+    guarded(s3, 80.0);
 
     for (size_t i = 0; i < 3; i++) {
         if (s2->particles[i].x != s3->particles[i].x || s2->particles[i].y != s3->particles[i].y ||

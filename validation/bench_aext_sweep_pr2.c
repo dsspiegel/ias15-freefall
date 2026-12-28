@@ -3,7 +3,7 @@
 #include <math.h>
 #include <string.h>
 #include <time.h>
-#include "rebound.h"
+#include "run_guard.h"
 
 /*
  * Step 4.3: Exact webpage uniform-a_ext sweep (aext_sweep_pr2.csv).
@@ -14,17 +14,9 @@
  */
 
 static double g_aext = 0.0;
-static int g_steps = 0, g_step_lim = 50000, g_stalled = 0;
 
 static void af_const_x(struct reb_simulation* r) {
     for (size_t i = 0; i < r->N; i++) r->particles[i].ax += g_aext;
-}
-
-static void hb_cap(struct reb_simulation* r) {
-    if (++g_steps >= g_step_lim) {
-        g_stalled = 1;
-        r->status = REB_STATUS_USER;
-    }
 }
 
 static void run_one(FILE* f, double ecc, const char* mname, int mode, int fixed_dt, double aext) {
@@ -33,9 +25,6 @@ static void run_one(FILE* f, double ecc, const char* mname, int mode, int fixed_
     const double r0 = 1.0 - ecc;
     const double v0 = sqrt((1.0 + ecc) / (1.0 - ecc));
     g_aext = aext;
-    g_steps = 0;
-    g_stalled = 0;
-    g_step_lim = 50000;
 
     struct reb_simulation* r = reb_simulation_create();
     reb_simulation_set_integrator(r, "ias15");
@@ -48,25 +37,24 @@ static void run_one(FILE* f, double ecc, const char* mname, int mode, int fixed_
     reb_simulation_add(r, p0);
     reb_simulation_add(r, p1);
     r->additional_forces = af_const_x;
-    r->heartbeat = hb_cap;
     r->dt = fixed_dt ? (P / 200.0) : (0.05 * pow(1.0 - ecc, 1.5));
 
-    reb_simulation_integrate(r, T);
-    int stalled = g_stalled || (r->t < T * (1.0 - 1e-10));
+    int stalled = !guard_run(r, T, 50000, 120.0, st->min_dt);
     double dx = (r->particles[1].x - r->particles[0].x) - r0;
     double dy = (r->particles[1].y - r->particles[0].y);
     double dz = (r->particles[1].z - r->particles[0].z);
-    double rel_err = sqrt(dx*dx + dy*dy + dz*dz) / r0;
+    /* A stalled run has no error at the target epoch. */
+    double rel_err = stalled ? NAN : sqrt(dx*dx + dy*dy + dz*dz) / r0;
     double mean_dt = (r->steps_done > 0) ? (r->t / (double)r->steps_done) : 0.0;
-    fprintf(f, "%.1f,%s,%.6g,%.6e,%.6e,%llu,%d\n",
-            ecc, mname, aext, rel_err, mean_dt, (unsigned long long)r->steps_done, stalled);
+    fprintf(f, "%.1f,%s,%.6g,%.6e,%.6e,%llu,%d,%llu\n",
+            ecc, mname, aext, rel_err, mean_dt, (unsigned long long)r->steps_done, stalled, (unsigned long long)g_guard.floor_hits);
     reb_simulation_free(r);
 }
 
 int main(void) {
-    FILE* f = fopen("aext_sweep_pr2.csv", "w");
+    FILE* f = fopen("aext_sweep_pr2_rerun.csv", "w");
     fprintf(f, "# commit=%s\n", REB_GITHASH);
-    fprintf(f, "ecc,mode,a_ext,rel_pos_err,mean_dt_rad,steps,stalled\n");
+    fprintf(f, "ecc,mode,a_ext,rel_pos_err,mean_dt_rad,steps,stalled,floor_hits\n");
 
     const double eccs[2] = {0.0, 0.7};
     const int modes[3] = {REB_IAS15_ADAPTIVEMODE_GLOBAL, REB_IAS15_ADAPTIVEMODE_PRS23, REB_IAS15_ADAPTIVEMODE_PAIRWISE};

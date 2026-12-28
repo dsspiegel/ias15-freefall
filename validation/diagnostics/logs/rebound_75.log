@@ -1,0 +1,3 @@
+triple_75 frac_hill=0.2932
+
+Warning! At least 10 predictor corrector loops in IAS15 did not converge. This is typically an indication of the timestep being too large.

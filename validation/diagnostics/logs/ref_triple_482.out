@@ -1,0 +1,7 @@
+triple_482 bits=106 K=24 steps=903 ok=1 t=0.1s
+triple_482 bits=106 K=30 steps=916 ok=1 t=0.1s
+triple_482 bits=106 K=44 steps=493 ok=1 t=0.2s
+triple_482 bits=106 K=36 steps=712 ok=1 t=0.2s
+triple_482 bits=256 K=40 steps=829 ok=1 t=1.4s
+triple_482 bits=256 K=50 steps=783 ok=1 t=1.9s
+triple_482 done

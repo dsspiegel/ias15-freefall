@@ -3,12 +3,18 @@
 #include <math.h>
 #include <string.h>
 #include <pthread.h>
-#include "rebound.h"
+#include "run_guard.h"
 
 /*
  * Tolerance sweep on the seed-2026122801 1,000-triple set (same draws and reference
  * definition as session3_pr2_frozen/bench_triples_fresh_pr2.c).
  * Question: are GLOBAL stalls and PRS23 errors on hierarchical triples specific to eps = 1e-9?
+ *
+ * Usage:  bench_triples_eps_sweep [out_prefix]              run, write <prefix>.csv and <prefix>_summary.csv
+ *         bench_triples_eps_sweep --reduce in.csv out.csv   summarize an existing sweep file, no integrations
+ * The default prefix is triples_eps_sweep_rerun, so the published files are never overwritten.
+ * Summary errors are sorted[n/2] and sorted[(int)(0.95 n)] over completed runs only, nan if none completed.
+ * The references here are the superseded fixed-step ones; see converged/ for the results quoted on the site.
  */
 
 static int cmp_double(const void* a, const void* b) {
@@ -51,14 +57,6 @@ static const int TMODES[3] = {
 static const double EPS[NEPS] = {1e-4,1e-5,1e-6,1e-7,1e-8,1e-9,1e-10,1e-11,1e-12};
 static const char* TMNAMES[3] = {"GLOBAL", "PRS23", "PAIRWISE"};
 
-static void hb_lim_thread(struct reb_simulation* r) {
-    if (r->steps_done >= 50000) r->status = REB_STATUS_USER;
-}
-
-static void hb_ref(struct reb_simulation* r) {
-    if (r->steps_done >= 400000) r->status = REB_STATUS_USER;
-}
-
 typedef struct {
     int tid, nthreads, Ntriples;
     const TripleIC* ics;
@@ -90,10 +88,7 @@ static void* worker(void* arg) {
         ref_st->min_dt = 1e-13 * t->P_bin;
         setup_triple(ref, t);
         ref->dt = dt_ref;
-        ref->heartbeat = hb_ref;
-        reb_simulation_integrate(ref, T);
-        int ref_stalled = (ref->status == REB_STATUS_USER) || (ref->t < T * (1.0 - 1e-10));
-        if (ref_stalled) {
+        if (!guard_run(ref, T, 400001, 600.0, ref_st->min_dt)) {
             fprintf(stderr, "FATAL: fixed-step reference failed to complete for triple idx=%d (t=%.6e / %.6e, steps=%llu, status=%d)\n",
                     idx, ref->t, T, (unsigned long long)ref->steps_done, ref->status);
             reb_simulation_free(ref);
@@ -116,9 +111,8 @@ static void* worker(void* arg) {
             st->min_dt = 1e-13 * t->P_bin;
             setup_triple(r, t);
             r->dt = 0.01 * t->P_bin;
-            r->heartbeat = hb_lim_thread;
-            reb_simulation_integrate(r, T);
-            int stld = (r->status == REB_STATUS_USER) || (r->t < T * (1.0 - 1e-10));
+            int stld = !guard_run(r, T, 50001, 600.0, st->min_dt);
+            if (g_guard.floor_hits) fprintf(stderr, "min_dt floor: idx=%d mode=%s eps=%.0e hits=%llu\n", idx, TMNAMES[mi], EPS[ei], (unsigned long long)g_guard.floor_hits);
             double dx = (r->particles[2].x - r->particles[1].x) - rdx;
             double dy = (r->particles[2].y - r->particles[1].y) - rdy;
             double dz = (r->particles[2].z - r->particles[1].z) - rdz;
@@ -131,7 +125,59 @@ static void* worker(void* arg) {
     return NULL;
 }
 
-int main(void) {
+/* One summary row per mode and tolerance; arrays are indexed [(ei*3 + mi)*NT + i]. A completed run with a non-finite
+ * error is an error in the pipeline, not a data point, so stop. */
+static void write_summary(const char* path, const char* header, int NT, const double* err, const double* spo, const int* stalled) {
+    FILE* g = fopen(path, "w");
+    if (!g) { perror(path); exit(1); }
+    fprintf(g, "%s\nmode,eps,median_steps_per_orb,n_completed,completed_median_err,completed_p95_err,n_gt_1e-4_or_stalled,n_stalled\n", header);
+    double* ev = malloc(sizeof(double)*NT); double* sv = malloc(sizeof(double)*NT);
+    for (int mi = 0; mi < 3; mi++) for (int ei = 0; ei < NEPS; ei++) {
+        int nc = 0, bad = 0;
+        for (int i = 0; i < NT; i++) {
+            const int k = (ei*3 + mi)*NT + i;
+            sv[i] = spo[k];
+            if (stalled[k]) continue;
+            if (!isfinite(err[k])) { fprintf(stderr, "FATAL: non-finite error on completed run %d\n", i); exit(1); }
+            ev[nc++] = err[k]; bad += err[k] > 1e-4;
+        }
+        qsort(ev, nc, sizeof(double), cmp_double); qsort(sv, NT, sizeof(double), cmp_double);
+        fprintf(g, "%s,%.0e,%.1f,%d,%.2e,%.2e,%d,%d\n", TMNAMES[mi], EPS[ei], sv[NT/2], nc,
+                nc ? ev[nc/2] : NAN, nc ? ev[(int)(0.95*nc)] : NAN, bad + NT - nc, NT - nc);
+    }
+    free(ev); free(sv); fclose(g);
+}
+
+static int reduce(const char* in, const char* out) {
+    const int NT = 1000, total = 3 * NEPS * NT;
+    FILE* f = fopen(in, "r");
+    if (!f) { perror(in); return 1; }
+    double* err = calloc(total, sizeof(double)); double* spo = calloc(total, sizeof(double));
+    int* stalled = calloc(total, sizeof(int)); char* seen = calloc(total, 1);
+    char line[512], header[512] = "#"; int n = 0;
+    while (fgets(line, sizeof(line), f)) {
+        if (line[0] == '#') { line[strcspn(line, "\r\n")] = 0; snprintf(header, sizeof(header), "%.300s | recomputed from %.150s", line, in); continue; }
+        int idx, st, mi = -1, ei = -1; char mode[16], ee[32]; double eps, s;
+        if (sscanf(line, "%d,%*[^,],%15[^,],%lf,%31[^,],%lf,%d", &idx, mode, &eps, ee, &s, &st) != 6) continue;
+        for (int k = 0; k < 3; k++) if (!strcmp(mode, TMNAMES[k])) mi = k;
+        for (int k = 0; k < NEPS; k++) if (fabs(eps/EPS[k] - 1.0) < 1e-6) ei = k;
+        if (mi < 0 || ei < 0 || idx < 0 || idx >= NT) { fprintf(stderr, "bad row: %s", line); return 1; }
+        const int k = (ei*3 + mi)*NT + idx;
+        if (seen[k]) { fprintf(stderr, "duplicate row: %s", line); return 1; }
+        seen[k] = 1; n++; err[k] = strtod(ee, NULL); spo[k] = s; stalled[k] = st;
+    }
+    fclose(f);
+    if (n != total) { fprintf(stderr, "expected %d rows, read %d\n", total, n); return 1; }
+    write_summary(out, header, NT, err, spo, stalled);
+    free(err); free(spo); free(stalled); free(seen);
+    return 0;
+}
+
+int main(int argc, char** argv) {
+    if (argc == 4 && !strcmp(argv[1], "--reduce")) return reduce(argv[2], argv[3]);
+    const char* prefix = (argc > 1) ? argv[1] : "triples_eps_sweep_rerun";
+    char fn[512], gn[512], header[128];
+    snprintf(fn, sizeof(fn), "%s.csv", prefix); snprintf(gn, sizeof(gn), "%s_summary.csv", prefix);
     const int NT = 1000;
     const unsigned long long seed = 2026122801ULL;
     printf("=== 1,000-Triple Tolerance Sweep (seed=%llu, commit=%s) ===\n", seed, REB_GITHASH);
@@ -167,24 +213,16 @@ int main(void) {
     }
     for (int t = 0; t < nthreads; t++) pthread_join(th[t], NULL);
 
-    FILE* f = fopen("triples_eps_sweep.csv", "w");
-    FILE* g = fopen("triples_eps_sweep_summary.csv", "w");
-    fprintf(f, "# commit=%s seed=%llu\nidx,e_in,mode,eps,rel_err,steps_per_orb,stalled\n", REB_GITHASH, seed);
-    fprintf(g, "# commit=%s seed=%llu\nmode,eps,median_steps_per_orb,median_err,p95_err,n_gt_1e-4_or_stalled,n_stalled\n", REB_GITHASH, seed);
-    for (int mi = 0; mi < 3; mi++) for (int ei = 0; ei < NEPS; ei++) {
-        double* ev = malloc(sizeof(double)*NT); double* sv = malloc(sizeof(double)*NT);
-        int bad = 0, stl = 0;
-        for (int i = 0; i < NT; i++) {
-            int k = (ei*3 + mi)*NT + i;
-            ev[i] = isfinite(err[k]) ? err[k] : INFINITY; sv[i] = spo[k];
-            stl += stalled[k]; bad += (stalled[k] || !(err[k] <= 1e-4));
-            fprintf(f, "%d,%.4f,%s,%.0e,%.6e,%.3f,%d\n", i, ics[i].e_in, TMNAMES[mi], EPS[ei], err[k], spo[k], stalled[k]);
-        }
-        qsort(ev, NT, sizeof(double), cmp_double); qsort(sv, NT, sizeof(double), cmp_double);
-        fprintf(g, "%s,%.0e,%.1f,%.2e,%.2e,%d,%d\n", TMNAMES[mi], EPS[ei], sv[NT/2], ev[NT/2], ev[950], bad, stl);
-        free(ev); free(sv);
+    snprintf(header, sizeof(header), "# commit=%s seed=%llu", REB_GITHASH, seed);
+    FILE* f = fopen(fn, "w");
+    if (!f) { perror(fn); return 1; }
+    fprintf(f, "%s\nidx,e_in,mode,eps,rel_err,steps_per_orb,stalled\n", header);
+    for (int mi = 0; mi < 3; mi++) for (int ei = 0; ei < NEPS; ei++) for (int i = 0; i < NT; i++) {
+        const int k = (ei*3 + mi)*NT + i;
+        fprintf(f, "%d,%.4f,%s,%.0e,%.6e,%.3f,%d\n", i, ics[i].e_in, TMNAMES[mi], EPS[ei], stalled[k] ? NAN : err[k], spo[k], stalled[k]);
     }
-    fclose(f); fclose(g);
+    fclose(f);
+    write_summary(gn, header, NT, err, spo, stalled);
     free(ics); free(err); free(spo); free(stalled);
     return 0;
 }

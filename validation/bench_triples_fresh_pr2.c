@@ -3,7 +3,7 @@
 #include <math.h>
 #include <string.h>
 #include <pthread.h>
-#include "rebound.h"
+#include "run_guard.h"
 
 /*
  * Step 4.5: Brand-new unseen 1,000-triple holdout (seed 2026122801ULL).
@@ -64,18 +64,6 @@ static const int TMODES[3] = {
 };
 static const char* TMNAMES[3] = {"GLOBAL", "PRS23", "PAIRWISE"};
 
-static void hb_lim_thread(struct reb_simulation* r) {
-    if (r->steps_done >= 50000) r->status = REB_STATUS_USER;
-}
-
-static void hb_ref200(struct reb_simulation* r) {
-    if (r->steps_done >= 400000) r->status = REB_STATUS_USER;
-}
-
-static void hb_ref400(struct reb_simulation* r) {
-    if (r->steps_done >= 700000) r->status = REB_STATUS_USER;
-}
-
 typedef struct {
     int tid, nthreads, Ntriples;
     const TripleIC* ics;
@@ -107,10 +95,7 @@ static void* worker(void* arg) {
         ref_st->min_dt = 1e-13 * t->P_bin;
         setup_triple(ref, t);
         ref->dt = dt_ref;
-        ref->heartbeat = hb_ref200;
-        reb_simulation_integrate(ref, T);
-        int ref_stalled = (ref->status == REB_STATUS_USER) || (ref->t < T * (1.0 - 1e-10));
-        if (ref_stalled) {
+        if (!guard_run(ref, T, 400001, 600.0, ref_st->min_dt)) {
             fprintf(stderr, "FATAL: fixed-step reference failed to complete for triple idx=%d (t=%.6e / %.6e, steps=%llu, status=%d)\n",
                     idx, ref->t, T, (unsigned long long)ref->steps_done, ref->status);
             reb_simulation_free(ref);
@@ -132,9 +117,8 @@ static void* worker(void* arg) {
             st->min_dt = 1e-13 * t->P_bin;
             setup_triple(r, t);
             r->dt = 0.01 * t->P_bin;
-            r->heartbeat = hb_lim_thread;
-            reb_simulation_integrate(r, T);
-            int stld = (r->status == REB_STATUS_USER) || (r->t < T * (1.0 - 1e-10));
+            int stld = !guard_run(r, T, 50001, 600.0, st->min_dt);
+            if (g_guard.floor_hits) fprintf(stderr, "min_dt floor: idx=%d mode=%s hits=%llu\n", idx, TMNAMES[mi], (unsigned long long)g_guard.floor_hits);
             double dx = (r->particles[2].x - r->particles[1].x) - rdx;
             double dy = (r->particles[2].y - r->particles[1].y) - rdy;
             double dz = (r->particles[2].z - r->particles[1].z) - rdz;
@@ -150,7 +134,7 @@ static void* worker(void* arg) {
 int main(void) {
     const int NT = 1000;
     const unsigned long long seed = 2026122801ULL;
-    printf("=== Fresh Unseen 1,000-Triple Holdout (seed=%llu, commit=%s) ===\n", seed, REB_GITHASH);
+    printf("=== 1,000 triples, fixed-step references (seed=%llu, commit=%s) ===\n", seed, REB_GITHASH);
     TripleIC* ics = malloc(sizeof(TripleIC) * NT);
     rng_s = seed;
     for (int i = 0; i < NT; i++) {
@@ -183,7 +167,7 @@ int main(void) {
     }
     for (int t = 0; t < nthreads; t++) pthread_join(th[t], NULL);
 
-    FILE* f = fopen("triples_1000_fresh.csv", "w");
+    FILE* f = fopen("triples_1000_fresh_rerun.csv", "w");
     fprintf(f, "# commit=%s seed=%llu\n", REB_GITHASH, seed);
     fprintf(f, "idx,m_bin,q,R_out,e_out,r_in,e_in,aext_abin,mode,rel_err,steps_per_orb,stalled\n");
     for (int i = 0; i < NT; i++) {
@@ -193,40 +177,41 @@ int main(void) {
             fprintf(f, "%d,%.4e,%.4e,%.4f,%.4f,%.4e,%.4f,%.4e,%s,%.6e,%.3f,%d\n",
                     i, ics[i].m_bin, ics[i].q, ics[i].R_out, ics[i].e_out,
                     ics[i].r_in, ics[i].e_in, a_ext / a_bin, TMNAMES[mi],
-                    err[mi*NT+i], spo[mi*NT+i], stalled[mi*NT+i]);
+                    stalled[mi*NT+i] ? NAN : err[mi*NT+i], spo[mi*NT+i], stalled[mi*NT+i]);
         }
     }
     fclose(f);
 
-    printf("Quantile convention: upper order statistics sorted[500] (med), sorted[950] (p95); plus interpolated med.\n");
+    printf("Quantile convention: upper order statistics sorted[n/2] (med), sorted[0.95 n] (p95) over the n completed runs; steps/orbit over all runs.\n");
     for (int mi = 0; mi < 3; mi++) {
         double* ev = malloc(sizeof(double)*NT);
         double* sv = malloc(sizeof(double)*NT);
-        int fails = 0, stls = 0, worst_i = 0; double worst_e = -1.0;
+        int fails = 0, stls = 0, nc = 0, worst_i = 0; double worst_e = -1.0;
         for (int i = 0; i < NT; i++) {
+            sv[i] = spo[mi*NT+i];
+            if (stalled[mi*NT+i]) { stls++; continue; }
             double e = err[mi*NT+i];
-            ev[i] = e; sv[i] = spo[mi*NT+i];
-            if (e > 1e-4) fails++;
-            if (stalled[mi*NT+i]) stls++;
+            ev[nc++] = e;
+            if (!(e <= 1e-4)) fails++;
             if (e > worst_e) { worst_e = e; worst_i = i; }
         }
-        qsort(ev, NT, sizeof(double), cmp_double);
+        qsort(ev, nc, sizeof(double), cmp_double);
         qsort(sv, NT, sizeof(double), cmp_double);
         printf("  %-10s | med_spo=%5.1f | med(hi)=%.2e med(interp)=%.2e p95=%.2e max=%.2e (idx=%d, e_in=%.4f) | fails(>1e-4)=%3d/%d | stalls=%d/%d\n",
-               TMNAMES[mi], sv[NT/2], ev[NT/2], 0.5*(ev[NT/2-1]+ev[NT/2]), ev[(int)(0.95*NT)], ev[NT-1],
-               worst_i, ics[worst_i].e_in, fails, NT, stls, NT);
+               TMNAMES[mi], sv[NT/2], nc ? ev[nc/2] : NAN, nc ? 0.5*(ev[(nc-1)/2]+ev[nc/2]) : NAN, nc ? ev[(int)(0.95*nc)] : NAN, nc ? ev[nc-1] : NAN,
+               worst_i, ics[worst_i].e_in, fails, nc, stls, NT);
         free(ev); free(sv);
     }
 
     /* Reference convergence (/200 vs /400) & |da/a| for EVERY PAIRWISE case with rel_err > 1e-4 */
-    FILE* fc = fopen("triples_1000_fresh_refconv.csv", "w");
+    FILE* fc = fopen("triples_1000_fresh_refconv_rerun.csv", "w");
     fprintf(fc, "# commit=%s seed=%llu\n", REB_GITHASH, seed);
     fprintf(fc, "idx,e_in,R_out_over_r_peri,aext_abin,pair_vs_ref200,ref200_vs_ref400,pair_vs_ref400,da_over_a,classification\n");
     printf("\n=== Reference convergence (/200 vs /400) for all PAIRWISE rel_err > 1e-4 ===\n");
     int n_over = 0;
     for (int i = 0; i < NT; i++) {
         double pe200 = err[2 * NT + i];
-        if (pe200 <= 1e-4) continue;
+        if (stalled[2 * NT + i] || pe200 <= 1e-4) continue;
         n_over++;
         const TripleIC* t = &ics[i];
         double T = 10.0 * t->P_bin;
@@ -238,10 +223,8 @@ int main(void) {
         struct reb_integrator_ias15_state* st200 = r200->integrator.state;
         st200->epsilon = 0.0;
         st200->min_dt = 1e-13 * t->P_bin;
-        setup_triple(r200, t); r200->dt = dt200; r200->heartbeat = hb_ref200;
-        reb_simulation_integrate(r200, T);
-        int r200_stalled = (r200->status == REB_STATUS_USER) || (r200->t < T * (1.0 - 1e-10));
-        if (r200_stalled) {
+        setup_triple(r200, t); r200->dt = dt200;
+        if (!guard_run(r200, T, 400001, 600.0, st200->min_dt)) {
             fprintf(stderr, "FATAL: /200 reference failed to complete for triple idx=%d (t=%.6e / %.6e, steps=%llu, status=%d)\n",
                     i, r200->t, T, (unsigned long long)r200->steps_done, r200->status);
             reb_simulation_free(r200);
@@ -257,10 +240,8 @@ int main(void) {
         struct reb_integrator_ias15_state* st400 = r400->integrator.state;
         st400->epsilon = 0.0;
         st400->min_dt = 1e-13 * t->P_bin;
-        setup_triple(r400, t); r400->dt = dt400; r400->heartbeat = hb_ref400;
-        reb_simulation_integrate(r400, T);
-        int r400_stalled = (r400->status == REB_STATUS_USER) || (r400->t < T * (1.0 - 1e-10));
-        if (r400_stalled) {
+        setup_triple(r400, t); r400->dt = dt400;
+        if (!guard_run(r400, T, 700001, 600.0, st400->min_dt)) {
             fprintf(stderr, "FATAL: /400 reference failed to complete for triple idx=%d (t=%.6e / %.6e, steps=%llu, status=%d)\n",
                     i, r400->t, T, (unsigned long long)r400->steps_done, r400->status);
             reb_simulation_free(r400);
@@ -279,12 +260,11 @@ int main(void) {
         struct reb_integrator_ias15_state* st = rp->integrator.state;
         st->adaptive_mode = REB_IAS15_ADAPTIVEMODE_PAIRWISE;
         st->epsilon = 1e-9; st->min_dt = 1e-13 * t->P_bin;
-        setup_triple(rp, t); rp->dt = 0.01 * t->P_bin; rp->heartbeat = hb_lim_thread;
-        reb_simulation_integrate(rp, T);
-        int rp_stalled = (rp->status == REB_STATUS_USER) || (rp->t < T * (1.0 - 1e-10));
-        if (rp_stalled) {
-            fprintf(stderr, "WARNING: PAIRWISE refconv run stalled for triple idx=%d (t=%.6e / %.6e, steps=%llu)\n",
+        setup_triple(rp, t); rp->dt = 0.01 * t->P_bin;
+        if (!guard_run(rp, T, 50001, 600.0, st->min_dt)) {
+            fprintf(stderr, "FATAL: PAIRWISE refconv run stalled for triple idx=%d (t=%.6e / %.6e, steps=%llu)\n",
                     i, rp->t, T, (unsigned long long)rp->steps_done);
+            exit(1);
         }
         double xp = rp->particles[2].x - rp->particles[1].x;
         double yp = rp->particles[2].y - rp->particles[1].y;

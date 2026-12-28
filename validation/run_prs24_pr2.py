@@ -10,11 +10,17 @@ REPO_ROOT = os.environ.get("REBOUND_ROOT", "../rebound")
 sys.path.insert(0, REPO_ROOT)
 import rebound
 
-assert "repos/rebound" in rebound.__file__, f"Wrong rebound loaded: {rebound.__file__}"
+# Any checkout location is fine, but the module must come from REBOUND_ROOT and be the expected commit.
+if os.path.commonpath([os.path.realpath(rebound.__file__), os.path.realpath(REPO_ROOT)]) != os.path.realpath(REPO_ROOT):
+    sys.exit(f"Loaded {rebound.__file__}, which is not under REBOUND_ROOT={REPO_ROOT}")
 GITHASH = rebound.__githash__[:8]
+EXPECTED = os.environ.get("REBOUND_COMMIT", "79cf263")
+if not GITHASH.startswith(EXPECTED[:7]):
+    sys.exit(f"REBOUND is {GITHASH}, expected {EXPECTED} (set REBOUND_COMMIT to override)")
 print(f"Using REBOUND: {rebound.__file__} {rebound.__version__} commit={GITHASH}", flush=True)
 
-OUT = os.path.dirname(os.path.abspath(__file__))
+OUT = os.environ.get("OUT_DIR", os.path.join(os.path.dirname(os.path.abspath(__file__)), "rerun"))  # never the published files
+os.makedirs(OUT, exist_ok=True)
 MODES = ["GLOBAL", "PRS23", "PAIRWISE"]
 
 # ---------------- Plot 4: Outer Solar System error vs epsilon ----------------
@@ -51,7 +57,7 @@ for mi, mname in enumerate(MODES):
         sim.integrate(100.0 * P0, exact_finish_time=0)
         e1 = sim.energy()
         p4_errs[mi, ei] = abs((e0 - e1) / e0)
-        p4_stalled[mi, ei] = _p4_st[0]
+        p4_stalled[mi, ei] = int(_p4_st[0] or sim.t < 100.0 * P0)
     print(f"  Plot 4 {mname:10s}: med={np.median(p4_errs[mi]):.2e} max={np.max(p4_errs[mi]):.2e} stalls={int(np.sum(p4_stalled[mi]))}", flush=True)
 
 np.savez(os.path.join(OUT, "prs24_pr2_plot4.npz"),
@@ -94,7 +100,7 @@ for mi, mname in enumerate(MODES):
             mindts[mi, i, j] = _mindt[0]
             das[mi, i, j] = abs(sim.particles[1].a - 1.0)
             p6_steps[mi, i, j] = sim.steps_done
-            p6_stalled[mi, i, j] = _p6_st[0]
+            p6_stalled[mi, i, j] = int(_p6_st[0] or sim.t < 2.0 * np.pi * (1.0 - 1e-10))
     n_coll = int(np.sum(mindts[mi] < 1e-9))
     print(f"  Plot 6 {mname:10s}: max|da|={np.max(das[mi]):.3e} p95|da|={np.percentile(das[mi],95):.3e} med|da|={np.median(das[mi]):.3e} min_dt<1e-9={n_coll} stalls={int(np.sum(p6_stalled[mi]))}", flush=True)
 
@@ -109,6 +115,8 @@ bseps = np.logspace(-2, -11, 40)
 p7_rt = np.zeros((len(MODES), len(bseps)))
 p7_err = np.zeros((len(MODES), len(bseps)))
 p7_t = np.zeros((len(MODES), len(bseps)))
+p7_stopped = np.zeros((len(MODES), len(bseps)), dtype=int)    # heartbeat hit the 0.5 s budget
+p7_completed = np.zeros((len(MODES), len(bseps)), dtype=int)  # reached t >= 1
 
 _p7_deadline = [0.0]; _p7_stopped = [False]
 def _hb_p7(simp):
@@ -150,14 +158,17 @@ for j, bsep in enumerate(bseps):
             stop = time.monotonic()
         E1 = sim.energy()
         p7_t[mi, j] = sim.t
+        p7_stopped[mi, j] = int(_p7_stopped[0])
+        p7_completed[mi, j] = int(sim.t >= 1.0)
         p7_rt[mi, j] = sim.t / max(stop - start, 1e-9)
         p7_err[mi, j] = abs((E1 - E0) / E0)
     if (j + 1) % 10 == 0:
         print(f"  Plot 7 progress: {j+1}/{len(bseps)}", flush=True)
 
 for mi, mname in enumerate(MODES):
-    print(f"  Plot 7 {mname:10s}: max|dE/E|={np.max(p7_err[mi]):.2e} min_rate(bsep=1e-11)={p7_rt[mi,-1]:.2e}", flush=True)
+    print(f"  Plot 7 {mname:10s}: max|dE/E|={np.max(p7_err[mi]):.2e} min_rate(bsep=1e-11)={p7_rt[mi,-1]:.2e} completed={int(p7_completed[mi].sum())}/{len(bseps)} (wall-time budget: errors are not at matched times)", flush=True)
 
 np.savez(os.path.join(OUT, "prs24_pr2_plot7.npz"),
-         commit=GITHASH, modes=np.array(MODES), bseps=bseps, rate=p7_rt, err=p7_err, t_reached=p7_t)
+         commit=GITHASH, modes=np.array(MODES), bseps=bseps, rate=p7_rt, err=p7_err, t_reached=p7_t,
+         stopped=p7_stopped, completed=p7_completed)
 print("ALL PRS24 PR2 benchmarks complete!", flush=True)

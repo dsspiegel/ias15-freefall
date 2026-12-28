@@ -1,0 +1,128 @@
+== references
+max_order_diff median/p95/max 8.30e-23 7.38e-21 2.50e-19 | escalated 0 | unresolved []
+refs with E_final>=0: []  refs with E_peak>=0: []
+GMP audit n=42 all completed=True max gmp40/50 3.36e-33 max dd36 vs gmp50 2.48e-26
+closest completed REBOUND run to each reference: median/p95/max 2.51e-13 3.81e-10 6.56e-08 worst idx 822
+wall caps tripped 0 | runs with min_dt_hit>0 0 by mode Counter()
+nonfinite errors on completed runs 0 | completed status values Counter({'0': 44516}) | not completed Counter({('5', 'GLOBAL'): 4484})
+
+== old fixed-step references vs converged
+FIXED200 inertial completed 1000 median/p95/max 2.48e-10 3.01e-07 1.89e+01 {1e-08: 191, 1e-06: 31, 1e-05: 9, 0.0001: 4, 0.01: 1}
+FIXED200 boosted completed 1000 median/p95/max 1.28e-11 2.17e-09 1.99e+01 {1e-08: 23, 1e-06: 2, 1e-05: 1, 0.0001: 1, 0.01: 1}
+FIXED400 inertial completed 1000 median/p95/max 1.87e-10 3.43e-07 1.07e+02 {1e-08: 168, 1e-06: 28, 1e-05: 7, 0.0001: 3, 0.01: 1}
+FIXED400 boosted completed 1000 median/p95/max 2.47e-11 3.31e-09 1.07e+02 {1e-08: 26, 1e-06: 2, 1e-05: 1, 0.0001: 1, 0.01: 1}
+frozen sweep reproduced (error vs my rerun of /200): 22516/22516; stall flags equal 27000/27000; step counts equal 27000/27000
+step-log reruns identical to sweep runs: 230/230
+old /200 references with error > 1e-4:
+ idx e_in e_max_est /200 /200boost /400 /400boost trunc_only(/200) iter_exceeded
+ 57 0.9129 0.912943 1.48e-04 2.40e-09 2.09e-04 1.22e-09 3.15e-09 replay_unconv 0 0
+ 69 0.9097 0.909738 2.28e-04 1.73e-10 7.25e-05 7.61e-09 2.90e-09 replay_unconv 0 0
+ 75 0.9196 0.999729 1.89e+01 1.99e+01 1.07e+02 1.07e+02 1.91e+01 replay_unconv 0 1
+ 553 0.9380 0.937957 7.36e-04 1.71e-07 2.53e-04 9.25e-08 6.31e-09 replay_unconv 0 0
+
+== sweep (completed runs only for errors; stalls separate)
+GLOBAL 0.0001 1000 1000 0 2.220e-09 4.202e-03 1.759e+02 566 88 90 2 0 18.1 0 13 52 23 884 27 1 2 0 2 nan
+GLOBAL 1e-05 1000 993 7 1.057e-09 6.244e-06 3.252e-01 566 29 30 1 0 25.4 0 4 22 3 952 11 1 0 0 0 nan
+GLOBAL 1e-06 1000 928 72 5.731e-10 2.771e-07 4.720e-03 566 4 6 2 0 35.4 0 3 1 0 914 10 0 0 0 0 nan
+GLOBAL 1e-07 1000 779 221 1.884e-10 4.615e-08 2.646e-06 566 0 1 1 0 49.1 0 0 0 0 773 6 0 0 0 0 nan
+GLOBAL 1e-08 1000 530 470 4.209e-11 8.879e-09 3.337e-07 239 0 1 1 0 63.6 0 0 0 0 525 5 0 0 0 0 nan
+GLOBAL 1e-09 1000 248 752 3.966e-12 2.228e-09 1.271e-08 525 0 0 0 0 82.1 0 0 0 0 247 1 0 0 0 0 nan
+GLOBAL 1e-10 1000 38 962 4.681e-13 3.455e-10 7.915e-10 474 0 0 0 0 126.4 0 0 0 0 38 0 0 0 0 0 nan
+GLOBAL 1e-11 1000 0 1000 nan nan nan nan 0 0 0 0 nan 0 0 0 0 0 0 0 0 0 0 nan
+GLOBAL 1e-12 1000 0 1000 nan nan nan nan 0 0 0 0 nan 0 0 0 0 0 0 0 0 0 0 nan
+PRS23 0.0001 1000 1000 0 8.653e-06 1.894e+02 1.771e+03 849 346 347 1 0 8.6 0 19 158 169 369 207 78 142 6 142 7
+PRS23 1e-05 1000 1000 0 1.986e-07 1.279e+02 2.518e+03 239 279 280 1 0 11.8 0 9 106 164 570 85 66 106 2 106 6
+PRS23 1e-06 1000 1000 0 1.545e-08 3.366e+01 1.239e+03 849 242 243 1 0 16.0 0 9 71 162 624 71 63 64 4 64 8
+PRS23 1e-07 1000 1000 0 5.448e-09 7.187e+00 2.245e+03 566 198 201 3 0 21.7 0 1 50 147 666 79 57 45 1 45 10
+PRS23 1e-08 1000 1000 0 3.056e-09 4.071e-01 3.538e+02 82 159 160 1 0 29.8 0 1 30 128 709 88 44 22 0 22 8
+PRS23 1e-09 1000 1000 0 2.020e-09 9.690e-03 3.264e+02 566 118 119 1 0 41.2 0 1 10 107 752 80 50 3 0 3 8
+PRS23 1e-10 1000 1000 0 1.337e-09 1.093e-03 3.919e+01 51 80 81 2 1 57.2 0 0 11 69 800 72 48 1 0 1 6
+PRS23 1e-11 1000 1000 0 8.718e-10 4.690e-05 1.225e+00 566 41 42 2 1 79.4 0 1 2 38 848 79 32 0 0 0 5
+PRS23 1e-12 1000 1000 0 6.387e-10 1.428e-05 3.709e-02 566 24 27 3 0 110.3 0 0 9 15 904 58 14 0 0 0 3
+PAIRWISE 0.0001 1000 1000 0 8.375e-07 1.526e-04 1.552e+00 822 60 60 1 1 10.1 0 34 26 0 733 207 0 0 0 0 2
+PAIRWISE 1e-05 1000 1000 0 1.603e-08 8.832e-06 4.436e-03 528 17 16 1 2 13.3 0 13 4 0 972 11 0 0 0 0 5
+PAIRWISE 1e-06 1000 1000 0 1.169e-09 3.870e-06 1.267e-03 537 9 10 1 0 18.5 0 6 3 0 980 11 0 0 0 0 3
+PAIRWISE 1e-07 1000 1000 0 1.021e-09 1.540e-06 8.776e-04 69 5 7 2 0 25.8 0 2 3 0 984 11 0 0 0 0 5
+PAIRWISE 1e-08 1000 1000 0 7.726e-10 8.734e-07 5.551e-04 553 5 5 1 1 35.8 0 1 4 0 985 10 0 0 0 0 5
+PAIRWISE 1e-09 1000 1000 0 7.933e-10 8.094e-07 4.470e-04 553 4 3 2 3 49.8 0 2 2 0 984 12 0 0 0 0 4
+PAIRWISE 1e-10 1000 1000 0 5.413e-10 5.572e-07 4.457e-04 553 4 4 2 2 69.2 0 1 3 0 985 11 0 0 0 0 4
+PAIRWISE 1e-11 1000 1000 0 5.115e-10 5.817e-07 1.580e-04 553 1 4 3 0 96.1 0 0 1 0 986 13 0 0 0 0 1
+PAIRWISE 1e-12 1000 1000 0 3.833e-10 4.353e-07 2.161e-04 69 3 3 1 1 133.5 0 1 2 0 985 12 0 0 0 0 3
+
+== PAIRWISE failures (> 1e-4): roundoff or timestepping
+8 1e-05 err 2.99e-04 boosted 2.99e-04 trunc 2.99e-04 unconv 0 iter 0 truncation
+50 1e-05 err 3.46e-04 boosted 3.46e-04 trunc 3.46e-04 unconv 0 iter 0 truncation
+57 1e-05 err 2.45e-04 boosted 1.10e-04 trunc 1.11e-04 unconv 0 iter 0 truncation
+69 1e-05 err 1.49e-04 boosted 1.88e-05 trunc 1.89e-05 unconv 0 iter 1 roundoff
+128 1e-05 err 3.05e-04 boosted 4.88e-07 trunc 4.87e-07 unconv 0 iter 1 roundoff
+162 1e-05 err 2.74e-04 boosted 4.32e-04 trunc 4.32e-04 unconv 0 iter 0 truncation
+414 1e-05 err 2.56e-03 boosted 2.56e-03 trunc 2.56e-03 unconv 0 iter 0 truncation
+436 1e-05 err 2.18e-04 boosted 2.18e-04 trunc 2.18e-04 unconv 0 iter 0 truncation
+507 1e-05 err 2.78e-04 boosted 2.78e-04 trunc 2.78e-04 unconv 0 iter 0 truncation
+528 1e-05 err 4.44e-03 boosted 4.43e-03 trunc 4.43e-03 unconv 0 iter 0 truncation
+537 1e-05 err 1.28e-03 boosted 1.28e-03 trunc 1.28e-03 unconv 0 iter 0 truncation
+553 1e-05 err 2.07e-04 boosted 2.30e-05 trunc 2.33e-05 unconv 0 iter 1 roundoff
+580 1e-05 err 1.09e-03 boosted 1.09e-03 trunc 1.09e-03 unconv 0 iter 0 truncation
+719 1e-05 err 2.43e-04 boosted 2.50e-05 trunc 2.50e-05 unconv 0 iter 1 roundoff
+739 1e-05 err 1.20e-04 boosted 1.92e-06 trunc 1.87e-06 unconv 0 iter 0 roundoff
+826 1e-05 err 5.40e-04 boosted 5.40e-04 trunc 5.40e-04 unconv 0 iter 0 truncation
+837 1e-05 err 3.06e-04 boosted 3.05e-04 trunc 3.05e-04 unconv 0 iter 0 truncation
+8 1e-06 err 2.89e-04 boosted 2.90e-04 trunc 2.90e-04 unconv 0 iter 0 truncation
+57 1e-06 err 1.70e-04 boosted 1.00e-04 trunc 1.00e-04 unconv 0 iter 0 truncation
+69 1e-06 err 7.55e-04 boosted 1.21e-09 trunc 1.21e-08 unconv 0 iter 1 roundoff
+162 1e-06 err 3.91e-04 boosted 4.41e-04 trunc 4.41e-04 unconv 0 iter 0 truncation
+436 1e-06 err 2.21e-04 boosted 2.21e-04 trunc 2.21e-04 unconv 0 iter 0 truncation
+537 1e-06 err 1.27e-03 boosted 1.27e-03 trunc 1.27e-03 unconv 0 iter 0 truncation
+553 1e-06 err 1.47e-04 boosted 2.06e-07 trunc 2.21e-08 unconv 0 iter 1 roundoff
+719 1e-06 err 2.66e-04 boosted 4.81e-08 trunc 2.91e-08 unconv 0 iter 1 roundoff
+837 1e-06 err 3.18e-04 boosted 3.17e-04 trunc 3.17e-04 unconv 0 iter 0 truncation
+57 1e-07 err 2.65e-04 boosted 9.42e-09 trunc 8.99e-12 unconv 0 iter 0 roundoff
+69 1e-07 err 8.78e-04 boosted 2.64e-08 trunc 2.28e-11 unconv 0 iter 1 roundoff
+553 1e-07 err 2.57e-04 boosted 7.46e-09 trunc 3.98e-11 unconv 0 iter 1 roundoff
+719 1e-07 err 2.21e-04 boosted 7.37e-09 trunc 5.87e-11 unconv 0 iter 1 roundoff
+739 1e-07 err 1.29e-04 boosted 7.09e-08 trunc 2.86e-12 unconv 0 iter 0 roundoff
+57 1e-08 err 2.05e-04 boosted 1.13e-10 trunc 7.37e-13 unconv 0 iter 0 roundoff
+69 1e-08 err 4.79e-04 boosted 7.26e-10 trunc 3.65e-13 unconv 0 iter 1 roundoff
+482 1e-08 err 1.39e-04 boosted 2.20e-08 trunc 6.34e-13 unconv 0 iter 1 roundoff
+553 1e-08 err 5.55e-04 boosted 6.06e-07 trunc 3.03e-13 unconv 0 iter 1 roundoff
+719 1e-08 err 1.81e-04 boosted 5.25e-09 trunc 3.90e-12 unconv 0 iter 1 roundoff
+57 1e-09 err 1.34e-04 boosted 3.43e-09 trunc 2.17e-12 unconv 0 iter 0 roundoff
+69 1e-09 err 3.16e-04 boosted 1.28e-08 trunc 1.85e-12 unconv 0 iter 1 roundoff
+553 1e-09 err 4.47e-04 boosted 2.08e-07 trunc 7.84e-12 unconv 0 iter 1 roundoff
+739 1e-09 err 1.04e-04 boosted 1.38e-07 trunc 4.34e-13 unconv 0 iter 0 roundoff
+57 1e-10 err 1.49e-04 boosted 1.45e-09 trunc 8.83e-14 unconv 0 iter 0 roundoff
+69 1e-10 err 1.10e-04 boosted 1.06e-08 trunc 6.96e-12 unconv 0 iter 1 roundoff
+553 1e-10 err 4.46e-04 boosted 1.69e-07 trunc 6.96e-12 unconv 0 iter 1 roundoff
+719 1e-10 err 1.12e-04 boosted 9.49e-10 trunc 3.98e-12 unconv 0 iter 1 roundoff
+553 1e-11 err 1.58e-04 boosted 1.31e-07 trunc 1.07e-11 unconv 0 iter 1 roundoff
+57 1e-12 err 1.20e-04 boosted 5.15e-10 trunc 1.66e-12 unconv 0 iter 0 roundoff
+69 1e-12 err 2.16e-04 boosted 1.22e-08 trunc 8.92e-13 unconv 0 iter 1 roundoff
+553 1e-12 err 1.74e-04 boosted 4.84e-08 trunc 5.97e-12 unconv 0 iter 1 roundoff
+0.0001 {'truncation': 58, 'roundoff': 2}
+1e-05 {'truncation': 12, 'roundoff': 5}
+1e-06 {'truncation': 6, 'roundoff': 3}
+1e-07 {'roundoff': 5}
+1e-08 {'roundoff': 5}
+1e-09 {'roundoff': 4}
+1e-10 {'roundoff': 4}
+1e-11 {'roundoff': 1}
+1e-12 {'roundoff': 3}
+boosted PAIRWISE fails by eps {'0.0001': 60, '1e-05': 12, '1e-06': 6, '1e-07': 0, '1e-08': 0, '1e-09': 0, '1e-10': 0, '1e-11': 0, '1e-12': 0} 
+boosted PRS23 fails by eps {'0.0001': 342, '1e-05': 283, '1e-06': 238, '1e-07': 194, '1e-08': 159, '1e-09': 116, '1e-10': 77, '1e-11': 39, '1e-12': 24}
+
+== PRS23 eps=1e-9 failures
+{('trunc>1e-4', 'boost fails', 'conv replay'): 104, ('trunc<=1e-4', 'boost ok', 'conv replay'): 4, ('trunc>1e-4', 'boost fails', 'unconv replay'): 6, ('trunc>1e-4', 'boost ok', 'conv replay'): 4}
+error bands {0.0001: 118, 0.001: 78, 0.01: 47, 0.1: 31, 1: 17}
+silent: [(57, '1.0e-04')]
+unbound: [(375, '1.4e+01', 21, 'ref E_final -3.736775889910e-11'), (566, '3.3e+02', 2, 'ref E_final -1.955287522689e-10'), (822, '1.2e+01', 18, 'ref E_final -1.054606597542e-10')]
+PAIRWISE at 1e-9 on these PRS23 failures: > 1e-4 in [57, 69, 553]
+
+== GLOBAL stalls: t/T reached at cap, by eps
+1e-05 7 min 0.305 median 0.792 max 0.997
+1e-06 72 min 0.0645 median 0.246 max 0.946
+1e-07 221 min 0.00102 median 0.0864 max 0.709
+1e-08 470 min 0.000387 median 0.0351 max 0.801
+1e-09 752 min 0.000275 median 0.0181 max 0.984
+1e-10 962 min 0.000189 median 0.00865 max 0.565
+1e-11 1000 min 9.04e-05 median 0.0042 max 0.182
+1e-12 1000 min 7.61e-05 median 0.00254 max 0.151
