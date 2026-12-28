@@ -370,8 +370,13 @@
       <span><strong>PR 2:</strong> <code>1b36f3f..79cf263</code></span>
     </div>
     <p class="memo-abstract">
-      This note documents a physical-conditioning failure mode in REBOUND's 2024 default IAS15 timestep criterion (<code>PRS23</code>)
-      when a bound gravitational subsystem moves in a stronger external acceleration field, together with a minimal, opt-in two-PR fix
+      Section 5 of <a href="https://arxiv.org/abs/2401.02849">Pham, Rein &amp; Spiegel (2024)</a> suggested taking the shortest timescale among particle pairs, so that a star's pull does not mask the motion of a tight binary.
+      We tested a direct implementation of that suggestion (<code>RELPRS</code>, our reading of it) against a modified rule, <code>PAIRWISE</code>. At $\varepsilon = 10^{-9}$ both exceeded the error threshold on 4 of 1,000 synthetic triples, at nearly equal cost; the default <code>PRS23</code> exceeded it on 113.
+      In two short 200-body tests <code>PAIRWISE</code> took fewer steps: a median of 184 against 234 in a disk, and 87 against 221 in a Plummer sphere. Wall-clock time and long runs were not compared (<a href="#simpler-rules">§4.9</a>).
+    </p>
+    <p class="memo-abstract">
+      The note also documents the underlying physical-conditioning failure mode in REBOUND's 2024 default IAS15 timestep criterion (<code>PRS23</code>)
+      when a bound gravitational subsystem moves in a stronger external acceleration field, and describes a minimal, opt-in two-PR fix
       (<code>PR 1</code> hygiene + <code>PR 2</code> direct-gravity <code>PAIRWISE</code> + <code>0.25&middot;A85</code> + softened-core cap).
       Derivations, benchmark measurements (at <code>e7a07da</code> or <code>79cf263</code>, as labeled) and scope limits are collected here for review.
     </p>
@@ -970,7 +975,7 @@
 
   <h3 id="simpler-rules">4.9 Do Simpler Published Rules Work as Well?</h3>
   <p>
-    We put three alternatives into the same IAS15 code: <code>PRS23</code> applied to each pair's total relative acceleration, jerk and snap, taking the minimum (our reading of the suggestion in Pham, Rein &amp; Spiegel 2024); a pair free-fall plus flyby timescale (after Boekholt et al. 2022); and the tidal-tensor timescale (Grudi&cacute; &amp; Hopkins 2020). Each is scaled to give <code>PRS23</code>'s step on an isolated circular orbit. These are our implementations, not the authors' codes.
+    We put three alternatives into the same IAS15 code: <code>RELPRS</code>, which is <code>PRS23</code> applied to each pair's total relative acceleration, jerk and snap, taking the minimum (our reading of the suggestion in Pham, Rein &amp; Spiegel 2024, not code from that paper); a pair free-fall plus flyby timescale (after Boekholt et al. 2022); and the tidal-tensor timescale (Grudi&cacute; &amp; Hopkins 2020). Each is scaled to give <code>PRS23</code>'s step on an isolated circular orbit. These are our implementations, not the authors' codes. <code>PAIRWISE</code> differs from <code>RELPRS</code> in estimating each pair's mutual gravitational timescale and in keeping a single-particle check.
   </p>
   <div class="tbl-wrap">
     <table class="compact-tbl">
@@ -979,7 +984,7 @@
       </thead>
       <tbody>
         <tr><td><code>PRS23</code> (default)</td><td class="num">193</td><td class="num">8.5M</td><td class="num">113</td><td class="num">12.5M</td><td class="num">51</td><td class="num">20.2M</td></tr>
-        <tr><td><code>PRS23</code> on each pair's relative motion</td><td class="num">8</td><td class="num">9.6M</td><td class="num">4</td><td class="num">15.0M</td><td class="num">4</td><td class="num">25.9M</td></tr>
+        <tr><td><code>PRS23</code> on each pair's relative motion (<code>RELPRS</code>)</td><td class="num">8</td><td class="num">9.6M</td><td class="num">4</td><td class="num">15.0M</td><td class="num">4</td><td class="num">25.9M</td></tr>
         <tr><td>Pair free-fall + flyby</td><td class="num">35</td><td class="num">7.7M</td><td class="num">15</td><td class="num">11.8M</td><td class="num">4</td><td class="num">18.8M</td></tr>
         <tr><td>Tidal tensor</td><td class="num">41</td><td class="num">7.3M</td><td class="num">21</td><td class="num">11.1M</td><td class="num">6</td><td class="num">17.6M</td></tr>
         <tr><td><code>PAIRWISE</code></td><td class="num">9</td><td class="num">9.6M</td><td class="num">4</td><td class="num">15.0M</td><td class="num">4</td><td class="num">25.9M</td></tr>
@@ -988,7 +993,7 @@
   </div>
   <div class="tbl-wrap">
     <table class="compact-tbl">
-      <thead><tr><th>Median steps, 5 random starts, $\varepsilon = 10^{-9}$</th><th class="num">PRS23</th><th class="num">PRS23 per pair</th><th class="num">Free-fall + flyby</th><th class="num">Tidal</th><th class="num">PAIRWISE</th></tr></thead>
+      <thead><tr><th>Median steps, 5 random starts, $\varepsilon = 10^{-9}$</th><th class="num">PRS23</th><th class="num">RELPRS</th><th class="num">Free-fall + flyby</th><th class="num">Tidal</th><th class="num">PAIRWISE</th></tr></thead>
       <tbody>
         <tr><td>Disk, <em>N</em> = 200</td><td class="num">177</td><td class="num">234</td><td class="num">172</td><td class="num">172</td><td class="num">184</td></tr>
         <tr><td>Plummer sphere, <em>N</em> = 200</td><td class="num">87</td><td class="num">221</td><td class="num">49</td><td class="num">22</td><td class="num">87</td></tr>
@@ -997,14 +1002,53 @@
   </div>
   <ul>
     <li><strong>All three alternatives fix the problem.</strong> The remedy does not depend on <code>PAIRWISE</code>'s particular form.</li>
-    <li><strong>On the triples, the 2024 suggestion matches <code>PAIRWISE</code></strong> in failures and in cost.</li>
-    <li><strong>With 200 bodies, the 2024 suggestion took 1.3 to 2.5 times as many steps as <code>PAIRWISE</code></strong> in these two systems. A likely reason is that some unrelated pair often has a relative acceleration near zero; we have not tested that directly. No rule stalled.</li>
-    <li><strong><code>GLOBAL</code> with retries is accurate but slower.</strong> Its stalls are visible, so a user can rerun at a looser tolerance. Starting at $10^{-6}$ and loosening tenfold after each stall, every triple finishes, with 7 misses on the new seed and 9 on the old one, for 112M and 94M force evaluations (all attempts counted, 50,000-step cap). <code>PAIRWISE</code> at $10^{-9}$ has 4 misses on each, for about 15M. In a separate test by Codex on the old seed, changing only the first step rescued 6 of 752 stalls.</li>
+    <li><strong>On the triples, the 2024 suggestion ties <code>PAIRWISE</code> at $\varepsilon = 10^{-9}$</strong>, with 4 misses each and 15.04M against 15.03M force evaluations. Only two misses are shared: <code>RELPRS</code> misses <code>540</code>, <code>542</code>, <code>671</code> and <code>819</code>; <code>PAIRWISE</code> misses <code>68</code>, <code>540</code>, <code>547</code> and <code>671</code>.</li>
+    <li><strong>With 200 bodies, the 2024 suggestion took 1.3 to 2.5 times as many steps as <code>PAIRWISE</code></strong> in these two systems. A likely reason is that some unrelated pair often has a relative acceleration near zero; we have not tested that directly. This is a count of steps in two different kinds of system. It does not show a trend with $N$, a wall-clock saving or better accuracy. No rule stalled.</li>
+    <li><strong><code>GLOBAL</code> with retries is accurate but slower.</strong> Its stalls are visible, so a user can rerun at a looser tolerance. Starting at $10^{-6}$ and loosening tenfold after each stall, every triple finishes, with 7 misses on the new seed and 9 on the old one, for 112M and 94M force evaluations (all attempts counted, 50,000-step cap). <code>PAIRWISE</code> at $10^{-9}$ has 4 misses on each, for about 15M. Retrying at a <em>fixed</em> tolerance is a different policy, tested in <a href="#global-recovery">§4.10</a>.</li>
     <li><strong>The free-fall and tidal rules take fewer steps, and miss more triples at a given cost.</strong> They need a tighter tolerance to match <code>PAIRWISE</code>. They are also much simpler, and they respond only to gravity.</li>
   </ul>
   <p class="caption">
-    The $N$-body runs are short (30 time units for the disk, 0.3 for the sphere), and at this tolerance energy error was at most $3\times10^{-10}$ in both. Wall-clock cost was not compared.
+    The $N$-body runs are short (30 time units for the disk, 0.3 for the sphere), and at this tolerance energy error was at most $3\times10^{-10}$ in both. Wall-clock cost was not compared. Whether fewer steps mean less computing time at comparable accuracy on longer runs is open.
     Plan, code and data: <a href="https://github.com/dsspiegel/ias15-freefall/tree/main/validation/prior_work"><code>validation/prior_work/</code></a>. Implemented and run by Claude Code (Claude Opus); not reproduced by a person.
+  </p>
+
+  <h3 id="global-recovery">4.10 Can a Small Change Rescue a Stalled <code>GLOBAL</code> Run?</h3>
+  <p>
+    This separate study, run and analyzed by Codex, asks whether <code>GLOBAL</code>'s stalls at $\varepsilon = 10^{-9}$ are accidents of the exact starting point. It reuses seed <code>2026122801</code> on <code>79cf263</code>, the diagnostic set of §4.4, not the fresh seed of §4.8 and §4.9. There, <code>GLOBAL</code> hits the 50,000-step cap within 10 inner periods $P$ on 752 of 1,000 triples. All 1,000 were rerun in 16 variants, with the 248 baseline completions as controls. The <a href="index.html#global-recovery">heatmap on the overview page</a> shows every outcome.
+  </p>
+  <div class="tbl-wrap">
+    <table class="compact-tbl">
+      <thead><tr><th>Heatmap columns</th><th>Change</th><th style="white-space:normal;">What it preserves</th></tr></thead>
+      <tbody>
+        <tr><td><code>dt-</code>, <code>dt+</code>, <code>dt70</code>, <code>dt130</code></td><td>First step $0.01P$ multiplied by $1 \mp 10^{-6}$, 0.7 or 1.3</td><td>The exact FP64 initial state</td></tr>
+        <tr><td><code>rotA</code>, <code>rotB</code>, <code>bigA</code>, <code>bigB</code></td><td>Rotation about two axes, by $10^{-6}$ rad, then 0.9 and 1.7 rad</td><td>The ideal physics; coordinates are rounded</td></tr>
+        <tr><td><code>fin-</code>, <code>fin+</code>, <code>axis-</code>, <code>axis+</code></td><td>Inner true anomaly by $\mp 10^{-6}$ rad; inner semimajor axis by a fraction $\mp 10^{-6}$</td><td>Neither; the system itself changes slightly</td></tr>
+        <tr><td><code>ecc-</code>, <code>ecc+</code>, <code>out-</code>, <code>out+</code></td><td>Inner eccentricity by $\mp 10^{-6}$ (absolute); outer true anomaly by $\mp 10^{-6}$ rad</td><td>Neither; the system itself changes slightly</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="tbl-wrap">
+    <table class="compact-tbl">
+      <thead><tr><th style="white-space:normal;">Of the 752 capped triples, finished in at least one of</th><th class="num">Count</th></tr></thead>
+      <tbody>
+        <tr><td>the 4 first-step variants (identical input)</td><td class="num">6</td></tr>
+        <tr><td>those plus the 4 rotations</td><td class="num">12</td></tr>
+        <tr><td>all 16 variants, including changed systems</td><td class="num">13</td></tr>
+        <tr><td><em>Separately:</em> the unchanged run with a 200,000-step cap</td><td class="num">26</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <ul>
+    <li><strong>Small changes rarely help.</strong> 739 of the 752 hit the cap in all 16 variants. The counts above combine several attempts per triple, and only the first row concerns the identical input.</li>
+    <li><strong>They can also hurt.</strong> 27 of the 248 controls hit the cap in at least one variant. Overall, 221 triples finished all 16 variants and 40 had mixed outcomes.</li>
+    <li><strong>A cap means the step budget ran out.</strong> All 726 triples still capped at 200,000 steps had advanced beyond where they stood at 50,000. The data do not show that the step size goes to zero, and they do not establish <code>b6</code> roundoff as the cause.</li>
+    <li><strong>Runs that finished were accurate.</strong> Finishing and meeting the error threshold are separate tests. Every completed ten-period run here passed both.</li>
+    <li><strong>A rescue may not last.</strong> For each of the 13 rescued triples, the first successful variant was restarted for 100 periods with a 500,000-step cap. Two finished. This follow-up covers a selected group and measures completion only, not accuracy.</li>
+    <li><strong>This is not the retry policy of §4.9.</strong> That one starts at $\varepsilon = 10^{-6}$, loosens the tolerance after each stall, and counts force evaluations. This study holds $\varepsilon$ at $10^{-9}$ and counts steps. The two sets of numbers should not be combined.</li>
+  </ul>
+  <p class="caption" style="margin-top:0;">
+    Errors are relative differences in the inner separation at the same epoch. Each completed run with a changed initial state was compared with its own new Taylor-series reference; none was unresolved. Seven attempts on triple <code>291</code> hit the wall-clock limit and were repeated; every repeat reached its step cap, and only the repeats are counted.
+    Data and arm definitions: <a href="validation/global_recovery/README.md"><code>validation/global_recovery/</code></a> (<a href="validation/global_recovery/heatmap_1000x16.svg">full-size heatmap</a>, <a href="validation/global_recovery/outcomes_16_variants.csv" download>16,000 outcomes</a>, <a href="validation/global_recovery/baseline_and_high_cap.csv" download>baseline and higher-cap runs</a>, <a href="validation/global_recovery/followup_100_periods.csv" download>100-period follow-up</a>). Run by Codex (OpenAI) with initial conditions and reference code from Claude Code; not reproduced by a person.
   </p>
 
   <!-- SECTION 5 -->
@@ -1036,8 +1080,8 @@
       <li><strong>Antigravity (Gemini):</strong> literature and code audit, early prototypes, first PR 1 and PR 2 branches, the <code>e7a07da</code> benchmark suite including Plots 4&ndash;6, and the original versions of these pages.</li>
       <li><strong>Claude (web):</strong> technical critique, the original <code>PAIRWISE</code> patch and its optimized second version, and the preliminary Xeon timing.</li>
       <li><strong>ChatGPT (web):</strong> technical critique, proposed experiments and later reviews.</li>
-      <li><strong>Claude Code (Claude Opus):</strong> the PR 1 regression fix that produced <code>1b36f3f</code> and <code>79cf263</code>, the tolerance sweep, the converged references, the binding and roundoff diagnostics, the reproducible Plot 7, and this revision.</li>
-      <li><strong>Codex (OpenAI):</strong> read-only recounts and the scientific audit behind this revision. It ran no simulations.</li>
+      <li><strong>Claude Code (Claude Opus):</strong> the PR 1 regression fix that produced <code>1b36f3f</code> and <code>79cf263</code>, the tolerance sweep, the converged references, the binding and roundoff diagnostics, the reproducible Plot 7, the fresh-seed test and comparison of timestep rules (§4.8, §4.9), the initial conditions and reference code reused in the recovery study, and the edits in this revision.</li>
+      <li><strong>Codex (OpenAI):</strong> read-only recounts and the scientific audit behind an earlier revision. In a separate session it ran and analyzed the <code>GLOBAL</code> recovery study (<a href="#global-recovery">§4.10</a>), and it wrote the plan for this revision.</li>
       <li><strong>Other AI reviews:</strong> a web Gemini review and a local panel of Claude, Codex and Gemini reviewers commented on earlier versions.</li>
     </ul>
 

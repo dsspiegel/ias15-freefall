@@ -1,0 +1,175 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1050 1210" width="1050" height="1210"><title>GLOBAL at epsilon 1e-9, ten periods, sorted by stall count</title><rect width="100%" height="100%" fill="white"/><g font-family="Helvetica,Arial,sans-serif" fill="#152b42" font-size="14">
+<text x="34" y="38" font-size="25">GLOBAL   /   1,000 hierarchical triples × 16 perturbations</text>
+<text x="34" y="65" font-size="14">ε = 10⁻⁹     •     10 binary periods     •     50,000 steps     •     rows ordered by stall count, then index</text>
+<rect x="34" y="85" width="14" height="14" fill="#13845f"/>
+<text x="55" y="97" font-size="14">Error ≤ 10⁻⁴</text>
+<rect x="234" y="85" width="14" height="14" fill="#f5a623"/>
+<text x="255" y="97" font-size="14">Error > 10⁻⁴</text>
+<rect x="434" y="85" width="14" height="14" fill="#bf3949"/>
+<text x="455" y="97" font-size="14">Stalled</text>
+<rect x="634" y="85" width="14" height="14" fill="#9ca3af"/>
+<text x="655" y="97" font-size="14">Unresolved</text>
+<text x="30" y="148" font-size="14">Rank</text>
+<text x="85" y="124" font-size="14">Initial timestep</text>
+<text x="85" y="148" font-size="13">dt-</text>
+<rect x="85" y="160" width="57" height="243" fill="#13845f"/>
+<rect x="85" y="403" width="57" height="1" fill="#bf3949"/>
+<rect x="85" y="404" width="57" height="1" fill="#13845f"/>
+<rect x="85" y="405" width="57" height="1" fill="#bf3949"/>
+<rect x="85" y="406" width="57" height="2" fill="#13845f"/>
+<rect x="85" y="408" width="57" height="1" fill="#bf3949"/>
+<rect x="85" y="409" width="57" height="1" fill="#13845f"/>
+<rect x="85" y="410" width="57" height="1" fill="#bf3949"/>
+<rect x="85" y="411" width="57" height="3" fill="#13845f"/>
+<rect x="85" y="414" width="57" height="746" fill="#bf3949"/>
+<text x="143" y="148" font-size="13">dt+</text>
+<rect x="143" y="160" width="57" height="241" fill="#13845f"/>
+<rect x="143" y="401" width="57" height="1" fill="#bf3949"/>
+<rect x="143" y="402" width="57" height="5" fill="#13845f"/>
+<rect x="143" y="407" width="57" height="1" fill="#bf3949"/>
+<rect x="143" y="408" width="57" height="1" fill="#13845f"/>
+<rect x="143" y="409" width="57" height="3" fill="#bf3949"/>
+<rect x="143" y="412" width="57" height="1" fill="#13845f"/>
+<rect x="143" y="413" width="57" height="747" fill="#bf3949"/>
+<text x="201" y="148" font-size="13">dt70</text>
+<rect x="201" y="160" width="57" height="248" fill="#13845f"/>
+<rect x="201" y="408" width="57" height="2" fill="#bf3949"/>
+<rect x="201" y="410" width="57" height="1" fill="#13845f"/>
+<rect x="201" y="411" width="57" height="2" fill="#bf3949"/>
+<rect x="201" y="413" width="57" height="1" fill="#13845f"/>
+<rect x="201" y="414" width="57" height="746" fill="#bf3949"/>
+<text x="259" y="148" font-size="13">dt130</text>
+<rect x="259" y="160" width="54" height="250" fill="#13845f"/>
+<rect x="259" y="410" width="54" height="1" fill="#bf3949"/>
+<rect x="259" y="411" width="54" height="1" fill="#13845f"/>
+<rect x="259" y="412" width="54" height="748" fill="#bf3949"/>
+<text x="317" y="124" font-size="14">Rotation</text>
+<text x="317" y="148" font-size="13">rotA</text>
+<rect x="317" y="160" width="57" height="254" fill="#13845f"/>
+<rect x="317" y="414" width="57" height="6" fill="#bf3949"/>
+<rect x="317" y="420" width="57" height="1" fill="#13845f"/>
+<rect x="317" y="421" width="57" height="739" fill="#bf3949"/>
+<text x="375" y="148" font-size="13">rotB</text>
+<rect x="375" y="160" width="57" height="247" fill="#13845f"/>
+<rect x="375" y="407" width="57" height="2" fill="#bf3949"/>
+<rect x="375" y="409" width="57" height="1" fill="#13845f"/>
+<rect x="375" y="410" width="57" height="2" fill="#bf3949"/>
+<rect x="375" y="412" width="57" height="1" fill="#13845f"/>
+<rect x="375" y="413" width="57" height="1" fill="#bf3949"/>
+<rect x="375" y="414" width="57" height="1" fill="#13845f"/>
+<rect x="375" y="415" width="57" height="745" fill="#bf3949"/>
+<text x="433" y="148" font-size="13">bigA</text>
+<rect x="433" y="160" width="57" height="221" fill="#13845f"/>
+<rect x="433" y="381" width="57" height="1" fill="#bf3949"/>
+<rect x="433" y="382" width="57" height="1" fill="#13845f"/>
+<rect x="433" y="383" width="57" height="1" fill="#bf3949"/>
+<rect x="433" y="384" width="57" height="4" fill="#13845f"/>
+<rect x="433" y="388" width="57" height="2" fill="#bf3949"/>
+<rect x="433" y="390" width="57" height="1" fill="#13845f"/>
+<rect x="433" y="391" width="57" height="1" fill="#bf3949"/>
+<rect x="433" y="392" width="57" height="1" fill="#13845f"/>
+<rect x="433" y="393" width="57" height="3" fill="#bf3949"/>
+<rect x="433" y="396" width="57" height="1" fill="#13845f"/>
+<rect x="433" y="397" width="57" height="6" fill="#bf3949"/>
+<rect x="433" y="403" width="57" height="1" fill="#13845f"/>
+<rect x="433" y="404" width="57" height="6" fill="#bf3949"/>
+<rect x="433" y="410" width="57" height="1" fill="#13845f"/>
+<rect x="433" y="411" width="57" height="2" fill="#bf3949"/>
+<rect x="433" y="413" width="57" height="5" fill="#13845f"/>
+<rect x="433" y="418" width="57" height="1" fill="#bf3949"/>
+<rect x="433" y="419" width="57" height="1" fill="#13845f"/>
+<rect x="433" y="420" width="57" height="740" fill="#bf3949"/>
+<text x="491" y="148" font-size="13">bigB</text>
+<rect x="491" y="160" width="54" height="222" fill="#13845f"/>
+<rect x="491" y="382" width="54" height="1" fill="#bf3949"/>
+<rect x="491" y="383" width="54" height="1" fill="#13845f"/>
+<rect x="491" y="384" width="54" height="4" fill="#bf3949"/>
+<rect x="491" y="388" width="54" height="2" fill="#13845f"/>
+<rect x="491" y="390" width="54" height="1" fill="#bf3949"/>
+<rect x="491" y="391" width="54" height="1" fill="#13845f"/>
+<rect x="491" y="392" width="54" height="9" fill="#bf3949"/>
+<rect x="491" y="401" width="54" height="3" fill="#13845f"/>
+<rect x="491" y="404" width="54" height="3" fill="#bf3949"/>
+<rect x="491" y="407" width="54" height="1" fill="#13845f"/>
+<rect x="491" y="408" width="54" height="2" fill="#bf3949"/>
+<rect x="491" y="410" width="54" height="1" fill="#13845f"/>
+<rect x="491" y="411" width="54" height="4" fill="#bf3949"/>
+<rect x="491" y="415" width="54" height="1" fill="#13845f"/>
+<rect x="491" y="416" width="54" height="744" fill="#bf3949"/>
+<text x="549" y="124" font-size="14">Inner phase / axis</text>
+<text x="549" y="148" font-size="13">fin-</text>
+<rect x="549" y="160" width="57" height="246" fill="#13845f"/>
+<rect x="549" y="406" width="57" height="3" fill="#bf3949"/>
+<rect x="549" y="409" width="57" height="4" fill="#13845f"/>
+<rect x="549" y="413" width="57" height="747" fill="#bf3949"/>
+<text x="607" y="148" font-size="13">fin+</text>
+<rect x="607" y="160" width="57" height="242" fill="#13845f"/>
+<rect x="607" y="402" width="57" height="1" fill="#bf3949"/>
+<rect x="607" y="403" width="57" height="1" fill="#13845f"/>
+<rect x="607" y="404" width="57" height="2" fill="#bf3949"/>
+<rect x="607" y="406" width="57" height="3" fill="#13845f"/>
+<rect x="607" y="409" width="57" height="2" fill="#bf3949"/>
+<rect x="607" y="411" width="57" height="1" fill="#13845f"/>
+<rect x="607" y="412" width="57" height="1" fill="#bf3949"/>
+<rect x="607" y="413" width="57" height="1" fill="#13845f"/>
+<rect x="607" y="414" width="57" height="746" fill="#bf3949"/>
+<text x="665" y="148" font-size="13">axis-</text>
+<rect x="665" y="160" width="57" height="243" fill="#13845f"/>
+<rect x="665" y="403" width="57" height="1" fill="#bf3949"/>
+<rect x="665" y="404" width="57" height="3" fill="#13845f"/>
+<rect x="665" y="407" width="57" height="1" fill="#bf3949"/>
+<rect x="665" y="408" width="57" height="1" fill="#13845f"/>
+<rect x="665" y="409" width="57" height="2" fill="#bf3949"/>
+<rect x="665" y="411" width="57" height="2" fill="#13845f"/>
+<rect x="665" y="413" width="57" height="747" fill="#bf3949"/>
+<text x="723" y="148" font-size="13">axis+</text>
+<rect x="723" y="160" width="54" height="242" fill="#13845f"/>
+<rect x="723" y="402" width="54" height="1" fill="#bf3949"/>
+<rect x="723" y="403" width="54" height="7" fill="#13845f"/>
+<rect x="723" y="410" width="54" height="1" fill="#bf3949"/>
+<rect x="723" y="411" width="54" height="2" fill="#13845f"/>
+<rect x="723" y="413" width="54" height="747" fill="#bf3949"/>
+<text x="781" y="124" font-size="14">Eccentricity / outer phase</text>
+<text x="781" y="148" font-size="13">ecc-</text>
+<rect x="781" y="160" width="57" height="236" fill="#13845f"/>
+<rect x="781" y="396" width="57" height="1" fill="#bf3949"/>
+<rect x="781" y="397" width="57" height="9" fill="#13845f"/>
+<rect x="781" y="406" width="57" height="1" fill="#bf3949"/>
+<rect x="781" y="407" width="57" height="4" fill="#13845f"/>
+<rect x="781" y="411" width="57" height="7" fill="#bf3949"/>
+<rect x="781" y="418" width="57" height="1" fill="#13845f"/>
+<rect x="781" y="419" width="57" height="741" fill="#bf3949"/>
+<text x="839" y="148" font-size="13">ecc+</text>
+<rect x="839" y="160" width="57" height="241" fill="#13845f"/>
+<rect x="839" y="401" width="57" height="1" fill="#bf3949"/>
+<rect x="839" y="402" width="57" height="4" fill="#13845f"/>
+<rect x="839" y="406" width="57" height="2" fill="#bf3949"/>
+<rect x="839" y="408" width="57" height="3" fill="#13845f"/>
+<rect x="839" y="411" width="57" height="1" fill="#bf3949"/>
+<rect x="839" y="412" width="57" height="1" fill="#13845f"/>
+<rect x="839" y="413" width="57" height="747" fill="#bf3949"/>
+<text x="897" y="148" font-size="13">out-</text>
+<rect x="897" y="160" width="57" height="245" fill="#13845f"/>
+<rect x="897" y="405" width="57" height="1" fill="#bf3949"/>
+<rect x="897" y="406" width="57" height="7" fill="#13845f"/>
+<rect x="897" y="413" width="57" height="747" fill="#bf3949"/>
+<text x="955" y="148" font-size="13">out+</text>
+<rect x="955" y="160" width="54" height="243" fill="#13845f"/>
+<rect x="955" y="403" width="54" height="1" fill="#bf3949"/>
+<rect x="955" y="404" width="54" height="2" fill="#13845f"/>
+<rect x="955" y="406" width="54" height="1" fill="#bf3949"/>
+<rect x="955" y="407" width="54" height="5" fill="#13845f"/>
+<rect x="955" y="412" width="54" height="748" fill="#bf3949"/>
+<text x="30" y="164" font-size="14">1</text>
+<text x="30" y="263" font-size="14">100</text>
+<text x="30" y="363" font-size="14">200</text>
+<text x="30" y="463" font-size="14">300</text>
+<text x="30" y="563" font-size="14">400</text>
+<text x="30" y="663" font-size="14">500</text>
+<text x="30" y="763" font-size="14">600</text>
+<text x="30" y="863" font-size="14">700</text>
+<text x="30" y="963" font-size="14">800</text>
+<text x="30" y="1063" font-size="14">900</text>
+<text x="30" y="1163" font-size="14">1000</text>
+<text x="34" y="1190" font-size="14">One pixel per triple at native size. Rank → original index in systems.csv. Physical changes occupy the right half.</text>
+</g></svg>

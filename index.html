@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="Physical conditioning for REBOUND's IAS15 integrator: 2015 vs 2024 comparison, astrophysical binary acceleration-ratio ruler, frozen PR 1 and PR 2 patches, and technical note.">
-<title>IAS15 Under Common External Accelerations — Overview &amp; Two-PR Proposal</title>
+<meta name="description" content="Revisiting the pairwise timestep idea of Pham, Rein &amp; Spiegel (2024) for REBOUND's IAS15 integrator: head-to-head test, 2015 vs 2024 comparison, astrophysical binary acceleration-ratio ruler, frozen PR 1 and PR 2 patches, and technical note.">
+<title>Revisiting Pairwise Timesteps in IAS15 — Overview &amp; Two-PR Proposal</title>
 <style>
   :root {
     --bg: #fafaf8;
@@ -604,8 +604,7 @@
     line-height: 1.48;
   }
   .eps-chart-card {
-    margin-top: 1.15rem;
-    margin-bottom: 0;
+    margin: 1.15rem 0 0;
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius);
@@ -622,6 +621,34 @@
   @media print {
     .eps-chart-card { break-inside: avoid; box-shadow: none; }
   }
+
+  /* Lead comparison table */
+  table.compare-tbl { min-width: 0; }
+  table.compare-tbl tbody th {
+    background: none;
+    font-size: inherit;
+    text-transform: none;
+    letter-spacing: 0;
+    color: var(--ink);
+  }
+  table.compare-tbl tbody tr:last-child th { border-bottom: none; }
+  table.compare-tbl th:not(:first-child), table.compare-tbl td { text-align: right; font-variant-numeric: tabular-nums; }
+  @media (max-width: 640px) {
+    #pairwiseComparison { padding: 0.8rem 0.7rem; }
+    table.compare-tbl { font-size: 0.75rem; }
+    table.compare-tbl th, table.compare-tbl td { padding: 0.5rem 0.18rem; }
+    table.compare-tbl thead th { font-size: 0.66rem; text-transform: none; letter-spacing: 0; vertical-align: bottom; }
+  }
+
+  /* GLOBAL recovery heatmap */
+  #global-recovery { scroll-margin-top: 4.75rem; }
+  #global-recovery h3 { margin: 0 0 0.5rem; font-size: 1.02rem; }
+  #global-recovery p { font-size: 0.88rem; color: var(--ink-muted); margin: 0 0 0.7rem; }
+  #global-recovery figcaption { margin-top: 0.8rem; }
+  .heat-key { list-style: none; display: flex; flex-wrap: wrap; gap: 0.3rem 1.1rem; margin: 0 0 0.8rem; padding: 0; font-size: 0.84rem; }
+  .heat-key li { display: flex; align-items: center; gap: 0.4rem; }
+  .heat-key li > span { width: 14px; height: 14px; flex-shrink: 0; border-radius: 2px; }
+  .heatmap-img { display: block; width: 100%; max-width: 760px; height: auto; margin: 0 auto; }
 
   /* Section 2: Mechanism, Astrophysical Ruler & Notation */
   @media (max-width: 560px) {
@@ -1238,33 +1265,47 @@
       <span class="status-dot"></span>
       <span>Frozen Validation Snapshot · REBOUND main (<code>b162b14</code>) → PR 1 (<code>1b36f3f</code>) → PR 2 (<code>79cf263</code>)</span>
     </div>
-    <h1>IAS15 Under Common External Accelerations</h1>
-    <div class="evidence-card" id="headlineTable" style="margin:1rem 0 1.4rem;">
-      <div class="evidence-head">
-        <h3>PRS23 often fails when the star's pull dominates; PAIRWISE rarely does</h3>
-        <a class="text-link" style="font-size:0.82rem;" href="note.html#fresh-seed">Method and full results →</a>
-      </div>
+    <h1>Revisiting pairwise timesteps in IAS15</h1>
+    <p class="lead">
+      In <a class="text-link" href="https://arxiv.org/abs/2401.02849">Section 5 of Pham, Rein &amp; Spiegel (2024)</a>, we suggested choosing the shortest timescale among particle pairs
+      to keep a star's pull from masking the motion of a tight binary. How well does that idea work, and what does it cost when there are many pairs?
+    </p>
+    <p class="lead">
+      This project tested a direct implementation of that suggestion against a modified rule, <code>PAIRWISE</code>.
+      <strong>Both exceeded the error threshold on 4 of 1,000 synthetic triples. In two short 200-body tests, <code>PAIRWISE</code> took fewer steps.</strong>
+      The median fell from 234 to 184 in a disk and from 221 to 87 in a Plummer sphere.
+    </p>
+    <div class="evidence-card" id="pairwiseComparison" style="margin:1rem 0 1.4rem;">
       <div class="evidence-scroll">
-        <table class="evidence-tbl" style="min-width:0;">
+        <table class="evidence-tbl compare-tbl">
           <thead>
-            <tr><th>Star's pull &divide; binary's own pull</th><th>PRS23 (2024 default) failures</th><th>PAIRWISE failures</th></tr>
+            <tr><th scope="col">Rule at <span style="text-transform:none;">&epsilon;</span> = 10<sup>&minus;9</sup></th><th scope="col">Triples above threshold</th><th scope="col">Triple force evaluations</th><th scope="col">Disk steps</th><th scope="col">Plummer steps</th></tr>
           </thead>
           <tbody>
-            <tr><td>Below 10</td><td>5 of 776</td><td>2 of 776</td></tr>
-            <tr><td>10 to 100</td><td><span class="ev-bad">28 of 134</span></td><td><span class="ev-good">1 of 134</span></td></tr>
-            <tr><td>100 to 1,000</td><td><span class="ev-bad">61 of 70</span></td><td><span class="ev-good">0 of 70</span></td></tr>
-            <tr><td>Above 1,000</td><td><span class="ev-bad">19 of 20</span></td><td><span class="ev-good">1 of 20</span></td></tr>
+            <tr><th scope="row">PRS23 (2024 default)</th><td>113/1,000</td><td>12.49 M</td><td>177</td><td>87</td></tr>
+            <tr><th scope="row">PRS23 on relative motion (RELPRS)</th><td>4/1,000</td><td>15.04 M</td><td>234</td><td>221</td></tr>
+            <tr><th scope="row">PAIRWISE (proposed)</th><td>4/1,000</td><td>15.03 M</td><td>184</td><td>87</td></tr>
           </tbody>
         </table>
       </div>
       <p class="ev-note">
-        1,000 synthetic hierarchical triples (a tight binary orbiting a star), 10 binary orbits each, &epsilon; = 10<sup>&minus;9</sup>, fresh <code>seed = 2026122901</code>.
-        A failure is a relative position error above 10<sup>&minus;4</sup> against a converged reference; neither method stalled.
-        The pull ratio is (<em>M</em><sub>star</sub>/<em>R</em><sup>2</sup>)/(<em>m</em><sub>bin</sub>/<em>r</em><sup>2</sup>), using semi-major axes.
-        Below 10 the two methods perform about the same. The ratio bins were chosen on an earlier set of 1,000, which gave the same pattern: above 10, <code>PRS23</code> failed 113 of 205 and <code>PAIRWISE</code> 1.
-        These are stress tests, not a real population.
+        <strong>Triples:</strong> 1,000 tight binaries, each orbiting a star, for ten inner periods (fresh <code>seed = 2026122901</code>). The threshold is a relative position error of 10<sup>&minus;4</sup> against converged Taylor-series references. Force evaluations are totals over all 1,000.
+        <strong>Disk and Plummer sphere:</strong> median steps over five random starts at <em>N</em> = 200, for 30 disk time units and 0.3 Plummer time units.
+      </p>
+      <p class="ev-note">
+        <strong>The rules:</strong> <code>PRS23</code> is REBOUND's shipped default and works particle by particle. The other two are experimental.
+        <code>RELPRS</code>, this project's reading of the 2024 suggestion and not code from that paper, uses each pair's total relative acceleration, jerk and snap; <code>PAIRWISE</code> estimates each pair's mutual gravitational timescale and keeps a single-particle check.
+      </p>
+      <p class="ev-note">
+        <strong>What this shows:</strong> the miss counts tie at this tolerance, though only two triples are missed by both. The 200-body tests count steps. They do not show that <code>PAIRWISE</code> is faster in wall-clock time or more accurate, and other published rules can take fewer steps.
+        Still open: do the saved steps mean less computing time at comparable accuracy on longer runs?
+        <a class="text-link" href="note.html#simpler-rules">All rules and limits →</a> <a class="text-link" href="note.html#prior-work">Earlier work →</a>
       </p>
     </div>
+    <p class="ev-note" style="margin:0 0 1rem;">
+      <strong>AI-generated work.</strong> AI tools wrote the code, derivations, benchmarks, text and audits here. No person has independently reproduced them yet.
+      <a class="text-link" href="#authorship">Who did what →</a>
+    </p>
     <p class="lead">
       In REBOUND, the 2024 default criterion (<code>PRS23</code>, Pham, Rein &amp; Spiegel 2024) avoids the 9th-derivative (<code>b6</code>)
       timestep ratio behind the stalls of 2015 <code>GLOBAL</code> (Rein &amp; Spiegel 2015). Because it scales with each body's total acceleration
@@ -1272,20 +1313,10 @@
       inflates &Delta;<em>t</em> &prop; (<em>a</em><sub>ext</sub>/<em>a</em><sub>bin</sub>)<sup>1/2</sup>, and a zero-acceleration
       crossing drives the predicted &Delta;<em>t</em> → 0. On circular binaries under large uniform <em>a</em><sub>ext</sub>, <code>GLOBAL</code>
       inflates more slowly (&Delta;<em>t</em> &prop; <em>a</em><sub>ext</sub><sup>1/7</sup>). At &epsilon; = 10<sup>&minus;9</sup>, <code>GLOBAL</code>
-      exhausts its step budget on 752 of 1,000 synthetic hierarchical triples, while <code>PRS23</code> finishes all 1,000 but
+      exhausts its step budget on 752 of an earlier set of 1,000 synthetic hierarchical triples (<code>seed = 2026122801</code>), while <code>PRS23</code> finishes all 1,000 but
       ends above 10<sup>&minus;4</sup> relative position error on 118. Below is a compact, opt-in <strong>two-PR proposal</strong> (<code>PR 1</code> bug fixes &amp; hygiene +
       <code>PR 2</code> direct-gravity <code>PAIRWISE</code> + <code>0.25&middot;A85</code> + softened-core cap) aimed at improving
       physical conditioning for direct Newtonian gravity while keeping <code>PRS23</code> as the default.
-    </p>
-    <p class="ev-note" style="margin:0 0 1rem;">
-      <strong>The problem was already known.</strong>
-      <a class="text-link" href="https://arxiv.org/abs/2401.02849">Pham, Rein &amp; Spiegel (2024)</a>, Section 5, describes it for the Earth–Moon–Sun system:
-      the Sun's pull makes the timestep about twice as long as for the Earth–Moon pair alone. The paper suggests lowering &epsilon;, or taking the minimum timescale over particle pairs, which costs more.
-      This work measures how large the errors become and compares pairwise fixes, including that one, for accuracy and cost. <a class="text-link" href="note.html#prior-work">Earlier work →</a>
-    </p>
-    <p class="ev-note" style="margin:0 0 1rem;">
-      <strong>AI-generated work.</strong> AI tools wrote the code, derivations, benchmarks, text and audits here. No person has independently reproduced them yet.
-      <a class="text-link" href="#authorship">Who did what →</a>
     </p>
     <div class="hero-actions">
       <a class="action-btn primary" href="note.html">
@@ -1407,6 +1438,34 @@
           Coordinate roundoff at large <em>a</em><sub>ext</sub> remains. <code>PRS23</code> stays the default, and non-direct-gravity limits are listed below.
         </div>
       </div>
+    </div>
+
+    <!-- PULL-RATIO TABLE (fresh seed) -->
+    <div class="evidence-card" id="headlineTable" style="margin:1.15rem 0 0;">
+      <div class="evidence-head">
+        <h3>PRS23 often fails when the star's pull dominates; PAIRWISE rarely does</h3>
+        <a class="text-link" style="font-size:0.82rem;" href="note.html#fresh-seed">Method and full results →</a>
+      </div>
+      <div class="evidence-scroll">
+        <table class="evidence-tbl" style="min-width:0;">
+          <thead>
+            <tr><th>Star's pull &divide; binary's own pull</th><th>PRS23 (2024 default) failures</th><th>PAIRWISE failures</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Below 10</td><td>5 of 776</td><td>2 of 776</td></tr>
+            <tr><td>10 to 100</td><td><span class="ev-bad">28 of 134</span></td><td><span class="ev-good">1 of 134</span></td></tr>
+            <tr><td>100 to 1,000</td><td><span class="ev-bad">61 of 70</span></td><td><span class="ev-good">0 of 70</span></td></tr>
+            <tr><td>Above 1,000</td><td><span class="ev-bad">19 of 20</span></td><td><span class="ev-good">1 of 20</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="ev-note">
+        1,000 synthetic hierarchical triples (a tight binary orbiting a star), 10 binary orbits each, &epsilon; = 10<sup>&minus;9</sup>, fresh <code>seed = 2026122901</code>.
+        A failure is a relative position error above 10<sup>&minus;4</sup> against a converged reference; neither method stalled.
+        The pull ratio is (<em>M</em><sub>star</sub>/<em>R</em><sup>2</sup>)/(<em>m</em><sub>bin</sub>/<em>r</em><sup>2</sup>), using semi-major axes.
+        Below 10 the two methods perform about the same. The ratio bins were chosen on an earlier set of 1,000, which gave the same pattern: above 10, <code>PRS23</code> failed 113 of 205 and <code>PAIRWISE</code> 1.
+        These are stress tests, not a real population.
+      </p>
     </div>
 
     <!-- HIERARCHICAL BINARIES EVIDENCE CARD -->
@@ -1608,6 +1667,37 @@
           <text x="700" y="322.5" text-anchor="middle" fill="#0f766e">3</text>
         </g>
       </svg>
+    </figure>
+
+    <!-- GLOBAL RECOVERY HEATMAP (original SVG, session 6) -->
+    <figure class="eps-chart-card" id="global-recovery">
+      <h3>Can a small change rescue a stalled GLOBAL run?</h3>
+      <p>
+        This is a separate question about the older 2015 rule. On the earlier set of 1,000 triples (<code>seed = 2026122801</code>), <code>GLOBAL</code> hit the 50,000-step limit on 752 systems.
+        Changing just the initial timestep rescued 6 of those 752. <strong>739 hit the limit in all 16 variants.</strong>
+        Raising the limit to 200,000 steps without changing the initial conditions let 26 of the 752 finish.
+      </p>
+      <ul class="heat-key" aria-label="Heatmap colors">
+        <li><span style="background:#13845f;"></span><div>Finished, error &le; 10<sup>&minus;4</sup></div></li>
+        <li><span style="background:#f5a623;"></span><div>Finished, error above 10<sup>&minus;4</sup> (none)</div></li>
+        <li><span style="background:#bf3949;"></span><div>Hit the step limit (&ldquo;Stalled&rdquo;)</div></li>
+        <li><span style="background:#9ca3af;"></span><div>Unresolved reference (none)</div></li>
+      </ul>
+      <a href="validation/global_recovery/heatmap_1000x16.svg"><img class="heatmap-img" src="validation/global_recovery/heatmap_1000x16.svg" width="1050" height="1210" loading="lazy" alt="GLOBAL over ten periods at ε = 10⁻⁹. Of 1,000 triples, 221 completed all 16 variants, 40 had mixed outcomes and 739 hit the step limit in all 16."></a>
+      <figcaption>
+        <p>
+          Each row is one triple, sorted by how often it hit the limit. Each column changes one aspect of the run. From left to right, the groups of four change the first timestep; rotate the system; change the inner phase or semimajor axis; and change the inner eccentricity or outer phase.
+        </p>
+        <p>
+          In words: 221 triples finished all 16 variants, 40 had mixed outcomes and 739 hit the limit every time. Every run that finished met the error threshold, so no cell is orange or gray. Hitting the limit means the step budget ran out, not that the run could never finish.
+        </p>
+        <p>
+          <a class="text-link" href="validation/global_recovery/heatmap_1000x16.svg">Open the full-size figure</a> to inspect individual rows ·
+          <a class="text-link" href="validation/global_recovery/outcomes_16_variants.csv" download>all 16,000 outcomes (CSV)</a> ·
+          <a class="text-link" href="validation/global_recovery/systems.csv" download>row order (CSV)</a> ·
+          <a class="text-link" href="note.html#global-recovery">Method and interpretation →</a>
+        </p>
+      </figcaption>
     </figure>
   </section>
 
@@ -1970,8 +2060,8 @@
       <li><strong>Antigravity (Gemini):</strong> literature and code audit, early prototypes, first PR 1 and PR 2 branches, the <code>e7a07da</code> benchmark suite including Plots 4&ndash;6, and the original versions of these pages.</li>
       <li><strong>Claude (web):</strong> technical critique, the original <code>PAIRWISE</code> patch and its optimized second version, and the preliminary Xeon timing.</li>
       <li><strong>ChatGPT (web):</strong> technical critique, proposed experiments and later reviews.</li>
-      <li><strong>Claude Code (Claude Opus):</strong> the PR 1 regression fix that produced <code>1b36f3f</code> and <code>79cf263</code>, the tolerance sweep, the converged references, the binding and roundoff diagnostics, the reproducible Plot 7, and this revision.</li>
-      <li><strong>Codex (OpenAI):</strong> read-only recounts and the scientific audit behind this revision. It ran no simulations.</li>
+      <li><strong>Claude Code (Claude Opus):</strong> the PR 1 regression fix that produced <code>1b36f3f</code> and <code>79cf263</code>, the tolerance sweep, the converged references, the binding and roundoff diagnostics, the reproducible Plot 7, the fresh-seed test and comparison of timestep rules, the initial conditions and reference code reused in the recovery study, and the edits in this revision.</li>
+      <li><strong>Codex (OpenAI):</strong> read-only recounts and the scientific audit behind an earlier revision. In a separate session it ran and analyzed the <code>GLOBAL</code> recovery study (<a class="text-link" href="#global-recovery">heatmap</a>), and it wrote the plan for this revision.</li>
       <li><strong>Other AI reviews:</strong> a web Gemini review and a local panel of Claude, Codex and Gemini reviewers commented on earlier versions.</li>
     </ul>
     </div>

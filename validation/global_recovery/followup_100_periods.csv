@@ -1,0 +1,14 @@
+idx,arm,status,steps,periods_reached
+826,bigA,step_cap,500000,64.0130908
+166,dt70,step_cap,500000,11.7870219
+667,bigA,step_cap,500000,27.9919189
+299,dt-,completed,69667,100
+344,dt-,completed,348935,100
+237,bigA,step_cap,500000,27.9746285
+182,bigA,step_cap,500000,10.3598762
+387,dt+,step_cap,500000,20.0332889
+447,ecc-,step_cap,500000,42.0651949
+98,dt-,step_cap,500000,15.7376923
+916,dt+,step_cap,500000,26.7765083
+933,rotA,step_cap,500000,39.040975
+340,rotB,step_cap,500000,14.8360527
