@@ -22,24 +22,45 @@ refs = {r['id']: r for r in rows(diag / 'refs.csv')
 runs = {}
 errors = {}
 H = float.fromhex
-for r in rows(base / 'data/analogue_300.csv'):
-    case, rule = r['id'], r['rule']
+def relative_error(case, r):
     ref = refs[case]
     assert ref['completed'] == r['ok'] == '1' and r['t'] == r['T']
     assert H(r['T']) == 300 * H(ics[case]['P'])
     assert all(int(r[k]) == 0 for k in ('stalled', 'hits', 'clamps', 'pc12'))
-    assert float(r['floor']) > 0 and (case, rule) not in runs
-    runs[case, rule] = r
+    assert float(r['floor']) > 0
     target = [H(ref[k]) for k in 'xyz']
     pos = [H(x) for x in r['state'].split()[:3]]
-    errors[case, rule] = math.dist(pos, target) / math.hypot(*target)
+    return math.dist(pos, target) / math.hypot(*target)
+
+
+for r in rows(base / 'data/analogue_300.csv'):
+    key = r['id'], r['rule']
+    assert key not in runs
+    runs[key] = r
+    errors[key] = relative_error(key[0], r)
 
 cases = sorted({c for c, _ in runs})
 assert len(cases) == 80 and len(runs) == 240
 assert all(runs[c, 'F']['accepted'] == runs[c, 'X']['accepted'] for c in cases)
-for rule in 'FXR':
-    e = [errors[c, rule] for c in cases]
-    print(rule, 'above 1e-4:', sum(x > 1e-4 for x in e), 'of 80, median:', median(e))
+factors = {'10': 0.99, '11': 1.01, '12': 0.8, '13': 1.2}
+samples = {1.0: errors}
+for r in rows(base / 'data/analogue_offsets.csv'):
+    assert r['id'].endswith('_300')
+    key = r['id'][:-4], r['rule']
+    sample = samples.setdefault(factors[r['rep']], {})
+    assert key not in sample and r['eps'] == runs[key]['eps']
+    sample[key] = relative_error(key[0], r)
+
+expected = {1.0: [47,59,55], 0.99: [49,63,62], 1.01: [50,59,56],
+            0.8: [58,50,54], 1.2: [49,56,59]}
+for factor, counts in expected.items():
+    sample = samples[factor]
+    assert sample.keys() == runs.keys()
+    series = [[sample[c, rule] for c in cases] for rule in 'FXR']
+    actual = [sum(x > 1e-4 for x in values) for values in series]
+    medians = [median(values) for values in series]
+    print(factor, 'F/X/R above 1e-4 of 80:', actual, 'medians:', medians)
+    assert actual == counts and medians[0] < min(medians[1:])
 
 # Post hoc selection, two cases in each of four geometries.
 chosen = set()

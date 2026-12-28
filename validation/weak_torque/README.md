@@ -46,7 +46,19 @@ The follow-up also used four synthetic Didymos geometries at nominal separation 
 
 `data/analogue_300.csv` contains the 240 nominal 300-period rows from the follow-up (the common suffix `_300` is removed from IDs). The first three hexadecimal state values give the final binary separation vector. Divide the norm of its error by the norm of the reference vector. `check_analogues.py` checks completion, epochs and floor hits, and computes the counts using the archived [initial conditions](../diagnostics/data/ics.csv) and [order-30 double-double Taylor references](../diagnostics/data/refs.csv) for those exact binary64 inputs. The original candidate driver is outside this archive.
 
-For each geometry we selected the largest R error and the largest X error among starts where X alone of F and X exceeded 1e-4. This targeted check covers eight starts. Each row of `data/analogue_steps.csv.gz` gives the ID, rule, unconverged step count, relative final clock correction, stored replay error and all accepted steps in hexadecimal. The replay uses the [Jacobi solver](../diagnostics/src/reference.cpp), adjusting the last interval to reach the stored target exactly. It changes precision, coordinates, convergence and clock handling together. The selection cannot estimate how common these errors are.
+[Initial-step repeats](data/analogue_offsets.csv) contain 960 additional rows for the same 80 starts and three settings. The ID column retains the suffix “_300”. The repeat codes 10, 11, 12 and 13 multiply each nominal first step by 0.99, 1.01, 0.8 and 1.2 respectively. These repeats measure numerical sensitivity on the original sample.
+
+| Initial step multiplier | Frozen F above 1e-4 | Stretch only X | Retuned R |
+|---|---:|---:|---:|
+| 1.00 | 47 | 59 | 55 |
+| 0.99 | 49 | 63 | 62 |
+| 1.01 | 50 | 59 | 56 |
+| 0.80 | 58 | 50 | 54 |
+| 1.20 | 49 | 56 | 59 |
+
+The checker prints all five sets of counts and medians. The frozen rule had the lowest median each time, even at 0.8.
+
+For each geometry at the nominal first step we selected the largest R error and the largest X error among starts where X alone of F and X exceeded 1e-4. This targeted check covers eight starts. Each row of `data/analogue_steps.csv.gz` gives the ID, rule, unconverged step count, relative final clock correction, stored replay error and all accepted steps in hexadecimal. The replay uses the [Jacobi solver](../diagnostics/src/reference.cpp), adjusting the last interval to reach the stored target exactly. It changes precision, coordinates, convergence and clock handling together. The selection cannot estimate how common these errors are.
 
 Run `python3 check_analogues.py` for the counts and archived replay summary. To repeat the 24 fixed-schedule solves on macOS with Apple Clang and Homebrew GMP, run
 
