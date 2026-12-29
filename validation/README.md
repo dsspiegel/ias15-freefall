@@ -18,7 +18,7 @@ REBOUND commits:
 | `prior_work/` | Comparison of timestep rules and the fresh-seed test (Sections 4.8 and 4.9 of the note). |
 | `global_recovery/` | Can a small change rescue a stalled `GLOBAL` run? Heatmap and outcomes (Section 4.10). The driver and full run file are not archived here. |
 | `step_cost/` | Why the direct relative rule took more steps, and what the single-particle check does alone (Section 4.11). Frozen `PAIRWISE` and `PRS23` plus **experimental** rules. |
-| `weak_torque/` | Angular momentum transfer in repeated weak encounters and 300-period binary analogues with selected high-precision replays (Section 4.12). Frozen `PAIRWISE` plus **experimental** settings. |
+| `weak_torque/` | Angular momentum transfer in repeated weak encounters and 300-period binary analogues with selected high-precision replays (Section 4.12). Frozen `PAIRWISE`, matched `GLOBAL` and `PRS23` runs, and separate experimental settings. |
 | `prs24_pr2_plot7.csv`, `prs24_pr2_plot7_ics.csv` | Plot 7: 50 binaries in a Plummer cluster at 40 separations, plus the exact initial conditions as hexadecimal doubles. |
 | `rerun_79cf263/` | Core suite and `a_ext` sweep rerun with the drivers in this directory. Errors and step counts match the `e7a07da` files, stalled runs have `nan` errors, and `min_dt` floor hits are counted. |
 | `triples_eps_sweep.csv`, `triples_eps_sweep_summary.csv` | The same triple sweep against the **superseded** fixed-step (`/200`) references. Kept for the record; do not use its accuracy counts. |

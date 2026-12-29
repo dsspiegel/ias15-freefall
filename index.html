@@ -1212,7 +1212,7 @@
     <h1>Which encounters should set the IAS15 timestep?</h1>
     <p class="lead">A tight binary needs short steps to follow its orbit. A close flyby between two tiny bodies can be just as brief, yet barely deflect either one. Should both force the entire simulation to take equally short steps?</p>
     <p class="context">IAS15’s default rule (<strong>PRS23</strong>) can miss the binary’s motion when a star pulls strongly on both bodies. The <a class="text-link" href="https://arxiv.org/abs/2401.02849">2024 paper suggested</a> checking each pair’s relative motion instead. We call that approach <strong>RELPRS</strong>.</p>
-    <p class="context">In a crowded system, even one weak flyby can then dictate the step for everyone. Our proposed rule (<strong>PAIRWISE</strong>) checks how rapidly each pair’s mutual gravity changes and allows longer steps when that interaction is weak. Can it keep the binary accuracy while avoiding extra steps elsewhere?</p>
+    <p class="context">In a crowded system, even one weak flyby can then dictate the step for everyone. Our proposed rule (<strong>PAIRWISE</strong>) checks how rapidly each pair’s mutual gravity changes and allows longer steps when that interaction is weak. It also skips pairs of massless particles and can cheaply rule out many distant pairs.</p>
     <div class="opening-tests" id="pairwiseComparison">
      <div class="evidence-card">
       <h3>1,000 synthetic triples</h3>
@@ -1242,7 +1242,7 @@
      </div>
     </div>
     <p class="ev-note">Both tests used ε = 10<sup>−9</sup>. The triples are a fresh set of deliberately challenging binaries orbiting a star. Their miss rates do not estimate failure rates in nature. <a class="text-link" href="note.html#simpler-rules">Methods and other rules →</a></p>
-    <p class="context"><strong>How much can we safely relax the timestep?</strong> A small error in one weak encounter can accumulate over many orbits. In <a class="text-link" href="#weak-torque">one synthetic system</a>, PAIRWISE conserved total angular momentum to a few parts in 10<sup>16</sup> while missing the change in one component of one body’s angular momentum by about 3%.</p>
+    <p class="context"><strong>How much can we safely relax the timestep?</strong> A small error in one weak encounter can accumulate over many orbits. In <a class="text-link" href="#weak-torque">repeated encounters</a>, GLOBAL, PRS23 and PAIRWISE conserved total angular momentum extremely well while sometimes getting a small orbital tilt wrong by several percent.</p>
     <p class="ev-note"><strong>Heavily AI-assisted research.</strong> No person has independently reproduced the results. <a class="text-link" href="#authorship">AI disclosure</a></p>
   </div>
 
@@ -1299,19 +1299,21 @@
       <p class="ev-note">Five starts per system, 200 bodies, ε = 10<sup>−9</sup>. The disk ran for 30 time units and the Plummer sphere for 0.3. Compare rules within a column. <strong>Fewer steps do not establish a wall-clock speedup or better accuracy.</strong></p>
     </div>
     <p class="sec-intro">Tests with 20 more starts per system helped separate the causes. Allowing longer steps for weak neighbours explained most of the step reduction in the disk. In the Plummer sphere, the key change was isolating mutual gravity from the pull of the other stars.</p>
+    <p class="sec-intro"><strong>Checking a pair also costs time.</strong> Two distant bodies can each be accelerating rapidly around different stars. Their relative acceleration can even pass through zero while their relative jerk stays large, driving the RELPRS timestep toward zero. Distance alone tells us little about that risk. The mutual pull, however, falls off predictably. A <a class="text-link" href="note.html#derivation-prefilter">conservative bound</a> lets PAIRWISE skip the full calculation for many pairs. The scan still scales as O(N²).</p>
+    <p class="sec-intro">In <a class="text-link" href="note.html#timing">separate Apple M2 timings</a>, PAIRWISE cost 1.2–2.8% more wall time than the default on 200–500 body disks. We have no direct timing against an optimized RELPRS. For a few bodies with no swarm of weak neighbours, the triple results give little reason to prefer the more complicated rule.</p>
     <p class="sec-intro">The individual check alone matched <code>PAIRWISE</code>’s step count in 42 of 50 starts. The reason to include a pair check comes from the binaries. Step counts alone omit the time spent checking pairs on each step. <a class="text-link" href="note.html#step-cost">Compare each change separately →</a></p>
   </section>
 
   <section class="story" id="weak-torque">
-    <div class="sec-kicker">03 · A limit of the proposed rule</div>
+    <div class="sec-kicker">03 · Repeated weak encounters</div>
     <h2>Can conserved angular momentum hide an error?</h2>
     <!-- WEAK TORQUE (validation/weak_torque) -->
     <figure class="eps-chart-card">
 
       <p>
-        In a separate test of <code>PAIRWISE</code>, two small bodies circle a star on perpendicular orbits and pass each other twice per orbit.
+        In a synthetic test, two small bodies circle a star on perpendicular orbits and pass each other twice per orbit.
         The repeated passes gradually tilt the first body’s orbit. We measure that tilt through the change in one component of its angular momentum per unit mass about the star.
-        <strong>After 64 orbits the calculation underestimated that change by about 3%, while the system’s total angular momentum held to a few parts in 10<sup>16</sup>.</strong>
+        <strong>After 64 orbits PAIRWISE underestimated that change by about 3%, while the system’s total angular momentum held to a few parts in 10<sup>16</sup>.</strong>
         Errors in how the bodies share angular momentum can cancel in the total.
       </p>
       <a href="validation/weak_torque/transfer_vs_total_L.svg"><picture><source media="(max-width: 640px)" srcset="validation/weak_torque/transfer_vs_total_L_narrow.svg" width="365" height="630"><img class="heatmap-img" src="validation/weak_torque/transfer_vs_total_L.svg" width="730" height="310" loading="lazy" alt="Two panels with separate scales, frozen PAIRWISE, one physical system run as 8 numerical variants. Left, median signed error in angular momentum transfer: -3.6 percent at 1 orbit, -2.9 percent at 8 orbits, -3.1 percent at 64 orbits. Right, median relative drift in total angular momentum: 0.6e-16 at 1, 1.9e-16 at 8, 4.3e-16 at 64."></picture></a>
@@ -1320,9 +1322,10 @@
           <strong>Measured integrations, frozen <code>PAIRWISE</code> (<code>79cf263</code>), &epsilon; = 10<sup>&minus;9</sup>.</strong> The two panels use different scales. Each dot is one run and each black line is a median.
           The eight dots per column are the <em>same</em> physical system with rotated coordinates and a different first step, not eight systems. Transfer error is measured against a much tighter integration.
         </p>
+        <p><strong>All three modes can miss the tilt.</strong> We repeated the 64-orbit test at four mass scales. At the two largest masses, PAIRWISE reduced the median absolute error in that change by four to six orders of magnitude relative to PRS23. At the mass shown here, PAIRWISE crossings repeatedly landed at similar positions within long steps. PAIRWISE did worse (3.08%, versus 1.27% for PRS23 and 1.86% for GLOBAL). At the smallest mass it did slightly better than PRS23 (0.85% versus 1.27%). <a class="text-link" href="note.html#matched-modes">All 96 runs and the role of step placement →</a> RELPRS was not tested.</p>
         <p>
           <strong>The size and sign vary.</strong> With slightly different orbital periods (16 synthetic configurations, three numerical variants each), errors passed 1% in 6 of the 16 configurations and reached 14%, this time too large.
-          The absolute errors are small: at most 2 &times; 10<sup>&minus;9</sup> of a body's own angular momentum. <code>PRS23</code> and <code>RELPRS</code> are outside this particular comparison.
+          The absolute errors are small: at most 2 &times; 10<sup>&minus;9</sup> of a body's own angular momentum. Only PAIRWISE and experimental variants were tested with these altered periods.
         </p>
         <details class="support" id="stretch-tests"><summary>What if we take shorter steps for weak pairs?</summary><p>
           Combining a smaller timestep increase for weak pairs (exponent 1/15 instead of 1/7) with a looser tolerance used 3% more force calls in those 16 configurations and left no error above the resolution limit.
@@ -1993,7 +1996,7 @@
         <div class="question-num">Question 2 · Is the Extra Code Worth It?</div>
         <h3>Is <code>PAIRWISE</code>'s extra code (+407 net lines in <code>src/</code>) worth it over directly applying <code>PRS23</code> to each pair?</h3>
         <p style="margin-bottom:0.5rem;">
-          At &epsilon; = 10<sup>&minus;9</sup> the direct version (<code>RELPRS</code>) tied <code>PAIRWISE</code> on the triples, with 4 misses each at nearly equal cost, but took 1.3 to 2.5 times as many steps in the <a class="text-link" href="note.html#simpler-rules">short 200-body tests</a>. In those tests <code>PAIRWISE</code>'s single-particle check alone took about as few steps, so they <a class="text-link" href="note.html#step-cost">do not show the pair estimate is needed</a>. We have not compared their wall-clock time, and our <code>RELPRS</code> is an unoptimized test version, so the size of a finished one is unknown.
+          At &epsilon; = 10<sup>&minus;9</sup> the direct version (<code>RELPRS</code>) tied <code>PAIRWISE</code> on the triples, with 4 misses each with nearly equal force counts, but took 1.3 to 2.5 times as many steps in the <a class="text-link" href="note.html#simpler-rules">short 200-body tests</a>. In those tests <code>PAIRWISE</code>'s single-particle check alone took about as few steps, so they <a class="text-link" href="note.html#step-cost">do not show the pair estimate is needed</a>. We have not compared their wall-clock time, and our <code>RELPRS</code> is an unoptimized test version, so the size of a finished one is unknown.
         </p>
         <p>
           <strong>Supporting detail:</strong> <code>PAIRWISE</code>'s overhead relative to <code>PRS23</code> on Apple M2 ranges from &minus;7.45% to +5.95%, with 11 of 15 systems under +5%. A preliminary run on a shared cloud Xeon (not reproduced here; dedicated x86-64 timing pending) suggests up to about +8% for very small systems. A simpler single-level screen would shrink the patch; we have no archived timing of its extra cost.

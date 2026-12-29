@@ -2,7 +2,15 @@
 
 Behind the figure on `index.html` and Section 4.12 of `note.html`. AI-generated; no person has reproduced it.
 
-All systems are synthetic. **Frozen `PAIRWISE`** means the published patch, commit `79cf263`, at ε = 1e-9. Every other rule here is an **experimental setting**: it is not in the patches and is not a proposed default. `PRS23` and `RELPRS` were not run.
+All systems are synthetic. **Frozen `PAIRWISE`** means the published patch, commit `79cf263`, at ε = 1e-9. The matched comparison includes `GLOBAL`, `PRS23` and frozen `PAIRWISE`. The separate experimental settings are absent from the patches. No run here used `RELPRS`.
+
+### Matched modes at equal periods
+
+[Results](matched_modes/results.csv) cover 96 completed integrations at ε = 10⁻⁹. Four nominal weaknesses (`S` = S₀) × three modes × eight numerical variants, each covering 64 orbits. The plot still shows only frozen PAIRWISE at S₀ = 10⁷. Detuned runs are separate.
+
+For the table in §4.12, group by `S,mode` and take 100 times the median of `absfrac`. The signed fractional error `frac` uses the corresponding `ref2` transfer in `data/exchange.csv`. The relative drift in total angular momentum is `drift`. The analytic replay gives `replay`, with absolute discrepancy `miss`. The mean duration of steps containing detected crossings, divided by sin(0.02), is `length`. The concentration of the 128 within-step phases uses nominal crossing times (j + ½)π for `nominal_lock` and interpolated closest approaches for `lock`. High concentration allows errors to repeat, even though it says nothing about their size.
+
+To reproduce from this directory, first build with `bash build.sh /path/to/rebound-clone`, then use `bash matched_modes/run.sh`. The archived C driver uses the instrumented library built by the parent script. The wrapper and Python paths have been adapted to this layout. New output goes to `build/matched_results.csv`. The driver checks completion at the target epoch, stalls, clamps, floor hits and iteration warnings before scoring. Only successful rows enter the CSV. The script also checks exact agreement with the original frozen PAIRWISE final states on the original platform. Different builds may change the step sequence and fail that check.
 
 | File | Contents |
 |---|---|

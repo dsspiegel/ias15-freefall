@@ -379,7 +379,7 @@
       A shared acceleration can lengthen IAS15’s timestep without changing the binary’s relative orbit. On the <a href="#fresh-seed">fresh ensemble of 1,000 synthetic triples</a>, 113 integrations with the default rule (<code>PRS23</code>) exceeded $10^{-4}$ relative error in the separation vector after ten inner orbits at $\varepsilon=10^{-9}$. Applying the <a href="#prior-work">2024 suggestion</a> to relative motion (<code>RELPRS</code>) reduced that count to four. A modified rule based on mutual gravity (<code>PAIRWISE</code>) also missed four. Only two misses overlapped.
     </p>
     <p class="memo-abstract">
-      <code>PAIRWISE</code> took <a href="#step-cost">fewer steps than RELPRS</a> in two short 200-body tests. Whether it saves wall time remains open. Relaxing the constraint on weak pairs can also distort a <a href="#weak-torque">small cumulative torque</a> even when total angular momentum is conserved to roundoff. The proposed patches keep <code>PRS23</code> as the default.
+      Mutual gravity lets <code>PAIRWISE</code> screen distant pairs and relax the step constraint for weak encounters. It took <a href="#step-cost">fewer steps than RELPRS</a> in two short 200-body tests. Whether it saves wall time remains open. In <a href="#matched-modes">repeated encounters</a>, GLOBAL, PRS23 and PAIRWISE each sometimes misjudged a small orbital tilt despite conserving total angular momentum to roundoff. The proposed patches keep <code>PRS23</code> as the default.
     </p>
     <p class="memo-abstract">
       <strong>This is heavily AI-assisted work.</strong> AI tools produced the derivations, code, experiments and text. No person has independently reproduced the results. <a href="#authorship">AI disclosure →</a>
@@ -1041,6 +1041,8 @@
     </table>
   </div>
   <ul>
+    <li><strong>Why change the pair check?</strong> Even far apart, two bodies can have substantial relative acceleration, jerk and snap from other sources. Separation alone cannot bound the RELPRS timescale away from zero. Near cancellation of the total accelerations can drive it to zero at finite relative jerk. PAIRWISE uses the positive scale $\mu/r_s^2$ for massive pairs at finite nonzero softened separation, skips pairs of two massless particles and stretches the timestep for weak interactions. The separate single-body check uses $0.25$ times the squared Aarseth timescale as a guard at ordinary acceleration zeros.</li>
+    <li><strong>Cost per step.</strong> The scan remains $O(N^2)$, but $r_s^2 \ge 10mv^2+m^2a^2$ permits early rejection (also require $3r_s^3 \ge m\mu$ with softening, <a href="#derivation-prefilter">§3.1</a>). In <a href="#timing">separate Apple M2 tests</a>, elapsed time relative to PRS23 ranged from −7.45% to +5.95% (+1.2–2.8% for disks with 200–500 bodies). Four planets plus 2,000 test particles cost 0.75% more per step and 5.84% more overall. These measurements neither isolate the screen’s contribution nor compare against an optimized RELPRS. Few-body hierarchies offer few pairs to screen. Free-fall plus flyby also reached four misses at the tighter tolerance of $10^{-11}$.</li>
     <li><strong>All three alternatives greatly reduce the failures.</strong> At $\varepsilon = 10^{-9}$ on the new seed, <code>PRS23</code> fails on 113 of 1,000 triples; <code>RELPRS</code>, free-fall + flyby and tidal fail on 4, 15 and 21. The remedy does not depend on <code>PAIRWISE</code>'s particular form.</li>
     <li><strong>On the triples, the 2024 suggestion ties <code>PAIRWISE</code> at $\varepsilon = 10^{-9}$</strong>, with 4 misses each and 15.04M against 15.03M force evaluations. Only two misses are shared: <code>RELPRS</code> misses <code>540</code>, <code>542</code>, <code>671</code> and <code>819</code>; <code>PAIRWISE</code> misses <code>68</code>, <code>540</code>, <code>547</code> and <code>671</code>.</li>
     <li><strong>With 200 bodies, the 2024 suggestion took 1.3 to 2.5 times as many steps as <code>PAIRWISE</code></strong> in these two systems. <a href="#step-cost">§4.11</a> separates two causes. This is a count of steps in two different kinds of system. It does not show a trend with $N$, a wall-clock saving or better accuracy. No rule stalled.</li>
@@ -1147,9 +1149,9 @@
   <p class="caption">
     Medians over measured integrations with frozen <code>PAIRWISE</code> (<code>79cf263</code>) of <em>one</em> synthetic system, in eight numerical variants (rotated coordinates and a different first step), at $\varepsilon = 10^{-9}$ and nominal weakness $S_0 = 10^7$ at closest approach. Negative errors mean too little transfer. The first body's own specific angular momentum is 1 in these units; the drift is relative to the total. <a href="index.html#weak-torque">Figure on the overview page</a>.
   </p>
+  <p><strong>All three modes made percent-level errors.</strong> At this mass scale the median absolute transfer error was 1.27% for PRS23, 1.86% for GLOBAL and 3.08% for PAIRWISE. At the other three masses PAIRWISE did better than PRS23. <a href="#matched-modes">Compare four mass scales and crossing phases →</a></p>
   <ul>
-    <li><strong>The error does not grow steadily with weakness.</strong> At $S_0 = 10^5$, $10^6$, $10^7$ and $10^8$, the median size of the error after 64 orbits is $1.1\times10^{-6}$%, $1.2\times10^{-4}$%, 3.1% and 0.85%.</li>
-    <li><strong>Step placement explains it, after the fact.</strong> We summed the analytic torque, on unperturbed circles, at the step times the integrator had recorded. This replay is not an integration. It matches the measured error at 64 orbits to within 0.001 percentage points, but it needs the recorded steps, so it cannot predict the error.</li>
+    <li><strong>Step placement explains it, after the fact.</strong> For frozen PAIRWISE at all four mass scales, we summed the analytic torque, on unperturbed circles, at the step times the integrator had recorded. This replay is not an integration. It matches the measured error at 64 orbits to within 0.001 percentage points, but it needs the recorded steps, so it cannot predict the error.</li>
   </ul>
   <p>
     <strong>Slightly different periods.</strong> To avoid relying on exact repetition, the second orbit was made slightly larger or smaller. Two phase offsets (0.025, 0.08), four nominal strengths and two signs give 16 physical configurations, each run in three numerical variants for 32 orbits.
@@ -1177,12 +1179,26 @@
     <li id="long-binaries"><strong>The frozen rule gave the lowest median error at every initial step size tested.</strong> We ran four synthetic Didymos analogues for 300 binary periods, with 20 starting phases each. The relative error in the binary separation vector exceeded $10^{-4}$ in <strong>47 of 80</strong> starts with frozen <code>PAIRWISE</code>, <strong>59</strong> with only the stretch changed to $S^{1/15}$, and <strong>55</strong> with that stretch and $\eta=0.26$. The first two settings took the same number of accepted steps on every start.</li>
     <li><strong>The threshold counts were more sensitive to the initial step.</strong> We repeated all 80 starts with the initial step multiplied by 0.99, 1.01, 0.8 and 1.2. At 0.8 the frozen rule had the most exceedances (58, versus 50 and 54 in the same order as above). It had the fewest at the other three multipliers.</li>
     <li><strong>Were the steps too long?</strong> For eight starts selected after examining the errors, we replayed all three accepted step sequences with a tightly converged Gauss–Radau solver in double-double arithmetic and Jacobi coordinates. All 24 relative errors fell below $10^{-12}$. Those schedules could resolve the motion in this calculation. The replay also changed the coordinates, convergence and final time adjustment, so it cannot isolate a single cause. <a href="validation/weak_torque/README.md#binary-analogues">Selection, data and replay code →</a></li>
-    <li><strong>Whether it matters depends on the question.</strong> The largest miss is $1.6\times10^{-9}$ of a body's own angular momentum. <code>PRS23</code> and <code>RELPRS</code> were outside this experiment, so this table does not compare <code>PAIRWISE</code> with the default.</li>
+    <li><strong>Whether it matters depends on the question.</strong> The largest miss is $1.6\times10^{-9}$ of a body's own angular momentum. The <a href="#matched-modes">matched comparison</a> covers equal periods only.</li>
   </ul>
   <p class="caption">
     References are IAS15 with no stretch at $\eta = 0.055$, checked at $\eta = 0.088$. No run stalled, reached the <code>min_dt</code> floor or hit the corrector's iteration limit. The study also tried a geometric step cap, which has not been reviewed and is left out.
     Raw runs, all settings and code: <a href="validation/weak_torque/README.md"><code>validation/weak_torque/</code></a>.
   </p>
+
+  <h4 id="matched-modes">Which rules miss the transfer?</h4>
+  <p>Each cell gives the median absolute fractional error in $\Delta h_y$, expressed as a percentage, after 64 orbits. Each row uses the same eight numerical variants across modes, varying the coordinate rotation and first step. Increasing $S_0$ reduces both small masses at fixed geometry. All 96 runs completed at $\varepsilon=10^{-9}$ with relative drift in total angular momentum below $1.2\times10^{-15}$. RELPRS was not included.</p>
+  <div class="tbl-wrap"><table class="compact-tbl" aria-label="Median absolute transfer error after 64 orbits">
+    <thead><tr><th scope="col">$S_0$</th><th scope="col">GLOBAL</th><th scope="col">PRS23</th><th scope="col">PAIRWISE</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">$10^5$</th><td>0.000401%</td><td>1.30%</td><td>0.00000108%</td></tr>
+      <tr><th scope="row">$10^6$</th><td>1.32%</td><td>1.29%</td><td>0.000123%</td></tr>
+      <tr><th scope="row">$10^7$</th><td>1.86%</td><td>1.27%</td><td>3.08%</td></tr>
+      <tr><th scope="row">$10^8$</th><td>0.984%</td><td>1.27%</td><td>0.851%</td></tr>
+    </tbody>
+  </table></div>
+  <p>PRS23 took 2,454 steps in all 32 runs. Its mean step spanning a crossing barely changed with mass. PAIRWISE allowed longer steps as the interaction weakened. At $S_0=10^7$ it underestimated the transfer in all eight variants. The 128 nominal crossings tended to fall at the same fraction of a step, so a sampling error could repeat with the same sign. Median phase concentration was 0.943 for PAIRWISE, 0.015 for PRS23 and 0.928 for GLOBAL, whose largest individual miss was about −8.5%.</p>
+  <p><strong>Clustering alone is insufficient.</strong> At $10^6$ PAIRWISE had even higher concentration (0.996), but its typical crossing step was about six times shorter than at $10^7$. Concentration is the magnitude of the mean unit phasor for the fractional positions of nominal crossings within accepted steps, from 0 for complete cancellation to 1 for identical positions. <a href="validation/weak_torque/matched_modes/results.csv">Matched data</a> · <a href="validation/weak_torque/README.md">Method</a></p>
 
   <!-- SECTION 5 -->
   <h2 id="limitations">5. Known Limitations &amp; Open Questions</h2>
@@ -1201,7 +1217,7 @@
   <h3>Open Questions for Hanno &amp; Dang</h3>
   <ul>
     <li>Does the physical-conditioning framing and opt-in <code>REB_IAS15_ADAPTIVEMODE_PAIRWISE</code> API fit REBOUND's conventions?</li>
-    <li><strong>Is <code>PAIRWISE</code>'s extra code (+407 net lines in <code>src/</code>) worth it over directly applying <code>PRS23</code> to each pair (<code>RELPRS</code>)?</strong> At $\varepsilon = 10^{-9}$ the two tied on the triples, with 4 misses each at nearly equal cost, but <code>RELPRS</code> took 1.3 to 2.5 times as many steps in the short 200-body tests (<a href="#simpler-rules">§4.9</a>), where <code>PAIRWISE</code>'s single-particle check alone took about as few steps (<a href="#step-cost">§4.11</a>). We have not compared their wall-clock time, and our <code>RELPRS</code> is an unoptimized test version, so the size of a finished one is unknown.
+    <li><strong>Is <code>PAIRWISE</code>'s extra code (+407 net lines in <code>src/</code>) worth it over directly applying <code>PRS23</code> to each pair (<code>RELPRS</code>)?</strong> At $\varepsilon = 10^{-9}$ the two tied on the triples, with 4 misses each with nearly equal force counts, but <code>RELPRS</code> took 1.3 to 2.5 times as many steps in the short 200-body tests (<a href="#simpler-rules">§4.9</a>), where <code>PAIRWISE</code>'s single-particle check alone took about as few steps (<a href="#step-cost">§4.11</a>). We have not compared their wall-clock time, and our <code>RELPRS</code> is an unoptimized test version, so the size of a finished one is unknown.
       Supporting detail: <code>PAIRWISE</code>'s overhead relative to <code>PRS23</code> is $-7.45\%$ to $+5.95\%$ on Apple M2, and perhaps $8\%$ for very small systems on x86-64 (preliminary). A simpler single-level screen would remove some of the added code; we have no archived timing of its extra cost.</li>
     <li>Do non-gravitational / <code>ASSIST</code> / <code>REB_GRAVITY_TREE</code> workloads warrant a separate follow-up later, or is direct gravity the right scope?</li>
     <li>If the finding holds up under your review, would you be interested in a short methods note (e.g., RNAAS / OJA / MNRAS Letters)?</li>
