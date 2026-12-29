@@ -2,7 +2,7 @@
 
 Behind the figure on `index.html` and Section 4.12 of `note.html`. AI-generated; no person has reproduced it.
 
-All systems are synthetic. **Frozen `PAIRWISE`** means the published patch, commit `79cf263`, at ε = 1e-9. The matched comparison includes `GLOBAL`, `PRS23` and frozen `PAIRWISE`. The separate experimental settings are absent from the patches. No run here used `RELPRS`.
+All systems are synthetic. **Frozen `PAIRWISE`** means the published patch, commit `79cf263`, at ε = 1e-9. The matched comparison includes `GLOBAL`, `PRS23` and frozen `PAIRWISE`. The separate experimental settings are absent from the patches. No run here used `RELPRS`. See [`../relprs_fill/`](../relprs_fill/report.md) for the same matched test with `RELPRS` added.
 
 ### Matched modes at equal periods
 

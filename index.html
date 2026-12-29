@@ -1210,9 +1210,9 @@
   <div class="hero story">
     <div class="sec-kicker">REBOUND · Adaptive timesteps</div>
     <h1>Resolving tight binaries with IAS15</h1>
-    <p class="lead">A star can pull so strongly on both members of a binary that IAS15’s default timestep rule overlooks their orbit around each other. REBOUND calls this rule <strong>PRS23</strong>, after <a class="text-link" href="https://arxiv.org/abs/2401.02849">Pham, Rein &amp; Spiegel (2024)</a>. PRS23 missed the accuracy target in 113 of 1,000 synthetic triples and in four of 14 <a class="text-link" href="#observed-models">Solar System models</a> at perihelion. In 18 of 20 starts it falsely unbound Moshup–Squannit (1999 KW4).</p>
-    <p class="context"><strong>RELPRS</strong> applies PRS23 to the relative motion of each pair with at least one active body and at least one massive body, as <a class="text-link" href="note.html#prior-work">§5 of the 2024 paper suggests</a>. Subtracting the two accelerations cancels the shared pull. RELPRS missed four triples and passed all 280 Solar System starts over 20 orbits.</p>
-    <p class="context"><strong>PAIRWISE</strong> modifies that test using the pair’s mutual gravity. It can skip many distant pairs and allow longer steps for weak encounters. It matched RELPRS’s miss counts in both short tests while cutting median overhead across 15 baseline systems from <strong>24.1% to 1.8%</strong>.</p>
+    <p class="lead">A star can pull so strongly on both members of a binary that IAS15’s default timestep rule overlooks their orbit around each other. REBOUND calls this rule <strong>PRS23</strong>, after <a class="text-link" href="https://arxiv.org/abs/2401.02849">Pham, Rein &amp; Spiegel (2024)</a>. PRS23 missed the accuracy target in 113 of 1,000 synthetic triples and in four of 14 <a class="text-link" href="#observed-models">Solar System binary models</a> started at outer perihelion. In 18 of 20 starts it falsely unbound Moshup–Squannit (1999 KW4).</p>
+    <p class="context"><strong>RELPRS</strong> applies PRS23 to the relative motion of each pair of bodies, as <a class="text-link" href="note.html#prior-work">§5 of the 2024 paper suggests</a>. Subtracting the two accelerations cancels the shared pull. RELPRS missed four triples and passed all 280 Solar System starts.</p>
+    <p class="context"><strong>PAIRWISE</strong> modifies that test using the pair’s mutual gravity. It can skip many distant pairs and allow longer steps for weak encounters. We ran the triples for 10 inner orbits and the Solar System models for 20. PAIRWISE matched RELPRS’s miss counts in both short tests. Across 15 baseline systems it cut the median wall-time overhead relative to PRS23 from <strong>24.1% to 1.8%</strong>.</p>
     <div class="opening-tests" id="pairwiseComparison">
      <div class="evidence-card">
       <h3>1,000 synthetic triples</h3>
@@ -1242,9 +1242,9 @@
       <p class="ev-note">Seven runs per configuration. <strong>Baseline timings lack matched accuracy checks.</strong></p>
      </div>
     </div>
-    <p class="ev-note">The triples and three timing examples use IAS15 tolerance ε = 10⁻⁹. A miss means the separation-vector error exceeds 10⁻⁴ of the reference separation. The triples are synthetic stress tests, so their miss rates do not estimate population rates.</p>
-    <p class="context">The <a class="text-link" href="#architecture">second patch (PR 2)</a> adds both modes as opt-ins and keeps PRS23 as the default. Of PR 2’s ~500 net source lines, ~410 implement PAIRWISE and ~90 implement RELPRS.</p>
-    <p class="ev-note">Results apply to the published patch <code>03e0f9a</code>. <a class="text-link" href="note.html#provenance">Technical note §4</a> lists which build produced each measurement and how the builds compare.</p>
+    <p class="ev-note">The triples and the three timing examples use IAS15 tolerance ε = 10⁻⁹. The other 12 baselines use 10⁻⁹ or 10⁻¹¹. A miss means the separation-vector error exceeds 10⁻⁴ of the reference separation. The triples are synthetic stress tests, so their miss rates do not estimate population rates.</p>
+    <p class="context"><a class="text-link" href="#architecture">Two stacked patches:</a> PR 1 fixes four standalone IAS15 bugs. PR 2 adds RELPRS (~90 source lines) and PAIRWISE (~410) as opt-in modes and keeps PRS23 as the default.</p>
+    <p class="ev-note">The published patch is <code>03e0f9a</code>. <a class="text-link" href="note.html#provenance">Technical note §4</a> records which builds produced each measurement and verifies equivalence where tested. The timings compare against PRS23 in build <code>a54221f</code>, which includes PR 1 and so already skips the fifth derivative that stock PRS23 computes but never uses.</p>
     <p class="ev-note"><strong>Heavily AI-assisted research.</strong> No person has independently reproduced the results. <a class="text-link" href="#authorship">AI disclosure</a></p>
   </div>
 
@@ -1257,7 +1257,7 @@
     <div id="benchmark">
       <h3 class="subheading">A uniform pull leaves the orbit unchanged</h3>
       <p class="sec-intro">We started an equal-mass binary at pericenter with gravitational constant G, total mass M and semimajor axis a all set to 1. The target was ten orbital periods (P = 2π). The constant external acceleration <em>a</em><sub>ext</sub> was zero or ranged from 10⁻² to 10⁸. The internal acceleration of one component, <em>a</em><sub>body</sub>, is 0.5 at separation 1 and 5.56 at pericenter for eccentricity 0.7.</p>
-      <p class="sec-intro">Figure 1 compares the 2015 rule (GLOBAL), PRS23 and PAIRWISE at ε = 10⁻⁹ with a fixed step of P/200 (ε = 0). PRS23 can finish with a large error. GLOBAL can exhaust its step budget. Select a legend item to toggle a curve.</p>
+      <p class="sec-intro">Figure 1 compares the 2015 rule (GLOBAL), PRS23, RELPRS and PAIRWISE at ε = 10⁻⁹ with a fixed step of P/200 (ε = 0). PRS23 can finish with a large error. GLOBAL can exhaust its step budget, and RELPRS did so once. Select a legend item to toggle a curve.</p>
 
       <div class="card" id="benchCard">
         <div class="bench-toolbar">
@@ -1271,6 +1271,9 @@
             <button type="button" class="legend-pill" data-series="PAIRWISE" aria-pressed="true">
               <span class="swatch" style="background:#0f766e;"></span>PAIRWISE (PR 2)
             </button>
+            <button type="button" class="legend-pill" data-series="RELPRS" aria-pressed="true">
+              <span class="swatch" style="background:repeating-linear-gradient(90deg,#6d28d9 0 5px,transparent 5px 8px);"></span>RELPRS (PR 2; × = stalled)
+            </button>
             <button type="button" class="legend-pill" data-series="FIXED_DT_INV_PC" aria-pressed="true">
               <span class="swatch dotted" style="color:#64748b;"></span>Fixed Δt (P/200) comparison
             </button>
@@ -1279,7 +1282,7 @@
         </div>
 
         <div class="bench-canvas-wrap" id="benchWrap">
-          <canvas id="reboundBenchCanvas" role="img" aria-label="Four-panel REBOUND benchmark comparing GLOBAL (2015), PRS23 (2024), PAIRWISE (PR 2) and a fixed-timestep P/200 comparison run across uniform external accelerations from 0 to 10^8. Two panels show relative position error after 10 periods and two show mean timestep, for e=0 and e=0.7. GLOBAL runs that hit the 50,000-step cap appear as crosses in a separate strip above the error axis. The caption links to the data as CSV."></canvas>
+          <canvas id="reboundBenchCanvas" role="img" aria-label="Four-panel REBOUND benchmark comparing GLOBAL (2015), PRS23 (2024), PAIRWISE (PR 2), RELPRS (PR 2) and a fixed-timestep P/200 comparison run across uniform external accelerations from 0 to 10^8. Two panels show relative position error after 10 periods and two show mean timestep, for e=0 and e=0.7. Runs that hit the 50,000-step cap (24 for GLOBAL and one for RELPRS, all at e=0.7) appear as crosses in a separate strip above the error axis and have no error value. RELPRS completed all 42 runs at e=0 with maximum error 1.5e-4, and 41 of 42 at e=0.7 with maximum error 6.6e-3. Its one stall is at external acceleration 10^8. The caption links to the data as CSV."></canvas>
           <div class="bench-tooltip" id="benchTooltip" aria-hidden="true"></div>
         </div>
 
@@ -1288,39 +1291,42 @@
         </div>
 
         <p class="bench-caption">
-          <strong>Figure 1 · Uniform acceleration (<a class="text-link" href="validation/aext_sweep_pr2.csv">data as CSV</a>):</strong> For each eccentricity, the first panel shows final relative position error
+          <strong>Figure 1 · Uniform acceleration (<a class="text-link" href="validation/relprs_fill/aext_sweep_with_relprs.csv">data as CSV</a>):</strong> For each eccentricity, the first panel shows final relative position error
           ‖&Delta;<strong>r</strong><sub>rel</sub>‖ / <em>r</em><sub>0</sub> at <em>t</em> = 10<em>P</em>, normalized by the initial separation <em>r</em><sub>0</sub>. The second shows mean timestep &langle;&Delta;<em>t</em>&rangle; [rad].
           On circular orbits, the predicted GLOBAL step grows slowly (&Delta;<em>t</em> &prop; <em>a</em><sub>ext</sub><sup>1/7</sup>) and its error stays below 8.9&times;10<sup>&minus;4</sup>.
           The predicted PRS23 step grows as &Delta;<em>t</em> &prop; <em>a</em><sub>ext</sub><sup>1/2</sup>. The measured error is 74.1 at <em>a</em><sub>ext</sub> = 10<sup>3</sup> and first exceeds 100 at 1,778.
           On eccentric orbits (<em>e</em> = 0.7), the <code>PRS23</code> error is 1.78 at 10<sup>3</sup> and 1,249 at 10<sup>4</sup>, and <code>GLOBAL</code> hits the 50,000-step cap at 24 of 42 points.
           Those runs stopped before <em>t</em> = 10<em>P</em>, so they have no same-epoch error; the × marks in the strip above the error axis carry no error value.
           <code>PAIRWISE</code> takes a constant 360 steps (<em>e</em> = 0) and 665 steps (<em>e</em> = 0.7) for <em>a</em><sub>ext</sub> &isin; [10<sup>2</sup>, 10<sup>8</sup>],
-          with maximum errors 3.3&times;10<sup>&minus;4</sup> and 1.3&times;10<sup>&minus;2</sup>.
+          with maximum errors 3.3&times;10<sup>&minus;4</sup> (at 10<sup>8</sup>) and 1.3&times;10<sup>&minus;2</sup> (at 5.6&times;10<sup>7</sup>).
+          At those accelerations the binary travels more than 10<sup>11</sup> length units, where neighboring FP64 coordinates are at least 1.5&times;10<sup>&minus;5</sup> apart, so coordinate roundoff likely dominates. The fixed-step run’s largest errors also fall there: 4.2&times;10<sup>&minus;5</sup> for <em>e</em> = 0 and 1.3&times;10<sup>&minus;2</sup> for <em>e</em> = 0.7.
+          <code>RELPRS</code> completed all 42 runs at <em>e</em> = 0 (maximum error 1.48&times;10<sup>&minus;4</sup> at 10<sup>8</sup>) and 41 of 42 at <em>e</em> = 0.7 (maximum 6.59&times;10<sup>&minus;3</sup> at 5.62&times;10<sup>7</sup>).
+          <strong>It stalled once</strong>, at <em>e</em> = 0.7 and <em>a</em><sub>ext</sub> = 10<sup>8</sup>, hitting the minimum step of 10<sup>&minus;13</sup> 29,836 times and stopping at <em>t</em> = 56.50, short of 62.83.
           The dotted fixed-&Delta;<em>t</em> run (<em>P</em>/200) is a comparison, not an established FP64 lower bound; it uses a different <em>a</em><sub>ext</sub> grid, so the tooltip prints its own value where the two differ.
           Three circular errors fall below the plotted range and are drawn as ▾ on the lower edge: <code>PRS23</code> at 0 (2.8&times;10<sup>&minus;15</sup>) and 0.178 (2.4&times;10<sup>&minus;15</sup>), and <code>PAIRWISE</code> at 0 (1.1&times;10<sup>&minus;16</sup>).
         </p>
         <p class="bench-caption">
-          <strong>Does the binary stay bound?</strong> A large position error does not show that it came apart, so we <a class="text-link" href="note.html#binding">reran the sweep</a> and checked the relative two-body energy
-          (<em>E</em><sub>rel</sub> &ge; 0 means unbound). <code>PRS23</code> ends unbound at 22 of 42 points for <em>e</em> = 0 and 21 of 42 for <em>e</em> = 0.7, in both cases starting at <em>a</em><sub>ext</sub> = 562.
-          It is still bound at 316 (<em>e</em> = 0) and at 1,000 (<em>e</em> = 0.7), although both position errors exceed 1. <code>GLOBAL</code> and <code>PAIRWISE</code> stay bound at all 42 points for each <em>e</em>;
-          for capped <code>GLOBAL</code> runs, that is the state when they stopped.
+          <strong>Does the binary stay bound?</strong> A large position error does not show that it came apart, so we <a class="text-link" href="note.html#binding">checked the relative two-body energy</a>
+          (<em>E</em><sub>rel</sub> &ge; 0 means unbound). <code>PRS23</code> ends unbound at 22 of 42 points for <em>e</em> = 0 and 21 of 42 for <em>e</em> = 0.7. As <em>a</em><sub>ext</sub> increases, it is first unbound at 562 for both eccentricities.
+          It remains bound at 316 (<em>e</em> = 0) and returns to bound in the separate run at 1,000 (<em>e</em> = 0.7), despite position errors above 1 in both. No completed <code>GLOBAL</code>, <code>PAIRWISE</code> or <code>RELPRS</code> run ends unbound.
+          The capped <code>GLOBAL</code> and <code>RELPRS</code> runs were still bound when they stopped (<em>E</em><sub>rel</sub> = &minus;0.500 for <code>RELPRS</code>). We do not know their state at 10<em>P</em>.
         </p>
 
         <div class="takeaway-strip">
           <div class="takeaway-box t-2015">
             <strong>GLOBAL · Rein &amp; Spiegel (2015)</strong>
-            More accurate than <code>PRS23</code> on circular binaries at large <em>a</em><sub>ext</sub> (&Delta;<em>t</em> &prop; <em>a</em><sub>ext</sub><sup>1/7</sup>),
-            and resolves the synthetic flyby in the <a class="text-link" href="#regimes">stress tests</a>. At &epsilon; = 10<sup>&minus;9</sup> it hits the step cap on eccentric hierarchies, consistent with roundoff in the ninth-derivative estimate (Pham, Rein &amp; Spiegel (2024), Fig. 6).
+            More accurate than <code>PRS23</code> on circular binaries at large <em>a</em><sub>ext</sub> (&Delta;<em>t</em> &prop; <em>a</em><sub>ext</sub><sup>1/7</sup>).
+            On eccentric binaries it hits the step cap at 24 of 42 points, consistent with roundoff in the ninth-derivative estimate (Pham, Rein &amp; Spiegel (2024), Fig. 6).
           </div>
           <div class="takeaway-box t-2024">
             <strong>PRS23 · Pham, Rein &amp; Spiegel (2024)</strong>
-            Does not use the 9th-derivative timestep ratio, which improves numerical conditioning, but inflates &Delta;<em>t</em> &prop; <em>a</em><sub>ext</sub><sup>1/2</sup>
-            under strong external fields and hits the step cap in our zero-acceleration crossing test.
+            Finishes every run and avoids the ninth derivative, but its step inflates as &Delta;<em>t</em> &prop; <em>a</em><sub>ext</sub><sup>1/2</sup>.
+            43 of its 84 binaries end falsely unbound.
           </div>
           <div class="takeaway-box t-new">
-            <strong>PR 2: PAIRWISE</strong>
-            Removes most of the sensitivity to a common acceleration for direct Newtonian gravity (<code>BASIC</code>/<code>COMPENSATED</code>), with no step-cap hits in this sweep.
-            Coordinate roundoff at large <em>a</em><sub>ext</sub> remains. RELPRS was not run in this sweep.
+            <strong>PR 2: PAIRWISE and RELPRS</strong>
+            Both remove most of the sensitivity to a common acceleration. <code>PAIRWISE</code> completed 84 of 84 runs and <code>RELPRS</code> 83 of 84, with one stall at the strongest pull.
+            Coordinate roundoff at large <em>a</em><sub>ext</sub> remains.
           </div>
         </div>
       </div>
@@ -1368,7 +1374,7 @@
       <div class="not-body">
         <p style="margin-top:0.6rem;">
           <code>A85</code> is Aarseth (1985). For each particle, <strong>y</strong><sup>(<em>n</em>)</sup> denotes the <em>n</em>-th time derivative of position.
-          The pair has separation <em>r</em>, relative speed <em>v</em> and relative acceleration <em>a</em>. Its gravitational parameter μ is G times the total pair mass. For softening <em>b</em>, <em>r</em><sub>s</sub> = √(<em>r</em>² + <em>b</em>²), <em>q</em><sub>s</sub> = <em>r</em>/<em>r</em><sub>s</sub>, and τ<sub>min</sub>² is the current minimum squared timescale. Full step-by-step derivations appear in the <a class="text-link" href="note.html#derivations">technical note</a>.
+          The pair has separation <em>r</em>, relative velocity &Delta;<b>v</b> = <b>v</b><sub><em>j</em></sub> &minus; <b>v</b><sub><em>i</em></sub> and relative acceleration &Delta;<b>a</b> = <b>a</b><sub><em>j</em></sub> &minus; <b>a</b><sub><em>i</em></sub>. Its gravitational parameter μ is G times the total pair mass. For softening <em>b</em>, <em>r</em><sub>s</sub> = √(<em>r</em>² + <em>b</em>²), <em>q</em><sub>s</sub> = <em>r</em>/<em>r</em><sub>s</sub>, and τ<sub>min</sub>² is the current minimum squared timescale. Full step-by-step derivations appear in the <a class="text-link" href="note.html#derivations">technical note</a>.
         </p>
         <div class="eq-row">
           <div class="eq-card">
@@ -1382,19 +1388,19 @@
           </div>
           <div class="eq-card">
             <span class="eq-lbl">Conservative screen (PAIRWISE, <em>r</em><sub>s</sub> &gt; 0)</span>
-            Skip pair if &nbsp; <em>r</em><sub>s</sub><sup>2</sup> &ge; 10 τ<sub>min</sub>² <em>v</em><sup>2</sup> + τ<sub>min</sub>⁴ <em>a</em><sup>2</sup><br>
+            Skip pair if &nbsp; <em>r</em><sub>s</sub><sup>2</sup> &ge; 10 τ<sub>min</sub>² ‖&Delta;<b>v</b>‖<sup>2</sup> + τ<sub>min</sub>⁴ ‖&Delta;<b>a</b>‖<sup>2</sup><br>
             <span style="font-size:0.8rem;color:var(--ink-muted);font-family:var(--font-sans);">For <em>b</em> &gt; 0 also require 3<em>r</em><sub>s</sub><sup>3</sup> &ge; τ<sub>min</sub>² &mu;. The FP64 implementation uses a 3&times;10<sup>&minus;12</sup> margin.</span>
           </div>
           <div class="eq-card">
             <span class="eq-lbl">Pair timescale, cap and stretch (PAIRWISE)</span>
             &tau;<sub>pair</sub><sup>2</sup> = <em>S</em><sup>2/7</sup> &middot; min(<em>B</em>, <em>C</em>)<br>
-            <span style="font-size:0.8rem;color:var(--ink-muted);font-family:var(--font-sans);"><em>B</em>: raw pair timescale squared. <em>C</em> = 3<em>r</em><sub>s</sub><sup>3</sup>/&mu; if softened, else &infin;. <em>S</em> = max(1, |<b>a</b>|<em>r</em><sub>s</sub><sup>2</sup>/&mu;). The stretch is applied <em>after</em> the cap, so the result can exceed <em>C</em>.</span>
+            <span style="font-size:0.8rem;color:var(--ink-muted);font-family:var(--font-sans);"><em>B</em>: squared PRS23 timescale of the pair’s mutual gravity, before the cap and stretch. <em>C</em> = 3<em>r</em><sub>s</sub><sup>3</sup>/&mu; if softened, else &infin;. <em>S</em> = max(1, ‖&Delta;<b>a</b>‖ <em>r</em><sub>s</sub><sup>2</sup>/&mu;). The stretch is applied <em>after</em> the cap, so the result can exceed <em>C</em>.</span>
           </div>
         </div>
       </div>
     </details>
     </details>
-    <p class="sec-intro">We chose the pull-ratio bins using the <a class="text-link" href="#evidenceCard">original ensemble</a> of 1,000 synthetic triples (seed 2026122801). For an out-of-sample check we used a <strong>fresh ensemble</strong> of 1,000 triples (seed 2026122901). The opening comparison and the table below use this fresh ensemble.</p>
+    <p class="sec-intro">We chose the pull-ratio bins using <a class="text-link" href="#evidenceCard">an initial ensemble</a> of 1,000 synthetic triples (seed 2026122801), called the original ensemble below. For an out-of-sample check we used a <strong>fresh ensemble</strong> of 1,000 triples (seed 2026122901). The opening comparison and the table below use this fresh ensemble.</p>
     <!-- PULL-RATIO TABLE (fresh seed) -->
     <div class="evidence-card" id="headlineTable" style="margin:1.15rem 0 0;">
       <div class="evidence-head">
@@ -1404,7 +1410,7 @@
       <div class="evidence-scroll">
         <table class="evidence-tbl compare-tbl" style="min-width:0;">
           <thead>
-            <tr><th>Pull ratio</th><th>PRS23 misses</th><th>RELPRS misses</th><th>PAIRWISE misses</th></tr>
+            <tr><th>Semimajor-axis pull ratio</th><th>PRS23 misses</th><th>RELPRS misses</th><th>PAIRWISE misses</th></tr>
           </thead>
           <tbody>
             <tr><td>Below 10</td><td>5 of 776</td><td>2 of 776</td><td>2 of 776</td></tr>
@@ -1422,19 +1428,41 @@
 
     <div class="evidence-card" id="observed-models">
       <h3>Would this matter in the Solar System?</h3>
-      <p>We modeled 14 observed systems as point masses, with chosen phases and orientations. Most orbital parameters come from published observations. Dactyl’s orbit is representative. At ε = 10<sup>−9</sup>, starting at outer perihelion, PRS23 missed the same 0.01% threshold after 20 binary orbits on four systems. Both pairwise rules passed all 280 starts.</p>
+      <p>We modeled 14 observed systems as point masses, with chosen phases and orientations. Most orbital parameters come from published observations. For (243) Ida–Dactyl we used a representative orbit. At ε = 10<sup>−9</sup>, starting at outer perihelion, PRS23 missed the same 0.01% threshold after 20 binary orbits on four systems. Both pairwise rules passed all 280 starts.</p>
       <table class="evidence-tbl compare-tbl" aria-label="PRS23 errors over 20 starting phases per model">
-        <thead><tr><th scope="col">System</th><th scope="col">Misses</th><th scope="col">Falsely unbound</th></tr></thead>
+        <thead><tr><th scope="col">System</th><th scope="col">Peak pull ratio</th><th scope="col">Misses</th><th scope="col">Falsely unbound</th></tr></thead>
         <tbody>
-          <tr><th scope="row">66391 Moshup–Squannit</th><td>20/20</td><td>18/20</td></tr>
-          <tr><th scope="row">2001 QW322</th><td>20/20</td><td>0</td></tr>
-          <tr><th scope="row">65803 Didymos (observed, post-DART)</th><td>19/20</td><td>0</td></tr>
-          <tr><th scope="row">1998 WW31</th><td>3/20</td><td>0</td></tr>
+          <tr><th scope="row">66391 Moshup–Squannit</th><td>5,790</td><td>20/20</td><td>18/20</td></tr>
+          <tr><th scope="row">2001 QW322</th><td>495</td><td>20/20</td><td>0</td></tr>
+          <tr><th scope="row">65803 Didymos (observed, post-DART)</th><td>229</td><td>19/20</td><td>0</td></tr>
+          <tr><th scope="row">1998 WW31</th><td>33.2</td><td>3/20</td><td>0</td></tr>
         </tbody>
       </table>
       <p class="ev-note">PRS23 passed all starts on the other ten systems. On Moshup, adding all eight planets still left the binary falsely unbound in all five starts tested. Starting at aphelion without the planets gave 20 accurate runs. Many PRS23 misses printed no convergence warning, including 18 of 20 on Moshup. <a class="text-link" href="note.html#real-systems">All 14 systems, warnings and caps →</a></p>
     </div>
-    <p class="ev-note"><strong>What changed after 300 orbits?</strong> PRS23 missed all 20 starts on 1998 WW31. Across five models of observed systems, RELPRS missed 11 times and PAIRWISE 15 in 200 runs combined. Double-double replay of the same steps brought all 26 errors below 1.1 × 10⁻¹¹, consistent with accumulated roundoff. In a separate test of <a class="text-link" href="note.html#long-binaries">four synthetic Didymos analogues</a>, <strong>PAIRWISE missed 47 of 80 starts</strong> with phase-dependent first steps. RELPRS was not tested there. We selected eight starts after inspecting the errors. Double-double replay of three step sequences per start brought all 24 errors below 10⁻¹². The replay also changed coordinates, convergence and clock handling, so it cannot isolate a single cause.</p>
+    <p class="ev-note"><strong>What changed after 300 orbits?</strong> We extended five of the observed-system models to 300 orbits, with 20 starts each. PRS23 now missed all 20 starts on 1998 WW31. RELPRS missed 11 of 100 runs and PAIRWISE 15 of 100. Double-double replay of the same steps brought all 26 errors below 1.1 × 10⁻¹¹, consistent with accumulated roundoff.</p>
+    <p class="ev-note"><strong>A separate synthetic test</strong> followed <a class="text-link" href="note.html#long-binaries">four Didymos analogues</a> for 300 orbits. <strong>PAIRWISE missed 47 of 80 starts</strong> with phase-dependent first steps. RELPRS was not tested there. We selected eight starts after inspecting the errors, and double-double replay of three step sequences per start brought all 24 errors below 10⁻¹². This synthetic replay also changed coordinates, convergence and clock handling, so it cannot isolate a single cause.</p>
+
+    <div class="card" id="core-equations">
+      <h3 class="subheading" style="margin-top:0;">The three rules in equations</h3>
+      <p class="ev-note"><b>y</b><sup>(<em>n</em>)</sup> is the <em>n</em>-th time derivative of a body’s position, so <b>y</b><sup>(2)</sup>, <b>y</b><sup>(3)</sup> and <b>y</b><sup>(4)</sup> are its acceleration, jerk and snap. &Delta; means body <em>j</em> minus body <em>i</em>. Each rule takes the smallest &tau; it finds, and the next step is proportional to it.</p>
+      <div class="eq-row">
+        <div class="eq-card">
+          <span class="eq-lbl">PRS23 · each body</span>
+          &tau;<sup>2</sup> = 2 ‖<b>y</b><sup>(2)</sup>‖<sup>2</sup> / (‖<b>y</b><sup>(3)</sup>‖<sup>2</sup> + ‖<b>y</b><sup>(2)</sup>‖ ‖<b>y</b><sup>(4)</sup>‖)
+        </div>
+        <div class="eq-card">
+          <span class="eq-lbl">RELPRS · each pair</span>
+          &tau;<sup>2</sup> = 2 ‖&Delta;<b>y</b><sup>(2)</sup>‖<sup>2</sup> / (‖&Delta;<b>y</b><sup>(3)</sup>‖<sup>2</sup> + ‖&Delta;<b>y</b><sup>(2)</sup>‖ ‖&Delta;<b>y</b><sup>(4)</sup>‖)
+        </div>
+        <div class="eq-card">
+          <span class="eq-lbl">PAIRWISE · each pair</span>
+          &tau;<sup>2</sup> = <em>S</em><sup>2/7</sup> <em>B</em><br>
+          <em>S</em> = max(1, ‖&Delta;<b>a</b>‖ <em>r</em><sub>s</sub><sup>2</sup> / &mu;)
+        </div>
+      </div>
+      <p class="ev-note">For PAIRWISE, <em>B</em> is the squared PRS23 timescale computed from the pair’s mutual gravity alone. The factor <em>S</em> lengthens the step when that gravity is weak compared with the total relative acceleration ‖&Delta;<b>a</b>‖ = ‖<b>a</b><sub><em>j</em></sub> &minus; <b>a</b><sub><em>i</em></sub>‖. &mu; = <em>G</em>(<em>m<sub>i</sub></em> + <em>m<sub>j</sub></em>), and <em>r</em><sub>s</sub> is the pair’s separation, including any gravitational softening. PAIRWISE also checks each body on its own, using PRS23 with a lower limit where the acceleration passes through zero. With softening, <em>B</em> is capped before the stretch. <a class="text-link" href="note.html#derivation-prefilter">Full definitions →</a></p>
+    </div>
   </section>
 
   <section class="story" id="step-cost">
@@ -1452,7 +1480,7 @@
           <tr><th scope="row">Individual check alone</th><td>177</td><td>87</td></tr>
         </tbody>
       </table>
-      <p class="ev-note">Five starts per system, 200 bodies, ε = 10<sup>−9</sup>. The disk ran for 30 time units and the Plummer sphere for 0.3. Compare rules within a column. <strong>Fewer steps do not establish a wall-clock speedup or better accuracy.</strong></p>
+      <p class="ev-note">Five starts per system, 200 bodies, ε = 10<sup>−9</sup>. The disk ran for 30 time units and the Plummer sphere for 0.3. Compare rules within a column. “Individual check alone” is PAIRWISE’s single-particle check: PRS23 with a 0.25 τ<sub>A85</sub>² floor for zero crossings, where τ<sub>A85</sub> is the Aarseth (1985) timescale. <strong>Fewer steps do not establish a wall-clock speedup or better accuracy.</strong></p>
     </div>
     <p class="sec-intro">Tests with 20 more starts per system helped separate the causes. Allowing longer steps for weak neighbours explained most of the step reduction in the disk. In the Plummer sphere, the key change was isolating mutual gravity from the pull of the other stars.</p>
     <p class="sec-intro">The individual check alone matched PAIRWISE’s step count in 42 of 50 starts. These tests do not establish a need for a pair check. The evidence for that comes from the binaries. <a class="text-link" href="note.html#step-cost">Compare each change separately →</a></p>
@@ -1460,7 +1488,7 @@
     <div class="evidence-card" id="timing-summary">
       <h3>When does that save time?</h3>
       <p>On one Apple M2, the median overhead across 15 baseline systems was <strong>+24.1% for RELPRS and +1.8% for PAIRWISE</strong> relative to PRS23. RELPRS was 2–4% faster than PAIRWISE on the 5- and 10-body disks (+0.5–1.8% overhead versus +3.8–4.7%). In softened Plummer clusters RELPRS took 1.9–5.0 times as long as PAIRWISE. Baseline timings lack matched accuracy checks.</p>
-      <p><strong>Add a tight binary and the difference shrinks.</strong> In four mixed systems the binary dictated short steps for both modes. RELPRS took 1.4–4.3% longer than PAIRWISE. Two of the four mixed-system binaries were adjusted after pilot runs passed under PRS23. We changed the two outer disk binaries to expose misses before timing. PRS23 errors ranged from 0.036% to 2.3%. Both pairwise modes stayed within 10<sup>−8</sup> of all four references, too close to rank by accuracy.</p>
+      <p><strong>Add a tight binary and the difference shrinks.</strong> In four mixed systems (a tight binary embedded in a 50- or 200-body disk, or in 4 planets + 2,000 test particles) the binary dictated short steps for both modes. RELPRS took 1.4–4.3% longer than PAIRWISE. Two of the four mixed-system binaries were adjusted after pilot runs passed under PRS23. We changed the two outer disk binaries to expose misses before timing. PRS23 errors ranged from 0.036% to 2.3%. Both pairwise modes stayed within 10<sup>−8</sup> of all four references, too close to rank by accuracy.</p>
       <p class="ev-note">These short tests include scheduling noise and give no cross-platform guarantee. <a class="text-link" href="note.html#mixed-timing">Elapsed times, selection and uncertainty →</a></p>
     </div>
   </section>
@@ -1472,21 +1500,22 @@
     <figure class="eps-chart-card">
 
       <p>
-        In a synthetic test, two small bodies circle a star on perpendicular orbits and pass each other twice per orbit.
+        In a synthetic test, two small bodies, each 1.13 × 10⁻¹² of the star’s mass, circle it on perpendicular orbits and pass each other twice per orbit.
         The repeated passes gradually tilt the first body’s orbit. We measure that tilt through the change in one component of its angular momentum per unit mass about the star.
         <strong>After 64 orbits PAIRWISE underestimated that change by about 3%, while the system’s total angular momentum held to a few parts in 10<sup>16</sup>.</strong>
         Errors in how the bodies share angular momentum can cancel in the total.
       </p>
-      <a href="validation/weak_torque/transfer_vs_total_L.svg"><picture><source media="(max-width: 640px)" srcset="validation/weak_torque/transfer_vs_total_L_narrow.svg" width="365" height="630"><img class="heatmap-img" src="validation/weak_torque/transfer_vs_total_L.svg" width="730" height="310" loading="lazy" alt="Two panels with separate scales, PAIRWISE as submitted, one physical system run as 8 numerical variants. Left, median signed error in angular momentum transfer: -3.6 percent at 1 orbit, -2.9 percent at 8 orbits, -3.1 percent at 64 orbits. Right, median relative drift in total angular momentum: 0.6e-16 at 1, 1.9e-16 at 8, 4.3e-16 at 64."></picture></a>
+      <a href="validation/weak_torque/transfer_vs_total_L.svg"><picture><source media="(max-width: 640px)" srcset="validation/weak_torque/transfer_vs_total_L_narrow.svg" width="365" height="630"><img class="heatmap-img" src="validation/weak_torque/transfer_vs_total_L.svg" width="730" height="310" loading="lazy" alt="Two panels with separate scales, PAIRWISE from archived PR 2 (build 79cf263), one physical system run as 8 numerical variants. Left, median signed error in angular momentum transfer: -3.6 percent at 1 orbit, -2.9 percent at 8 orbits, -3.1 percent at 64 orbits. Right, median relative drift in total angular momentum: 0.6e-16 at 1, 1.9e-16 at 8, 4.3e-16 at 64."></picture></a>
       <figcaption>
         <p>
           <strong>Measured integrations with <code>PAIRWISE</code>, &epsilon; = 10<sup>&minus;9</sup>.</strong> The two panels use different scales. Each dot is one run and each black line is a median.
           The eight dots per column are the <em>same</em> physical system with rotated coordinates and a different first step, not eight systems. Transfer error is measured against a much tighter integration.
         </p>
-        <p><strong>RELPRS was not tested.</strong> We compared GLOBAL, PRS23 and PAIRWISE over 64 orbits at four mass scales. At the two largest masses, PAIRWISE reduced the median absolute error in that change by four to six orders of magnitude relative to PRS23. At the mass shown here, crossings under PAIRWISE repeatedly landed at similar positions within long steps. PAIRWISE did worse (3.08%, versus 1.27% for PRS23 and 1.86% for GLOBAL). At the smallest mass it did slightly better than PRS23 (0.85% versus 1.27%). <a class="text-link" href="note.html#matched-modes">All 96 runs and the role of step placement →</a></p>
+        <p><strong>Four rules at four mass scales.</strong> We ran GLOBAL, PRS23, PAIRWISE and RELPRS for 64 orbits with each small body’s mass set to 1.13&times;10<sup>&minus;10</sup>, 1.13&times;10<sup>&minus;11</sup>, 1.13&times;10<sup>&minus;12</sup> or 1.13&times;10<sup>&minus;13</sup> of the star’s. At the two largest masses, PAIRWISE reduced the median absolute error in the change by four to six orders of magnitude relative to PRS23. At the mass shown here, crossings under PAIRWISE repeatedly landed at similar positions within long steps. PAIRWISE did worse (3.08%, versus 1.27% for PRS23 and 1.86% for GLOBAL). At the smallest mass it did slightly better than PRS23 (0.85% versus 1.27%).</p>
+        <p><strong>RELPRS errors were too small for this test to resolve.</strong> All 32 RELPRS runs finished without stalls or minimum-step hits. Their transfers differed from the reference by at most 4.73&times;10<sup>&minus;16</sup>, while our two reference solutions differ from each other by up to 3.86&times;10<sup>&minus;16</sup>. We count an error as resolved only above 10<sup>&minus;15</sup> and ten times that gap, so we cannot rank RELPRS below that level. At the mass shown here its steps near a crossing lasted 0.250 crossing times, versus 5.54 for PAIRWISE. The crossings showed little clustering within steps (<em>R</em> = 0.036, versus 0.943 for PAIRWISE, where 0 is no net clustering and 1 is the same position every time). Low <em>R</em> alone does not establish accuracy. <strong>The cost was 35–72% more median force calls than PAIRWISE</strong>, depending on mass (about 102,000–104,000 versus 60,000–76,000). <a class="text-link" href="note.html#matched-modes">All 128 runs and the role of step placement →</a></p>
         <p>
           <strong>The size and sign vary.</strong> With slightly different orbital periods (16 synthetic configurations, three numerical variants each), errors exceeded 1% in 6 of the 16 configurations. The largest error was 14% too much transfer.
-          The absolute errors are small: at most 2 &times; 10<sup>&minus;9</sup> of a body's own angular momentum. Only PAIRWISE and experimental variants were tested with these altered periods.
+          The absolute errors are small: at most 2 &times; 10<sup>&minus;9</sup> of a body's own angular momentum. Only PAIRWISE and experimental settings, including an experimental weaker-stretch variant (<em>S</em><sup>1/15</sup>), were tested with these altered periods.
         </p>
         <details class="support" id="stretch-tests"><summary>What if we take shorter steps for weak pairs?</summary><p>
           Combining a smaller timestep increase for weak pairs (exponent 1/15 instead of 1/7) with a looser tolerance used 3% more force calls than PAIRWISE in those 16 configurations and left no error above the resolution limit.
@@ -1508,7 +1537,7 @@
     <h2>Explore the experiments</h2>
     <nav class="jump" aria-label="Experiment and implementation guide">
       <div><strong>Binary motion</strong><a href="#benchmark">Uniform acceleration sweep</a><a href="#rulerCard">Real systems on the pull scale</a><a href="#evidenceCard">Binary tests and warnings</a><a href="note.html#fresh-seed">Both ensembles side by side</a><a href="note.html#long-binaries">300-orbit binary tests</a></div>
-      <div><strong>Older rules and retries</strong><a href="#epsSweepFigure">Nine tolerances</a><a href="#global-recovery">GLOBAL recovery heatmap</a><a href="note.html#original-benchmarks">Benchmarks based on Figs. 4–7</a><a href="#stretch-tests">Experimental weighting</a></div>
+      <div><strong>Older rules and retries</strong><a href="#epsSweepFigure">Nine tolerances</a><a href="#global-recovery">GLOBAL recovery heatmap</a><a href="note.html#original-benchmarks">Pham, Rein &amp; Spiegel (2024) Figs. 4–7</a><a href="#stretch-tests">Experimental weighting</a></div>
       <div><strong>Implementation</strong><a href="#architecture">Inspect the two patches</a><a href="#regimes">Performance and limits</a><a href="#scope">Alternatives considered</a><a href="note.html#contents">Technical note contents</a></div>
     </nav>
   </section>
@@ -1584,13 +1613,13 @@
 
     </details>
     <h3>How much depends on tolerance?</h3>
-    <p class="sec-intro">A failure means a stall or a completed run with relative position error above 10⁻⁴. On the original ensemble, the best counts were 36 for GLOBAL at ε = 10⁻⁵, 24 for PRS23 at 10⁻¹² and one for PAIRWISE at 10⁻¹¹. Equal tolerances do not imply equal cost. <a class="text-link" href="note.html#eps-sweep">Full table →</a></p>
+    <p class="sec-intro">A failure means a stall or a completed run with relative position error above 10⁻⁴. On the original ensemble, the best counts were 36 for GLOBAL at ε = 10⁻⁵, 24 for PRS23 at 10⁻¹², two for RELPRS (at 10⁻⁸, 10⁻⁹ and 10⁻¹²) and one for PAIRWISE at 10⁻¹¹. RELPRS and PAIRWISE never stalled. Equal tolerances do not imply equal cost. <a class="text-link" href="note.html#eps-sweep">Full table →</a></p>
     <!-- STATIC INLINE SVG: 1,000-TRIPLE TOLERANCE SWEEP -->
     <figure class="eps-chart-card" id="epsSweepFigure">
-      <svg class="eps-chart-svg" viewBox="0 0 760 374" width="100%" role="img" aria-label="Line chart of failures among 1,000 synthetic hierarchical triples versus IAS15 tolerance, from 10^-4 to 10^-12. A failure is a stalled run or a relative position error above 10^-4 against a converged Taylor-series reference. GLOBAL: 88, 36, 76, 221, 470, 752, 962, 1000, 1000. PRS23: 346, 279, 242, 198, 159, 118, 80, 41, 24. PAIRWISE: 60, 17, 9, 5, 5, 4, 4, 1, 3.">
+      <svg class="eps-chart-svg" viewBox="0 0 760 374" width="100%" role="img" aria-label="Line chart of failures among 1,000 synthetic hierarchical triples versus IAS15 tolerance, from 10^-4 to 10^-12. A failure is a stalled run or a relative position error above 10^-4 against a converged Taylor-series reference. GLOBAL: 88, 36, 76, 221, 470, 752, 962, 1000, 1000. PRS23: 346, 279, 242, 198, 159, 118, 80, 41, 24. PAIRWISE: 60, 17, 9, 5, 5, 4, 4, 1, 3. RELPRS (dashed): 61, 14, 9, 4, 2, 2, 3, 4, 2, with no stalls.">
         <title>Failures across 1,000 hierarchical triples vs. IAS15 tolerance ε</title>
         <text x="66" y="21" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#181a1f">Failures across 1,000 hierarchical triples vs. IAS15 tolerance ε</text>
-        <text x="66" y="38" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="10.2" fill="#4b5260">Stalled runs or relative position errors above 10⁻⁴ against converged references (same 1,000 triples at each ε; PAIRWISE never stalls).</text>
+        <text x="66" y="38" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="10.2" fill="#4b5260">Stalled runs or relative position errors above 10⁻⁴ against converged references (same 1,000 triples at each ε).</text>
 
         <!-- Legend -->
         <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="10.8" font-weight="600" fill="#181a1f">
@@ -1605,6 +1634,10 @@
           <line x1="366" y1="56" x2="384" y2="56" stroke="#0f766e" stroke-width="2.3" stroke-linecap="round"/>
           <circle cx="375" cy="56" r="3.2" fill="#0f766e" stroke="#ffffff" stroke-width="1.2"/>
           <text x="390" y="60">PAIRWISE (PR 2)</text>
+
+          <line x1="506" y1="56" x2="530" y2="56" stroke="#6d28d9" stroke-width="2" stroke-dasharray="6,4"/>
+          <circle cx="518" cy="56" r="2.6" fill="#ffffff" stroke="#6d28d9" stroke-width="1.4"/>
+          <text x="536" y="60">RELPRS (PR 2)</text>
         </g>
 
         <!-- Plot frame -->
@@ -1665,6 +1698,8 @@
         <polyline fill="none" stroke="#b91c1c" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" points="92.0,229.9 168.0,244.6 244.0,252.8 320.0,262.4 396.0,271.0 472.0,280.0 548.0,288.4 624.0,297.0 700.0,300.7"/>
         <polyline fill="none" stroke="#0f766e" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" points="92.0,292.8 168.0,302.3 244.0,304.0 320.0,304.9 396.0,304.9 472.0,305.1 548.0,305.1 624.0,305.8 700.0,305.3"/>
 
+        <polyline fill="none" stroke="#6d28d9" stroke-width="2" stroke-dasharray="6,4" stroke-linejoin="round" points="92.0,292.6 168.0,302.9 244.0,304.0 320.0,305.1 396.0,305.6 472.0,305.6 548.0,305.3 624.0,305.1 700.0,305.6"/>
+
         <!-- Data points -->
         <g fill="#15803d" stroke="#ffffff" stroke-width="1.3">
           <circle cx="92.0" cy="286.6" r="3.5"/>
@@ -1699,21 +1734,36 @@
           <circle cx="624.0" cy="305.8" r="3.5"/>
           <circle cx="700.0" cy="305.3" r="3.5"/>
         </g>
+        <g fill="#ffffff" stroke="#6d28d9" stroke-width="1.4">
+          <circle cx="92.0" cy="292.6" r="2.4"/>
+          <circle cx="168.0" cy="302.9" r="2.4"/>
+          <circle cx="244.0" cy="304.0" r="2.4"/>
+          <circle cx="320.0" cy="305.1" r="2.4"/>
+          <circle cx="396.0" cy="305.6" r="2.4"/>
+          <circle cx="472.0" cy="305.6" r="2.4"/>
+          <circle cx="548.0" cy="305.3" r="2.4"/>
+          <circle cx="624.0" cy="305.1" r="2.4"/>
+          <circle cx="700.0" cy="305.6" r="2.4"/>
+        </g>
 
-        <!-- Direct count annotations at 10^-5 (36, 17), 10^-9 (752, 118, 4), and 10^-12 (24, 3) -->
+        <!-- Direct count annotations at 10^-5, 10^-9 and 10^-12; PAIRWISE / RELPRS below the axis line -->
         <g font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.5" font-weight="700">
           <text x="168" y="286" text-anchor="middle" fill="#15803d">36</text>
-          <text x="168" y="322.5" text-anchor="middle" fill="#0f766e">17</text>
+          <text x="168" y="322.5" text-anchor="middle" fill="#0f766e">17<tspan fill="#5f6675"> / </tspan><tspan fill="#6d28d9">14</tspan></text>
 
           <text x="482" y="151" text-anchor="start" fill="#15803d">752</text>
           <text x="481" y="273.5" text-anchor="start" fill="#b91c1c">118</text>
-          <text x="481" y="322.5" text-anchor="start" fill="#0f766e">4</text>
+          <text x="481" y="322.5" text-anchor="start" fill="#0f766e">4<tspan fill="#5f6675"> / </tspan><tspan fill="#6d28d9">2</tspan></text>
 
           <text x="700" y="289" text-anchor="middle" fill="#b91c1c">24</text>
-          <text x="700" y="322.5" text-anchor="middle" fill="#0f766e">3</text>
+          <text x="700" y="322.5" text-anchor="middle" fill="#0f766e">3<tspan fill="#5f6675"> / </tspan><tspan fill="#6d28d9">2</tspan></text>
         </g>
       </svg>
-      <figcaption class="ev-note">PAIRWISE has the fewest failures of the three rules shown at every tolerance. A <a class="text-link" href="validation/prior_work/summary.csv">separate comparison</a> tested RELPRS at all nine tolerances. It had fewer failures than PAIRWISE at six of them on the original ensemble. On the <a class="text-link" href="note.html#simpler-rules">fresh ensemble at ε = 10⁻⁷</a>, RELPRS had 8 misses versus 9 for PAIRWISE.</figcaption>
+      <figcaption class="ev-note">
+        <p>RELPRS and PAIRWISE overlap at this scale. From 10⁻⁴ to 10⁻¹², PAIRWISE / RELPRS failures were 60/61, 17/14, 9/9, 5/4, 5/2, 4/2, 4/3, 1/4 and 3/2. RELPRS had fewer at six tolerances, PAIRWISE at two. The counts are too small to rank the two rules. On the <a class="text-link" href="note.html#simpler-rules">fresh ensemble at ε = 10⁻⁷</a>, RELPRS had 8 misses versus 9 for PAIRWISE.</p>
+        <p>PAIRWISE rises from one miss at 10⁻¹¹ to three at 10⁻¹² because of coordinate roundoff near the 10⁻⁴ boundary. The three errors are 1.2–2.2 × 10⁻⁴ and fall to about 10⁻⁸ or below <a class="text-link" href="validation/diagnostics/triples_1000_converged/pairwise_failures.csv">in a frame moving with the binary</a>.</p>
+        <p>The RELPRS curve comes from the <a class="text-link" href="validation/prior_work/summary.csv">rule comparison</a>, which added RELPRS to build <code>79cf263</code>. The version now in PR 2 (<code>a54221f</code>) matched its step counts in 999 of 1,000 inertial runs, checked on the fresh ensemble at ε = 10⁻⁹.</p>
+      </figcaption>
     </figure>
 
     <!-- GLOBAL RECOVERY HEATMAP (original SVG) -->
@@ -1721,7 +1771,7 @@
       <h3>Can a different first step rescue a stalled GLOBAL run?</h3>
       <p>
         On the original ensemble of 1,000 triples (<code>seed = 2026122801</code>), <code>GLOBAL</code> hit the 50,000-step limit on 752 systems.
-        Changing just the initial timestep rescued 6 of those 752. <strong>739 hit the limit in all 16 variants.</strong>
+        We reran all 1,000 with 16 perturbation variants, each changing the first timestep, the orientation or one orbital element. <strong>739 hit the limit in all 16.</strong> Changing just the initial timestep rescued 6 of the 752.
         Raising the limit to 200,000 steps without changing the initial conditions let 26 of the 752 finish.
       </p>
       <ul class="heat-key" aria-label="Heatmap colors">
@@ -1736,7 +1786,7 @@
           Each row is one triple, sorted by how often it hit the limit. Each column changes one aspect of the run. From left to right, the groups of four change the first timestep; rotate the system; change the inner phase or semimajor axis; and change the inner eccentricity or outer phase.
         </p>
         <p>
-          In words: 221 triples finished all 16 variants, 40 had mixed outcomes and 739 hit the limit every time. Every run that finished met the error threshold, so no cell is orange or gray. Hitting the limit means the step budget ran out, not that the run could never finish.
+          Of the rest, 221 triples finished all 16 variants and 40 had mixed outcomes. Every run that finished met the error threshold, so no cell is orange or gray. Hitting the limit means the step budget ran out, not that the run could never finish.
         </p>
         <p>
           <a class="text-link" href="validation/global_recovery/heatmap_1000x16.svg">Open the full-size figure</a> to inspect individual rows ·
@@ -1819,12 +1869,12 @@
     <div class="sec-kicker">Benchmarks · Direct gravity and limits</div>
     <h2>PAIRWISE regime tests</h2>
     <p class="sec-intro">
-      Select a row for measurements and limitations. This table compares PAIRWISE with GLOBAL and PRS23. For RELPRS, see the <a class="text-link" href="#timing-summary">timing summary</a>, <a class="text-link" href="note.html#real-systems">Solar System models (§4.1)</a> and <a class="text-link" href="note.html#simpler-rules">rule comparison (§4.3)</a>. <a class="text-link" href="note.html#test-suites">Automated tests and exceptions →</a>
+      Select a row for measurements and limitations. This table compares PAIRWISE with GLOBAL and PRS23. The row on non-direct gravity also covers RELPRS. For RELPRS measurements, see the <a class="text-link" href="#timing-summary">timing summary</a>, <a class="text-link" href="note.html#real-systems">Solar System models (§4.1)</a> and <a class="text-link" href="note.html#simpler-rules">rule comparison (§4.3)</a>. <a class="text-link" href="note.html#test-suites">Automated tests and exceptions →</a>
     </p>
 
     <div class="matrix-legend">
       <span><span class="pill pill-verified">Completed without a recorded failure</span> in the stated test only</span>
-      <span><span class="pill pill-limit">Limited coverage</span> Untested case or scope boundary</span>
+      <span><span class="pill pill-limit">Limited or mixed</span> Untested case, scope boundary, or good results alongside a stated failure</span>
       <span><span class="pill pill-fail">Fails or stalls</span> Error above threshold or step cap</span>
     </div>
 
@@ -1857,8 +1907,9 @@
     <div class="scope-strip">
       <div>
         <div class="scope-kicker">Scope of the patches</div>
-        <h3>Direct Newtonian gravity</h3>
-        <p>PAIRWISE evaluates pairs under <code>BASIC</code> and <code>COMPENSATED</code> gravity with G &gt; 0. Otherwise only its individual check runs. RELPRS cancels a shared acceleration, so the pair check alone cannot resolve rapid changes in that shared force.</p>
+        <h3>Tested with direct Newtonian gravity</h3>
+        <p><strong>PAIRWISE</strong> evaluates pairs only under <code>BASIC</code> and <code>COMPENSATED</code> gravity with G &gt; 0. Otherwise only its individual check runs.</p>
+        <p><strong>RELPRS</strong> uses only particle derivatives and does not have that restriction. It also runs under <code>TREE</code>, <code>CUSTOM</code> (including <code>MERCURIUS</code>), <code>NONE</code> with <code>additional_forces</code>, and G &le; 0, for any pair with at least one active and at least one massive body. We have not benchmarked it outside direct gravity. It has no per-body check, so it cannot resolve rapid changes in an acceleration the pair shares.</p>
       </div>
       <ul class="scope-goals">
         <li><strong>Default preserved:</strong> <code>PRS23</code> remains REBOUND's default mode.</li>
@@ -1868,7 +1919,7 @@
     </div>
 
     <div class="alt-subhead">Alternatives evaluated</div>
-    <p class="sec-intro">We implemented three published suggestions in IAS15 and normalized each to the PRS23 step on an isolated circular orbit. On the fresh ensemble at ε = 10⁻⁹, RELPRS missed four triples, the free-fall plus flyby rule of Boekholt et al. (2022) missed 15 and the tidal-tensor rule of Grudić &amp; Hopkins (2020) missed 21. The last two used fewer force calls than PAIRWISE. At 10⁻¹¹, free-fall plus flyby also missed four. <a class="text-link" href="note.html#simpler-rules">Accuracy and cost by tolerance →</a></p>
+    <p class="sec-intro">We implemented three published suggestions in IAS15 and normalized each to the PRS23 step on an isolated circular orbit. On the fresh ensemble at ε = 10⁻⁹, RELPRS missed four triples, the free-fall plus flyby rule of Boekholt et al. (2022) missed 15 and the tidal-tensor rule of Grudić &amp; Hopkins (2020) missed 21. At that tolerance the last two used fewer force calls than PAIRWISE. At 10⁻¹¹, free-fall plus flyby also missed four, but it needed 18.8M force calls. RELPRS and PAIRWISE each reached four misses with 15.0M at 10⁻⁹. <a class="text-link" href="note.html#simpler-rules">Accuracy and cost by tolerance →</a></p>
     <div class="alt-subhead">Ideas left out of the patches</div>
     <div class="alt-grid-3">
       <div class="alt-card">
@@ -1878,7 +1929,7 @@
         </div>
         <p>
           A midpoint (<em>h</em> = 0.5) shifted-Aarseth backstop using derivatives <strong>y</strong><sup>(3)</sup>…<strong>y</strong><sup>(6)</sup>
-          with a Vandermonde signal-to-noise (SNR) threshold was prototyped on an archival branch to cover non-gravitational forces (springs, <code>ASSIST</code>,
+          with a Vandermonde signal-to-noise (SNR) threshold was prototyped on an archival branch to cover non-gravitational forces (springs, <code>ASSIST</code> ephemeris forces,
           <code>REB_GRAVITY_NONE</code>). Parked for now so PR 1 + PR 2 carry zero SNR tuning parameters and focus cleanly on direct Newtonian gravity.
         </p>
       </div>
@@ -1948,8 +1999,8 @@
         <div class="res-k">Technical memo · KaTeX and print layout</div>
         <h3>Technical note and derivations</h3>
         <p>
-          Step-by-step proofs of the conservative pairwise rejection bound (<em>r</em><sub>s</sub><sup>2</sup> &ge; 10 τ<sub>min</sub>² <em>v</em><sup>2</sup> + τ<sub>min</sub>⁴<em>a</em><sup>2</sup>, <em>r</em><sub>s</sub> &gt; 0)
-          and the Keplerian 49/18 bound for <code>0.25 τ<sub>A85</sub>²</code>, baseline timing summaries and 1,000-triple tables, Plot 6 extreme-corner diagnosis, and known limitations.
+          Step-by-step proofs of the conservative pairwise rejection bound (<em>r</em><sub>s</sub><sup>2</sup> &ge; 10 τ<sub>min</sub>² ‖&Delta;<strong>v</strong>‖<sup>2</sup> + τ<sub>min</sub>⁴ ‖&Delta;<strong>a</strong>‖<sup>2</sup>, <em>r</em><sub>s</sub> &gt; 0)
+          and the Keplerian 49/18 bound for <code>0.25 τ<sub>A85</sub>²</code>, baseline timing summaries and 1,000-triple tables, Fig. 6 extreme-corner diagnosis, and known limitations.
         </p>
         <div class="res-cta">Open note.html →</div>
       </a>
@@ -2125,18 +2176,19 @@ function createAnimLoop(canvas, stepFn) {
 //   System: equal-mass binary (G = 1, m1 = m2 = 0.5, M = 1, a = 1, P = 2*pi, T = 10*P,
 //           internal per-body accel a_body = 0.5 at r = 1, 5.56 at e = 0.7 pericenter) with uniform external
 //           acceleration a_ext in {0} U [1e-2, 1e8] along +x; IAS15 epsilon = 1e-9.
-//   Tuple schema for every point: [a_ext, rel_pos_err, mean_dt_rad, steps, stalled_flag]
+//   Tuple schema for every point: [a_ext, rel_pos_err or null, mean_dt_rad, steps, stalled_flag]
 //     - rel_pos_err = ||Delta r_rel|| / r0 vs. exact Kepler solution at t = 10*P
 //       (for stalled_flag = 1 points, the run stopped before t = 10*P, so rel_pos_err is not a
-//       same-epoch accuracy metric and is not plotted or shown as one)
+//       same-epoch accuracy metric; it is null here and never plotted)
 //     - stalled_flag = 1 when run hit the 50,000-step safety cap (49,999 completed steps)
-//   Source file: validation/aext_sweep_pr2.csv
-//     - Generated by bench_aext_sweep_pr2.c
-//       (REBOUND base b162b14, v5.2.5).
-//     - Contains GLOBAL, PRS23, PAIRWISE (42 points each for e = 0.0 and e = 0.7) and
+//   Source file: validation/relprs_fill/aext_sweep_with_relprs.csv
+//     - Generated by aext_sweep.c in that directory (REBOUND 03e0f9a, base b162b14, v5.2.5).
+//       Its GLOBAL, PRS23, PAIRWISE and fixed-step rows match validation/aext_sweep_pr2.csv (e7a07da),
+//       apart from the errors of the 24 stopped GLOBAL runs, which are now nan.
+//     - Contains GLOBAL, PRS23, PAIRWISE, RELPRS (42 points each for e = 0.0 and e = 0.7) and
 //       FIXED_DT_INV_PC (fixed dt = P/200 comparison run, 2,000 steps, 52 points each on a fifth-decade
 //       a_ext grid; the adaptive modes use a quarter-decade grid, so most points do not coincide).
-const REBOUND_SWEEP = {"0.0":{"GLOBAL":[[0.0,2.839395e-14,0.1745329,360,0],[0.01,2.847028e-14,0.1745329,360,0],[0.0177828,2.026157e-14,0.1750191,359,0],[0.0316228,4.832038e-14,0.175508,358,0],[0.0562341,1.335043e-14,0.1759996,357,0],[0.1,1.162542e-13,0.1769911,355,0],[0.177828,1.526659e-13,0.1790081,351,0],[0.316228,2.522427e-13,0.1837189,342,0],[0.562341,1.360668e-12,0.1909783,329,0],[1.0,1.127209e-12,0.2033393,309,0],[1.77828,3.08456e-12,0.2166616,290,0],[3.16228,1.615164e-11,0.2327106,270,0],[5.62341,4.735018e-12,0.2513274,250,0],[10.0,2.691093e-11,0.2719994,231,0],[17.7828,1.286683e-10,0.2936068,214,0],[31.6228,9.722911e-12,0.3189434,197,0],[56.2341,3.964416e-11,0.34523,182,0],[100.0,1.185469e-10,0.3739991,168,0],[177.828,1.153926e-10,0.4053668,155,0],[316.228,6.992188e-10,0.4393836,143,0],[562.341,6.810211e-09,0.4759989,132,0],[1000.0,3.278541e-09,0.5150152,122,0],[1778.28,7.464804e-09,0.5609987,112,0],[3162.28,1.294408e-08,0.610018,103,0],[5623.41,1.381446e-08,0.6613879,95,0],[10000.0,5.494136e-09,0.7139983,88,0],[17782.8,8.788154e-08,0.7662421,82,0],[31622.8,5.811557e-08,0.837758,75,0],[56234.1,9.443135e-09,0.8975979,70,0],[100000.0,2.235542e-08,0.9817477,64,0],[177828.0,1.284088e-06,1.064947,59,0],[316228.0,3.503655e-07,1.142397,55,0],[562341.0,4.225657e-06,1.231997,51,0],[1000000.0,6.246098e-06,1.336848,47,0],[1778280.0,2.029844e-05,1.427997,44,0],[3162280.0,1.570784e-05,1.532484,41,0],[5623410.0,3.540729e-05,1.65347,38,0],[10000000.0,8.318626e-05,1.795196,35,0],[17782800.0,0.0001829369,1.903996,33,0],[31622800.0,6.988687e-05,2.094395,30,0],[56234100.0,0.0003011967,2.243995,28,0],[100000000.0,0.0008831272,2.41661,26,0]],"PRS23":[[0.0,2.835012e-15,0.1745329,360,0],[0.01,2.446307e-14,0.172615,364,0],[0.0177828,3.094747e-14,0.1716717,366,0],[0.0316228,2.752284e-14,0.1693581,371,0],[0.0562341,2.804701e-14,0.165347,380,0],[0.1,1.828282e-13,0.1582666,397,0],[0.177828,2.435552e-15,0.1457816,431,0],[0.316228,1.033441e-12,0.1227185,512,0],[0.562341,1.845052e-14,0.1019998,616,0],[1.0,9.470932e-13,0.2252038,279,0],[1.77828,1.809291e-12,0.3653015,172,0],[3.16228,7.626899e-12,0.5370244,117,0],[5.62341,3.69444e-11,0.7479983,84,0],[10.0,1.021068e-10,1.013417,62,0],[17.7828,8.168854e-12,1.36591,46,0],[31.6228,6.723038e-10,1.795196,35,0],[56.2341,1.508636e-08,2.327106,27,0],[100.0,1.004074e-06,2.991993,21,0],[177.828,7.67515e-05,3.695991,17,0],[316.228,1.423318,3.141593,20,0],[562.341,37.95264,4.18879,15,0],[1000.0,74.08509,7.853982,8,0],[1778.28,157.2093,7.853982,8,0],[3162.28,157.2092,7.853982,8,0],[5623.41,157.2093,7.853982,8,0],[10000.0,157.2092,8.975979,7,0],[17782.8,157.2093,8.975979,7,0],[31622.8,157.2092,8.975979,7,0],[56234.1,157.2095,8.975979,7,0],[100000.0,157.2085,8.975979,7,0],[177828.0,157.2101,10.47198,6,0],[316228.0,157.2099,10.47198,6,0],[562341.0,157.2096,10.47198,6,0],[1000000.0,157.2084,10.47198,6,0],[1778280.0,157.208,10.47198,6,0],[3162280.0,157.2024,10.47198,6,0],[5623410.0,157.185,10.47198,6,0],[10000000.0,157.1623,10.47198,6,0],[17782800.0,157.2634,10.47198,6,0],[31622800.0,157.2727,10.47198,6,0],[56234100.0,157.1606,10.47198,6,0],[100000000.0,157.2692,10.47198,6,0]],"PAIRWISE":[[0.0,1.144392e-16,0.1745329,360,0],[0.01,1.22564e-14,0.172615,364,0],[0.0177828,8.054668e-14,0.1716717,366,0],[0.0316228,2.91156e-14,0.1693581,371,0],[0.0562341,1.305332e-13,0.165347,380,0],[0.1,5.961391e-14,0.1582666,397,0],[0.177828,1.26895e-14,0.1454441,432,0],[0.316228,4.221306e-13,0.1215316,517,0],[0.562341,9.81048e-13,0.1167878,538,0],[1.0,1.729859e-12,0.1745329,360,0],[1.77828,3.425552e-12,0.1745329,360,0],[3.16228,1.073781e-11,0.1745329,360,0],[5.62341,7.223221e-12,0.1745329,360,0],[10.0,5.639474e-12,0.1745329,360,0],[17.7828,1.210881e-11,0.1745329,360,0],[31.6228,3.894948e-11,0.1745329,360,0],[56.2341,1.673832e-10,0.1745329,360,0],[100.0,2.459083e-10,0.1745329,360,0],[177.828,3.136816e-10,0.1745329,360,0],[316.228,8.879113e-10,0.1745329,360,0],[562.341,4.010248e-10,0.1745329,360,0],[1000.0,6.932649e-10,0.1745329,360,0],[1778.28,2.213637e-09,0.1745329,360,0],[3162.28,1.010499e-09,0.1745329,360,0],[5623.41,4.741231e-09,0.1745329,360,0],[10000.0,8.232985e-09,0.1745329,360,0],[17782.8,1.778681e-08,0.1745329,360,0],[31622.8,2.437453e-08,0.1745329,360,0],[56234.1,2.515068e-08,0.1745329,360,0],[100000.0,3.006277e-07,0.1745329,360,0],[177828.0,1.942889e-07,0.1745329,360,0],[316228.0,5.791299e-07,0.1745329,360,0],[562341.0,6.637711e-07,0.1745329,360,0],[1000000.0,2.648035e-07,0.1745329,360,0],[1778280.0,6.499212e-06,0.1745329,360,0],[3162280.0,3.812365e-06,0.1745329,360,0],[5623410.0,6.283437e-06,0.1745329,360,0],[10000000.0,5.213104e-05,0.1745329,360,0],[17782800.0,1.971072e-05,0.1745329,360,0],[31622800.0,3.395964e-05,0.1745329,360,0],[56234100.0,9.049089e-05,0.1745329,360,0],[100000000.0,0.0003303534,0.1745329,360,0]],"FIXED_DT_INV_PC":[[0.0,2.244281e-12,0.03141593,2000,0],[0.01,2.247272e-12,0.03141593,2000,0],[0.0158489,2.27204e-12,0.03141593,2000,0],[0.0251189,2.296809e-12,0.03141593,2000,0],[0.0398107,2.312914e-12,0.03141593,2000,0],[0.0630957,2.248972e-12,0.03141593,2000,0],[0.1,2.183816e-12,0.03141593,2000,0],[0.158489,2.15185e-12,0.03141593,2000,0],[0.251189,2.468514e-12,0.03141593,2000,0],[0.398107,1.589506e-12,0.03141593,2000,0],[0.630957,1.733343e-12,0.03141593,2000,0],[1.0,2.421431e-12,0.03141593,2000,0],[1.58489,1.111264e-13,0.03141593,2000,0],[2.51189,1.872218e-12,0.03141593,2000,0],[3.98107,9.197781e-13,0.03141593,2000,0],[6.30957,3.620985e-12,0.03141593,2000,0],[10.0,1.400973e-11,0.03141593,2000,0],[15.8489,2.990859e-11,0.03141593,2000,0],[25.1189,1.549113e-11,0.03141593,2000,0],[39.8107,1.294932e-11,0.03141593,2000,0],[63.0957,8.367565e-11,0.03141593,2000,0],[100.0,8.608851e-11,0.03141593,2000,0],[158.489,2.05786e-10,0.03141593,2000,0],[251.189,1.398783e-11,0.03141593,2000,0],[398.107,1.96691e-10,0.03141593,2000,0],[630.957,1.612861e-10,0.03141593,2000,0],[1000.0,2.830343e-09,0.03141593,2000,0],[1584.89,4.325424e-10,0.03141593,2000,0],[2511.89,1.336852e-09,0.03141593,2000,0],[3981.07,1.667627e-09,0.03141593,2000,0],[6309.57,5.899915e-09,0.03141593,2000,0],[10000.0,3.710877e-09,0.03141593,2000,0],[15848.9,6.384756e-09,0.03141593,2000,0],[25118.9,7.464267e-09,0.03141593,2000,0],[39810.7,5.843992e-09,0.03141593,2000,0],[63095.7,1.954777e-08,0.03141593,2000,0],[100000.0,4.979427e-08,0.03141593,2000,0],[158489.0,8.343497e-08,0.03141593,2000,0],[251189.0,9.382324e-08,0.03141593,2000,0],[398107.0,3.141252e-07,0.03141593,2000,0],[630957.0,8.303621e-07,0.03141593,2000,0],[1000000.0,5.907525e-07,0.03141593,2000,0],[1584890.0,1.070318e-06,0.03141593,2000,0],[2511890.0,2.371768e-06,0.03141593,2000,0],[3981070.0,7.542383e-07,0.03141593,2000,0],[6309570.0,1.053469e-06,0.03141593,2000,0],[10000000.0,4.157385e-06,0.03141593,2000,0],[15848900.0,2.161099e-05,0.03141593,2000,0],[25118900.0,2.11058e-05,0.03141593,2000,0],[39810700.0,4.22042e-05,0.03141593,2000,0],[63095700.0,3.594356e-07,0.03141593,2000,0],[100000000.0,1.437125e-05,0.03141593,2000,0]]},"0.7":{"GLOBAL":[[0.0,5.590378e-13,0.03922088,1602,0],[0.01,8.619547e-13,0.03929447,1599,0],[0.0177828,4.03002e-13,0.03936833,1596,0],[0.0316228,2.768238e-12,0.03949205,1591,0],[0.0562341,3.5113e-13,0.03966657,1584,0],[0.1,8.941403e-12,0.03999481,1571,0],[0.177828,4.755397e-12,0.04043234,1554,0],[0.316228,2.797437e-11,0.04114725,1527,0],[0.562341,1.593423e-11,0.04186,1501,0],[1.0,1.400346e-10,0.03934368,1597,0],[1.77828,0.1451293,0.001005696,49999,1],[3.16228,0.2498142,0.0007533655,49999,1],[5.62341,0.06642076,0.000879831,49999,1],[10.0,0.6674684,0.0007557201,49999,1],[17.7828,0.1003503,0.000628078,49999,1],[31.6228,0.2661817,0.0006290046,49999,1],[56.2341,0.6304097,0.0006299541,49999,1],[100.0,0.7453208,0.0006302657,49999,1],[177.828,0.2390429,0.0006289355,49999,1],[316.228,0.3842732,0.0006293075,49999,1],[562.341,0.0913333,0.0006285614,49999,1],[1000.0,0.2351676,0.0007545919,49999,1],[1778.28,0.1629751,0.0007544087,49999,1],[3162.28,0.6744039,0.0006300726,49999,1],[5623.41,0.9914834,0.0006309599,49999,1],[10000.0,0.4488426,0.000755141,49999,1],[17782.8,0.9776089,0.0008822521,49999,1],[31622.8,0.9469341,0.0007564975,49999,1],[56234.1,1.257015,0.0007574249,49999,1],[100000.0,1.260423,0.0007574355,49999,1],[177828.0,1.217996,0.001008636,49999,1],[316228.0,1.261599,0.001008771,49999,1],[562341.0,1.520055,0.00100961,49999,1],[1000000.0,0.0002727629,0.07737913,812,0],[1778280.0,0.0003786667,0.2435343,258,0],[3162280.0,0.01054672,0.2651133,237,0],[5623410.0,1.082441,0.001133932,49999,1],[10000000.0,0.1570992,0.315738,199,0],[17782800.0,0.3175401,0.3289626,191,0],[31622800.0,0.9168165,0.3951689,159,0],[56234100.0,4.929677,0.3854715,163,0],[100000000.0,0.8520866,0.4654211,135,0]],"PRS23":[[0.0,1.000372e-12,0.09448399,665,0],[0.01,1.391713e-12,0.09377889,670,0],[0.0177828,3.429446e-12,0.09308423,675,0],[0.0316228,1.622825e-12,0.09185943,684,0],[0.0562341,5.345212e-12,0.08950406,702,0],[0.1,8.221538e-12,0.084225,746,0],[0.177828,2.711272e-12,0.06184238,1016,0],[0.316228,3.659412e-12,0.08213314,765,0],[0.562341,1.354652e-11,0.09519978,660,0],[1.0,1.06754e-10,0.1096542,573,0],[1.77828,1.410427e-09,0.1244195,505,0],[3.16228,3.381349e-09,0.131173,479,0],[5.62341,1.10058e-07,0.09405966,668,0],[10.0,4.104275e-07,0.1969651,319,0],[17.7828,4.911835e-05,0.2617994,240,0],[31.6228,5.526308e-05,0.305009,206,0],[56.2341,0.01206871,0.3807991,165,0],[100.0,0.0002607776,0.4002029,157,0],[177.828,0.005434587,0.5370244,117,0],[316.228,0.004923384,0.6613879,95,0],[562.341,63.71386,1.570796,40,0],[1000.0,1.775442,0.7222052,87,0],[1778.28,493.6776,6.283185,10,0],[3162.28,1248.62,6.981317,9,0],[5623.41,1248.62,6.981317,9,0],[10000.0,1248.62,6.981317,9,0],[17782.8,1248.62,6.981317,9,0],[31622.8,1248.62,6.981317,9,0],[56234.1,1248.62,7.853982,8,0],[100000.0,1248.62,7.853982,8,0],[177828.0,1248.62,7.853982,8,0],[316228.0,1248.62,7.853982,8,0],[562341.0,1248.62,7.853982,8,0],[1000000.0,1248.62,7.853982,8,0],[1778280.0,1248.62,7.853982,8,0],[3162280.0,1248.62,7.853982,8,0],[5623410.0,1248.62,7.853982,8,0],[10000000.0,1248.62,7.853982,8,0],[17782800.0,1248.62,7.853982,8,0],[31622800.0,1248.62,7.853982,8,0],[56234100.0,1248.62,7.853982,8,0],[100000000.0,1248.619,7.853982,8,0]],"PAIRWISE":[[0.0,9.531876e-13,0.09448399,665,0],[0.01,2.047461e-12,0.09377889,670,0],[0.0177828,6.081083e-13,0.09308423,675,0],[0.0316228,4.670441e-12,0.09185943,684,0],[0.0562341,4.046939e-12,0.08950406,702,0],[0.1,9.499945e-12,0.084225,746,0],[0.177828,3.56628e-11,0.06613879,950,0],[0.316228,4.921147e-11,0.08202592,766,0],[0.562341,1.797205e-11,0.09040554,695,0],[1.0,3.621872e-11,0.0914583,687,0],[1.77828,6.301562e-11,0.08924979,704,0],[3.16228,1.414744e-10,0.08490791,740,0],[5.62341,4.176784e-10,0.07728395,813,0],[10.0,6.755743e-10,0.09391906,669,0],[17.7828,1.340645e-09,0.09448399,665,0],[31.6228,2.637955e-09,0.09448399,665,0],[56.2341,2.705547e-09,0.09448399,665,0],[100.0,6.221292e-09,0.09448399,665,0],[177.828,4.593587e-09,0.09448399,665,0],[316.228,1.701297e-08,0.09448399,665,0],[562.341,4.530886e-08,0.09448399,665,0],[1000.0,5.761266e-08,0.09448399,665,0],[1778.28,3.31505e-07,0.09448399,665,0],[3162.28,1.81875e-07,0.09448399,665,0],[5623.41,3.379118e-07,0.09448399,665,0],[10000.0,1.956864e-06,0.09448399,665,0],[17782.8,5.99098e-07,0.09448399,665,0],[31622.8,4.112052e-06,0.09448399,665,0],[56234.1,1.724e-06,0.09448399,665,0],[100000.0,1.099815e-05,0.09448399,665,0],[177828.0,1.010986e-07,0.09448399,665,0],[316228.0,3.206089e-05,0.09448399,665,0],[562341.0,1.834406e-05,0.09448399,665,0],[1000000.0,1.167543e-05,0.09448399,665,0],[1778280.0,0.0003625606,0.09448399,665,0],[3162280.0,0.0001728618,0.09448399,665,0],[5623410.0,0.0002839711,0.09448399,665,0],[10000000.0,7.563456e-05,0.09448399,665,0],[17782800.0,0.002276321,0.09448399,665,0],[31622800.0,0.001029208,0.09448399,665,0],[56234100.0,0.01261974,0.09448399,665,0],[100000000.0,0.005232153,0.09448399,665,0]],"FIXED_DT_INV_PC":[[0.0,1.912327e-11,0.03141593,2000,0],[0.01,2.038679e-11,0.03141593,2000,0],[0.0158489,1.910143e-11,0.03141593,2000,0],[0.0251189,1.541388e-11,0.03141593,2000,0],[0.0398107,1.843687e-11,0.03141593,2000,0],[0.0630957,2.411505e-11,0.03141593,2000,0],[0.1,2.429041e-11,0.03141593,2000,0],[0.158489,8.254456e-12,0.03141593,2000,0],[0.251189,2.596037e-11,0.03141593,2000,0],[0.398107,3.393967e-11,0.03141593,2000,0],[0.630957,4.386244e-11,0.03141593,2000,0],[1.0,3.047447e-11,0.03141593,2000,0],[1.58489,2.510885e-10,0.03141593,2000,0],[2.51189,4.895515e-11,0.03141593,2000,0],[3.98107,2.979397e-10,0.03141593,2000,0],[6.30957,7.653e-10,0.03141593,2000,0],[10.0,1.553802e-09,0.03141593,2000,0],[15.8489,1.585198e-09,0.03141593,2000,0],[25.1189,1.465009e-09,0.03141593,2000,0],[39.8107,3.903426e-11,0.03141593,2000,0],[63.0957,7.895757e-09,0.03141593,2000,0],[100.0,1.077216e-08,0.03141593,2000,0],[158.489,2.704731e-08,0.03141593,2000,0],[251.189,2.217375e-08,0.03141593,2000,0],[398.107,6.992721e-08,0.03141593,2000,0],[630.957,7.83213e-08,0.03141593,2000,0],[1000.0,4.529201e-08,0.03141593,2000,0],[1584.89,2.765021e-07,0.03141593,2000,0],[2511.89,2.90151e-07,0.03141593,2000,0],[3981.07,7.970155e-07,0.03141593,2000,0],[6309.57,9.636736e-07,0.03141593,2000,0],[10000.0,7.80483e-07,0.03141593,2000,0],[15848.9,1.027807e-06,0.03141593,2000,0],[25118.9,8.770432e-07,0.03141593,2000,0],[39810.7,2.617481e-08,0.03141593,2000,0],[63095.7,1.265426e-05,0.03141593,2000,0],[100000.0,5.146948e-06,0.03141593,2000,0],[158489.0,1.251933e-06,0.03141593,2000,0],[251189.0,1.243035e-05,0.03141593,2000,0],[398107.0,4.317796e-05,0.03141593,2000,0],[630957.0,1.869058e-06,0.03141593,2000,0],[1000000.0,0.0001604714,0.03141593,2000,0],[1584890.0,0.0003249447,0.03141593,2000,0],[2511890.0,0.0003247059,0.03141593,2000,0],[3981070.0,0.001112904,0.03141593,2000,0],[6309570.0,0.0003226492,0.03141593,2000,0],[10000000.0,0.0009581058,0.03141593,2000,0],[15848900.0,0.005354976,0.03141593,2000,0],[25118900.0,0.001116418,0.03141593,2000,0],[39810700.0,0.0005869293,0.03141593,2000,0],[63095700.0,0.01284355,0.03141593,2000,0],[100000000.0,0.001005032,0.03141593,2000,0]]}};
+const REBOUND_SWEEP = {"0.0":{"GLOBAL":[[0.0,2.839395e-14,0.1745329,360,0],[0.01,2.847028e-14,0.1745329,360,0],[0.0177828,2.026157e-14,0.1750191,359,0],[0.0316228,4.832038e-14,0.175508,358,0],[0.0562341,1.335043e-14,0.1759996,357,0],[0.1,1.162542e-13,0.1769911,355,0],[0.177828,1.526659e-13,0.1790081,351,0],[0.316228,2.522427e-13,0.1837189,342,0],[0.562341,1.360668e-12,0.1909783,329,0],[1.0,1.127209e-12,0.2033393,309,0],[1.77828,3.08456e-12,0.2166616,290,0],[3.16228,1.615164e-11,0.2327106,270,0],[5.62341,4.735018e-12,0.2513274,250,0],[10.0,2.691093e-11,0.2719994,231,0],[17.7828,1.286683e-10,0.2936068,214,0],[31.6228,9.722911e-12,0.3189434,197,0],[56.2341,3.964416e-11,0.34523,182,0],[100.0,1.185469e-10,0.3739991,168,0],[177.828,1.153926e-10,0.4053668,155,0],[316.228,6.992188e-10,0.4393836,143,0],[562.341,6.810211e-09,0.4759989,132,0],[1000.0,3.278541e-09,0.5150152,122,0],[1778.28,7.464804e-09,0.5609987,112,0],[3162.28,1.294408e-08,0.610018,103,0],[5623.41,1.381446e-08,0.6613879,95,0],[10000.0,5.494136e-09,0.7139983,88,0],[17782.8,8.788154e-08,0.7662421,82,0],[31622.8,5.811557e-08,0.837758,75,0],[56234.1,9.443135e-09,0.8975979,70,0],[100000.0,2.235542e-08,0.9817477,64,0],[177828.0,1.284088e-06,1.064947,59,0],[316228.0,3.503655e-07,1.142397,55,0],[562341.0,4.225657e-06,1.231997,51,0],[1000000.0,6.246098e-06,1.336848,47,0],[1778280.0,2.029844e-05,1.427997,44,0],[3162280.0,1.570784e-05,1.532484,41,0],[5623410.0,3.540729e-05,1.65347,38,0],[10000000.0,8.318626e-05,1.795196,35,0],[17782800.0,0.0001829369,1.903996,33,0],[31622800.0,6.988687e-05,2.094395,30,0],[56234100.0,0.0003011967,2.243995,28,0],[100000000.0,0.0008831272,2.41661,26,0]],"PRS23":[[0.0,2.835012e-15,0.1745329,360,0],[0.01,2.446307e-14,0.172615,364,0],[0.0177828,3.094747e-14,0.1716717,366,0],[0.0316228,2.752284e-14,0.1693581,371,0],[0.0562341,2.804701e-14,0.165347,380,0],[0.1,1.828282e-13,0.1582666,397,0],[0.177828,2.435552e-15,0.1457816,431,0],[0.316228,1.033441e-12,0.1227185,512,0],[0.562341,1.845052e-14,0.1019998,616,0],[1.0,9.470932e-13,0.2252038,279,0],[1.77828,1.809291e-12,0.3653015,172,0],[3.16228,7.626899e-12,0.5370244,117,0],[5.62341,3.69444e-11,0.7479983,84,0],[10.0,1.021068e-10,1.013417,62,0],[17.7828,8.168854e-12,1.36591,46,0],[31.6228,6.723038e-10,1.795196,35,0],[56.2341,1.508636e-08,2.327106,27,0],[100.0,1.004074e-06,2.991993,21,0],[177.828,7.67515e-05,3.695991,17,0],[316.228,1.423318,3.141593,20,0],[562.341,37.95264,4.18879,15,0],[1000.0,74.08509,7.853982,8,0],[1778.28,157.2093,7.853982,8,0],[3162.28,157.2092,7.853982,8,0],[5623.41,157.2093,7.853982,8,0],[10000.0,157.2092,8.975979,7,0],[17782.8,157.2093,8.975979,7,0],[31622.8,157.2092,8.975979,7,0],[56234.1,157.2095,8.975979,7,0],[100000.0,157.2085,8.975979,7,0],[177828.0,157.2101,10.47198,6,0],[316228.0,157.2099,10.47198,6,0],[562341.0,157.2096,10.47198,6,0],[1000000.0,157.2084,10.47198,6,0],[1778280.0,157.208,10.47198,6,0],[3162280.0,157.2024,10.47198,6,0],[5623410.0,157.185,10.47198,6,0],[10000000.0,157.1623,10.47198,6,0],[17782800.0,157.2634,10.47198,6,0],[31622800.0,157.2727,10.47198,6,0],[56234100.0,157.1606,10.47198,6,0],[100000000.0,157.2692,10.47198,6,0]],"PAIRWISE":[[0.0,1.144392e-16,0.1745329,360,0],[0.01,1.22564e-14,0.172615,364,0],[0.0177828,8.054668e-14,0.1716717,366,0],[0.0316228,2.91156e-14,0.1693581,371,0],[0.0562341,1.305332e-13,0.165347,380,0],[0.1,5.961391e-14,0.1582666,397,0],[0.177828,1.26895e-14,0.1454441,432,0],[0.316228,4.221306e-13,0.1215316,517,0],[0.562341,9.81048e-13,0.1167878,538,0],[1.0,1.729859e-12,0.1745329,360,0],[1.77828,3.425552e-12,0.1745329,360,0],[3.16228,1.073781e-11,0.1745329,360,0],[5.62341,7.223221e-12,0.1745329,360,0],[10.0,5.639474e-12,0.1745329,360,0],[17.7828,1.210881e-11,0.1745329,360,0],[31.6228,3.894948e-11,0.1745329,360,0],[56.2341,1.673832e-10,0.1745329,360,0],[100.0,2.459083e-10,0.1745329,360,0],[177.828,3.136816e-10,0.1745329,360,0],[316.228,8.879113e-10,0.1745329,360,0],[562.341,4.010248e-10,0.1745329,360,0],[1000.0,6.932649e-10,0.1745329,360,0],[1778.28,2.213637e-09,0.1745329,360,0],[3162.28,1.010499e-09,0.1745329,360,0],[5623.41,4.741231e-09,0.1745329,360,0],[10000.0,8.232985e-09,0.1745329,360,0],[17782.8,1.778681e-08,0.1745329,360,0],[31622.8,2.437453e-08,0.1745329,360,0],[56234.1,2.515068e-08,0.1745329,360,0],[100000.0,3.006277e-07,0.1745329,360,0],[177828.0,1.942889e-07,0.1745329,360,0],[316228.0,5.791299e-07,0.1745329,360,0],[562341.0,6.637711e-07,0.1745329,360,0],[1000000.0,2.648035e-07,0.1745329,360,0],[1778280.0,6.499212e-06,0.1745329,360,0],[3162280.0,3.812365e-06,0.1745329,360,0],[5623410.0,6.283437e-06,0.1745329,360,0],[10000000.0,5.213104e-05,0.1745329,360,0],[17782800.0,1.971072e-05,0.1745329,360,0],[31622800.0,3.395964e-05,0.1745329,360,0],[56234100.0,9.049089e-05,0.1745329,360,0],[100000000.0,0.0003303534,0.1745329,360,0]],"FIXED_DT_INV_PC":[[0.0,2.244281e-12,0.03141593,2000,0],[0.01,2.247272e-12,0.03141593,2000,0],[0.0158489,2.27204e-12,0.03141593,2000,0],[0.0251189,2.296809e-12,0.03141593,2000,0],[0.0398107,2.312914e-12,0.03141593,2000,0],[0.0630957,2.248972e-12,0.03141593,2000,0],[0.1,2.183816e-12,0.03141593,2000,0],[0.158489,2.15185e-12,0.03141593,2000,0],[0.251189,2.468514e-12,0.03141593,2000,0],[0.398107,1.589506e-12,0.03141593,2000,0],[0.630957,1.733343e-12,0.03141593,2000,0],[1.0,2.421431e-12,0.03141593,2000,0],[1.58489,1.111264e-13,0.03141593,2000,0],[2.51189,1.872218e-12,0.03141593,2000,0],[3.98107,9.197781e-13,0.03141593,2000,0],[6.30957,3.620985e-12,0.03141593,2000,0],[10.0,1.400973e-11,0.03141593,2000,0],[15.8489,2.990859e-11,0.03141593,2000,0],[25.1189,1.549113e-11,0.03141593,2000,0],[39.8107,1.294932e-11,0.03141593,2000,0],[63.0957,8.367565e-11,0.03141593,2000,0],[100.0,8.608851e-11,0.03141593,2000,0],[158.489,2.05786e-10,0.03141593,2000,0],[251.189,1.398783e-11,0.03141593,2000,0],[398.107,1.96691e-10,0.03141593,2000,0],[630.957,1.612861e-10,0.03141593,2000,0],[1000.0,2.830343e-09,0.03141593,2000,0],[1584.89,4.325424e-10,0.03141593,2000,0],[2511.89,1.336852e-09,0.03141593,2000,0],[3981.07,1.667627e-09,0.03141593,2000,0],[6309.57,5.899915e-09,0.03141593,2000,0],[10000.0,3.710877e-09,0.03141593,2000,0],[15848.9,6.384756e-09,0.03141593,2000,0],[25118.9,7.464267e-09,0.03141593,2000,0],[39810.7,5.843992e-09,0.03141593,2000,0],[63095.7,1.954777e-08,0.03141593,2000,0],[100000.0,4.979427e-08,0.03141593,2000,0],[158489.0,8.343497e-08,0.03141593,2000,0],[251189.0,9.382324e-08,0.03141593,2000,0],[398107.0,3.141252e-07,0.03141593,2000,0],[630957.0,8.303621e-07,0.03141593,2000,0],[1000000.0,5.907525e-07,0.03141593,2000,0],[1584890.0,1.070318e-06,0.03141593,2000,0],[2511890.0,2.371768e-06,0.03141593,2000,0],[3981070.0,7.542383e-07,0.03141593,2000,0],[6309570.0,1.053469e-06,0.03141593,2000,0],[10000000.0,4.157385e-06,0.03141593,2000,0],[15848900.0,2.161099e-05,0.03141593,2000,0],[25118900.0,2.11058e-05,0.03141593,2000,0],[39810700.0,4.22042e-05,0.03141593,2000,0],[63095700.0,3.594356e-07,0.03141593,2000,0],[100000000.0,1.437125e-05,0.03141593,2000,0]],"RELPRS":[[0.0,6.341237e-14,0.1745329,360,0],[0.01,4.251758e-14,0.1745329,360,0],[0.0177828,1.292312e-13,0.1745329,360,0],[0.0316228,7.495839e-14,0.1745329,360,0],[0.0562341,1.639522e-13,0.1745329,360,0],[0.1,4.234226e-13,0.1745329,360,0],[0.177828,9.256484e-15,0.1745329,360,0],[0.316228,6.723184e-13,0.1745329,360,0],[0.562341,2.399331e-13,0.1745329,360,0],[1.0,2.568261e-12,0.1745329,360,0],[1.77828,8.184009e-13,0.1745329,360,0],[3.16228,9.187762e-12,0.1745329,360,0],[5.62341,4.02931e-12,0.1745329,360,0],[10.0,1.902585e-11,0.1745329,360,0],[17.7828,3.248744e-11,0.1745329,360,0],[31.6228,5.717751e-11,0.1745329,360,0],[56.2341,2.909764e-11,0.1745329,360,0],[100.0,3.495715e-10,0.1745329,360,0],[177.828,7.793649e-10,0.1745329,360,0],[316.228,5.649473e-10,0.1745329,360,0],[562.341,4.409626e-10,0.1745329,360,0],[1000.0,7.756539e-10,0.1745329,360,0],[1778.28,6.082205e-09,0.1745329,360,0],[3162.28,7.826883e-09,0.1745329,360,0],[5623.41,1.436069e-08,0.1745329,360,0],[10000.0,7.425625e-09,0.1745329,360,0],[17782.8,4.634264e-08,0.1745329,360,0],[31622.8,1.020718e-07,0.1745329,360,0],[56234.1,1.509202e-08,0.1745329,360,0],[100000.0,3.928626e-07,0.1745329,360,0],[177828.0,1.213326e-06,0.1745329,360,0],[316228.0,4.872331e-07,0.1745329,360,0],[562341.0,2.530463e-09,0.1745329,360,0],[1000000.0,4.392092e-06,0.1745329,360,0],[1778280.0,3.568796e-06,0.1745329,360,0],[3162280.0,4.729931e-06,0.1745329,360,0],[5623410.0,6.464864e-06,0.1745329,360,0],[10000000.0,3.007388e-06,0.1745329,360,0],[17782800.0,2.757075e-06,0.1750191,359,0],[31622800.0,8.097069e-05,0.1750191,359,0],[56234100.0,0.0001275965,0.1750191,359,0],[100000000.0,0.0001475531,0.170276,369,0]]},"0.7":{"GLOBAL":[[0.0,5.590378e-13,0.03922088,1602,0],[0.01,8.619547e-13,0.03929447,1599,0],[0.0177828,4.03002e-13,0.03936833,1596,0],[0.0316228,2.768238e-12,0.03949205,1591,0],[0.0562341,3.5113e-13,0.03966657,1584,0],[0.1,8.941403e-12,0.03999481,1571,0],[0.177828,4.755397e-12,0.04043234,1554,0],[0.316228,2.797437e-11,0.04114725,1527,0],[0.562341,1.593423e-11,0.04186,1501,0],[1.0,1.400346e-10,0.03934368,1597,0],[1.77828,null,0.001005696,49999,1],[3.16228,null,0.0007533655,49999,1],[5.62341,null,0.000879831,49999,1],[10.0,null,0.0007557201,49999,1],[17.7828,null,0.000628078,49999,1],[31.6228,null,0.0006290046,49999,1],[56.2341,null,0.0006299541,49999,1],[100.0,null,0.0006302657,49999,1],[177.828,null,0.0006289355,49999,1],[316.228,null,0.0006293075,49999,1],[562.341,null,0.0006285614,49999,1],[1000.0,null,0.0007545919,49999,1],[1778.28,null,0.0007544087,49999,1],[3162.28,null,0.0006300726,49999,1],[5623.41,null,0.0006309599,49999,1],[10000.0,null,0.000755141,49999,1],[17782.8,null,0.0008822521,49999,1],[31622.8,null,0.0007564975,49999,1],[56234.1,null,0.0007574249,49999,1],[100000.0,null,0.0007574355,49999,1],[177828.0,null,0.001008636,49999,1],[316228.0,null,0.001008771,49999,1],[562341.0,null,0.00100961,49999,1],[1000000.0,0.0002727629,0.07737913,812,0],[1778280.0,0.0003786667,0.2435343,258,0],[3162280.0,0.01054672,0.2651133,237,0],[5623410.0,null,0.001133932,49999,1],[10000000.0,0.1570992,0.315738,199,0],[17782800.0,0.3175401,0.3289626,191,0],[31622800.0,0.9168165,0.3951689,159,0],[56234100.0,4.929677,0.3854715,163,0],[100000000.0,0.8520866,0.4654211,135,0]],"PRS23":[[0.0,1.000372e-12,0.09448399,665,0],[0.01,1.391713e-12,0.09377889,670,0],[0.0177828,3.429446e-12,0.09308423,675,0],[0.0316228,1.622825e-12,0.09185943,684,0],[0.0562341,5.345212e-12,0.08950406,702,0],[0.1,8.221538e-12,0.084225,746,0],[0.177828,2.711272e-12,0.06184238,1016,0],[0.316228,3.659412e-12,0.08213314,765,0],[0.562341,1.354652e-11,0.09519978,660,0],[1.0,1.06754e-10,0.1096542,573,0],[1.77828,1.410427e-09,0.1244195,505,0],[3.16228,3.381349e-09,0.131173,479,0],[5.62341,1.10058e-07,0.09405966,668,0],[10.0,4.104275e-07,0.1969651,319,0],[17.7828,4.911835e-05,0.2617994,240,0],[31.6228,5.526308e-05,0.305009,206,0],[56.2341,0.01206871,0.3807991,165,0],[100.0,0.0002607776,0.4002029,157,0],[177.828,0.005434587,0.5370244,117,0],[316.228,0.004923384,0.6613879,95,0],[562.341,63.71386,1.570796,40,0],[1000.0,1.775442,0.7222052,87,0],[1778.28,493.6776,6.283185,10,0],[3162.28,1248.62,6.981317,9,0],[5623.41,1248.62,6.981317,9,0],[10000.0,1248.62,6.981317,9,0],[17782.8,1248.62,6.981317,9,0],[31622.8,1248.62,6.981317,9,0],[56234.1,1248.62,7.853982,8,0],[100000.0,1248.62,7.853982,8,0],[177828.0,1248.62,7.853982,8,0],[316228.0,1248.62,7.853982,8,0],[562341.0,1248.62,7.853982,8,0],[1000000.0,1248.62,7.853982,8,0],[1778280.0,1248.62,7.853982,8,0],[3162280.0,1248.62,7.853982,8,0],[5623410.0,1248.62,7.853982,8,0],[10000000.0,1248.62,7.853982,8,0],[17782800.0,1248.62,7.853982,8,0],[31622800.0,1248.62,7.853982,8,0],[56234100.0,1248.62,7.853982,8,0],[100000000.0,1248.619,7.853982,8,0]],"PAIRWISE":[[0.0,9.531876e-13,0.09448399,665,0],[0.01,2.047461e-12,0.09377889,670,0],[0.0177828,6.081083e-13,0.09308423,675,0],[0.0316228,4.670441e-12,0.09185943,684,0],[0.0562341,4.046939e-12,0.08950406,702,0],[0.1,9.499945e-12,0.084225,746,0],[0.177828,3.56628e-11,0.06613879,950,0],[0.316228,4.921147e-11,0.08202592,766,0],[0.562341,1.797205e-11,0.09040554,695,0],[1.0,3.621872e-11,0.0914583,687,0],[1.77828,6.301562e-11,0.08924979,704,0],[3.16228,1.414744e-10,0.08490791,740,0],[5.62341,4.176784e-10,0.07728395,813,0],[10.0,6.755743e-10,0.09391906,669,0],[17.7828,1.340645e-09,0.09448399,665,0],[31.6228,2.637955e-09,0.09448399,665,0],[56.2341,2.705547e-09,0.09448399,665,0],[100.0,6.221292e-09,0.09448399,665,0],[177.828,4.593587e-09,0.09448399,665,0],[316.228,1.701297e-08,0.09448399,665,0],[562.341,4.530886e-08,0.09448399,665,0],[1000.0,5.761266e-08,0.09448399,665,0],[1778.28,3.31505e-07,0.09448399,665,0],[3162.28,1.81875e-07,0.09448399,665,0],[5623.41,3.379118e-07,0.09448399,665,0],[10000.0,1.956864e-06,0.09448399,665,0],[17782.8,5.99098e-07,0.09448399,665,0],[31622.8,4.112052e-06,0.09448399,665,0],[56234.1,1.724e-06,0.09448399,665,0],[100000.0,1.099815e-05,0.09448399,665,0],[177828.0,1.010986e-07,0.09448399,665,0],[316228.0,3.206089e-05,0.09448399,665,0],[562341.0,1.834406e-05,0.09448399,665,0],[1000000.0,1.167543e-05,0.09448399,665,0],[1778280.0,0.0003625606,0.09448399,665,0],[3162280.0,0.0001728618,0.09448399,665,0],[5623410.0,0.0002839711,0.09448399,665,0],[10000000.0,7.563456e-05,0.09448399,665,0],[17782800.0,0.002276321,0.09448399,665,0],[31622800.0,0.001029208,0.09448399,665,0],[56234100.0,0.01261974,0.09448399,665,0],[100000000.0,0.005232153,0.09448399,665,0]],"FIXED_DT_INV_PC":[[0.0,1.912327e-11,0.03141593,2000,0],[0.01,2.038679e-11,0.03141593,2000,0],[0.0158489,1.910143e-11,0.03141593,2000,0],[0.0251189,1.541388e-11,0.03141593,2000,0],[0.0398107,1.843687e-11,0.03141593,2000,0],[0.0630957,2.411505e-11,0.03141593,2000,0],[0.1,2.429041e-11,0.03141593,2000,0],[0.158489,8.254456e-12,0.03141593,2000,0],[0.251189,2.596037e-11,0.03141593,2000,0],[0.398107,3.393967e-11,0.03141593,2000,0],[0.630957,4.386244e-11,0.03141593,2000,0],[1.0,3.047447e-11,0.03141593,2000,0],[1.58489,2.510885e-10,0.03141593,2000,0],[2.51189,4.895515e-11,0.03141593,2000,0],[3.98107,2.979397e-10,0.03141593,2000,0],[6.30957,7.653e-10,0.03141593,2000,0],[10.0,1.553802e-09,0.03141593,2000,0],[15.8489,1.585198e-09,0.03141593,2000,0],[25.1189,1.465009e-09,0.03141593,2000,0],[39.8107,3.903426e-11,0.03141593,2000,0],[63.0957,7.895757e-09,0.03141593,2000,0],[100.0,1.077216e-08,0.03141593,2000,0],[158.489,2.704731e-08,0.03141593,2000,0],[251.189,2.217375e-08,0.03141593,2000,0],[398.107,6.992721e-08,0.03141593,2000,0],[630.957,7.83213e-08,0.03141593,2000,0],[1000.0,4.529201e-08,0.03141593,2000,0],[1584.89,2.765021e-07,0.03141593,2000,0],[2511.89,2.90151e-07,0.03141593,2000,0],[3981.07,7.970155e-07,0.03141593,2000,0],[6309.57,9.636736e-07,0.03141593,2000,0],[10000.0,7.80483e-07,0.03141593,2000,0],[15848.9,1.027807e-06,0.03141593,2000,0],[25118.9,8.770432e-07,0.03141593,2000,0],[39810.7,2.617481e-08,0.03141593,2000,0],[63095.7,1.265426e-05,0.03141593,2000,0],[100000.0,5.146948e-06,0.03141593,2000,0],[158489.0,1.251933e-06,0.03141593,2000,0],[251189.0,1.243035e-05,0.03141593,2000,0],[398107.0,4.317796e-05,0.03141593,2000,0],[630957.0,1.869058e-06,0.03141593,2000,0],[1000000.0,0.0001604714,0.03141593,2000,0],[1584890.0,0.0003249447,0.03141593,2000,0],[2511890.0,0.0003247059,0.03141593,2000,0],[3981070.0,0.001112904,0.03141593,2000,0],[6309570.0,0.0003226492,0.03141593,2000,0],[10000000.0,0.0009581058,0.03141593,2000,0],[15848900.0,0.005354976,0.03141593,2000,0],[25118900.0,0.001116418,0.03141593,2000,0],[39810700.0,0.0005869293,0.03141593,2000,0],[63095700.0,0.01284355,0.03141593,2000,0],[100000000.0,0.001005032,0.03141593,2000,0]],"RELPRS":[[0.0,1.118741e-12,0.09448399,665,0],[0.01,1.686196e-12,0.09448399,665,0],[0.0177828,8.25903e-13,0.09448399,665,0],[0.0316228,1.899388e-13,0.09448399,665,0],[0.0562341,8.591215e-12,0.09448399,665,0],[0.1,1.527354e-11,0.09448399,665,0],[0.177828,1.583907e-11,0.09448399,665,0],[0.316228,2.958248e-11,0.09448399,665,0],[0.562341,4.344721e-11,0.09448399,665,0],[1.0,5.130656e-11,0.09448399,665,0],[1.77828,1.012039e-11,0.09448399,665,0],[3.16228,3.135071e-10,0.09448399,665,0],[5.62341,1.294982e-11,0.09448399,665,0],[10.0,6.837018e-10,0.09448399,665,0],[17.7828,2.103375e-09,0.09448399,665,0],[31.6228,1.153818e-09,0.09448399,665,0],[56.2341,1.206175e-08,0.09448399,665,0],[100.0,8.138365e-09,0.09448399,665,0],[177.828,1.146886e-08,0.09448399,665,0],[316.228,8.625495e-08,0.09448399,665,0],[562.341,3.743167e-08,0.09448399,665,0],[1000.0,1.029363e-07,0.09448399,665,0],[1778.28,3.335888e-07,0.09448399,665,0],[3162.28,7.29212e-08,0.09448399,665,0],[5623.41,6.329913e-07,0.09448399,665,0],[10000.0,2.154844e-07,0.09448399,665,0],[17782.8,9.61793e-07,0.09448399,665,0],[31622.8,3.249725e-06,0.09448399,665,0],[56234.1,1.134155e-05,0.09448399,665,0],[100000.0,5.360111e-06,0.09448399,665,0],[177828.0,1.086004e-06,0.09448399,665,0],[316228.0,1.720398e-05,0.09448399,665,0],[562341.0,7.309479e-05,0.09448399,665,0],[1000000.0,9.130187e-05,0.09448399,665,0],[1778280.0,0.0001197834,0.09448399,665,0],[3162280.0,0.0003412087,0.09462628,664,0],[5623410.0,0.0002016565,0.09448399,665,0],[10000000.0,0.0006196387,0.09476901,663,0],[17782800.0,0.0009808745,0.09491216,662,0],[31622800.0,0.00525955,0.09476901,663,0],[56234100.0,0.006593305,0.07306029,860,0],[100000000.0,null,0.001129996,49999,1]]}};
 
 const benchCanvas = document.getElementById('reboundBenchCanvas');
 const benchWrap = document.getElementById('benchWrap');
@@ -2146,6 +2198,7 @@ const benchVisible = {
   PRS23: true,
   GLOBAL: true,
   PAIRWISE: true,
+  RELPRS: true,
   FIXED_DT_INV_PC: true
 };
 let benchHover = null;
@@ -2154,10 +2207,13 @@ const SERIES_STYLE = {
   PRS23:           { label: 'PRS23 (2024)',    color: COLORS.red,   dash: [],      width: 2.2 },
   GLOBAL:          { label: 'GLOBAL (2015)',   color: COLORS.green, dash: [],      width: 2.0 },
   PAIRWISE:        { label: 'PAIRWISE (PR 2)', color: COLORS.teal,  dash: [],      width: 2.4 },
+  RELPRS:          { label: 'RELPRS (PR 2)',   color: COLORS.purple, dash: [6, 4], width: 1.8 },
   FIXED_DT_INV_PC: { label: 'Fixed Δt (P/200) comparison', tip: 'Fixed Δt (P/200)', color: '#64748b',    dash: [2, 3],  width: 1.6 }
 };
 
-// Error axis: data end at 10^3.6; capped GLOBAL runs are drawn in a separate strip above that line.
+// Error axis: data end at 10^3.6; capped runs are drawn in a separate strip above that line.
+// Floor hits for stalled runs whose count was recorded (validation/relprs_fill).
+const STALL_FLOOR_HITS = { RELPRS: 29836 };
 const CAP_LINE = 3.7, CAP_Y = 4.4, CAP_TOP = 5.1;
 
 function mapLogA(a) {
@@ -2273,7 +2329,7 @@ function drawBenchPlot(ctxInfo) {
     ctx.rect(p.x, p.y, p.pw, p.ph);
     ctx.clip();
 
-    ['FIXED_DT_INV_PC', 'GLOBAL', 'PRS23', 'PAIRWISE'].forEach(key => {
+    ['FIXED_DT_INV_PC', 'GLOBAL', 'PRS23', 'PAIRWISE', 'RELPRS'].forEach(key => {
       if (!benchVisible[key]) return;
       const pts = REBOUND_SWEEP[p.ecc][key];
       if (!pts) return;
@@ -2290,7 +2346,7 @@ function drawBenchPlot(ctxInfo) {
         const val = p.kind === 'err' ? Math.max(1e-15, err) : Math.max(1e-4, dt);
         const px = xToPx(p, mapLogA(a));
         const py = yToPx(Math.log10(val));
-        if (stalled && key === 'GLOBAL') {
+        if (stalled) {
           if (drawing) { ctx.stroke(); ctx.beginPath(); drawing = false; }
           return;
         }
@@ -2310,7 +2366,7 @@ function drawBenchPlot(ctxInfo) {
         });
       }
 
-      if (key === 'GLOBAL') {
+      if (pts.some(pt => pt[4])) {
         ctx.lineWidth = 1.6;
         pts.forEach(pt => {
           const [a, err, dt, n, stalled] = pt;
@@ -2341,6 +2397,10 @@ function drawBenchPlot(ctxInfo) {
           ctx.fillStyle = COLORS.teal;
           ctx.fillText('PAIRWISE ≤ 3.3×10⁻⁴', xToPx(p, 2.0), yToPx(-11.4));
         }
+        if (benchVisible.RELPRS) {
+          ctx.fillStyle = COLORS.purple;
+          ctx.fillText('RELPRS ≤ 1.5×10⁻⁴', xToPx(p, 2.0), yToPx(-12.9));
+        }
       } else if (p.ecc === '0.0' && p.kind === 'dt') {
         if (benchVisible.PRS23) {
           ctx.fillStyle = COLORS.red;
@@ -2354,6 +2414,10 @@ function drawBenchPlot(ctxInfo) {
           ctx.fillStyle = COLORS.teal;
           ctx.fillText('PAIRWISE: flat (360 steps)', xToPx(p, 2.2), yToPx(-1.25));
         }
+        if (benchVisible.RELPRS) {
+          ctx.fillStyle = COLORS.purple;
+          ctx.fillText('RELPRS: 359–369 steps', xToPx(p, 2.2), yToPx(-1.92));
+        }
       } else if (p.ecc === '0.7' && p.kind === 'err') {
         if (benchVisible.GLOBAL) {
           ctx.fillStyle = COLORS.green;
@@ -2363,6 +2427,10 @@ function drawBenchPlot(ctxInfo) {
           ctx.fillStyle = COLORS.teal;
           ctx.fillText('PAIRWISE ≤ 1.3×10⁻², no caps', xToPx(p, 1.5), yToPx(-11.4));
         }
+        if (benchVisible.RELPRS) {
+          ctx.fillStyle = COLORS.purple;
+          ctx.fillText('RELPRS ≤ 6.6×10⁻³, one cap at 10⁸', xToPx(p, 1.5), yToPx(-12.9));
+        }
       } else if (p.ecc === '0.7' && p.kind === 'dt') {
         if (benchVisible.GLOBAL) {
           ctx.fillStyle = COLORS.green;
@@ -2371,6 +2439,10 @@ function drawBenchPlot(ctxInfo) {
         if (benchVisible.PAIRWISE) {
           ctx.fillStyle = COLORS.teal;
           ctx.fillText('PAIRWISE: flat (665 steps)', xToPx(p, 2.3), yToPx(-0.62));
+        }
+        if (benchVisible.RELPRS) {
+          ctx.fillStyle = COLORS.purple;
+          ctx.fillText('RELPRS: 662–860 steps if completed', xToPx(p, 2.3), yToPx(-1.36));
         }
       }
     }
@@ -2383,14 +2455,14 @@ function drawBenchPlot(ctxInfo) {
       ctx.beginPath(); ctx.moveTo(hx, p.y); ctx.lineTo(hx, p.y + p.ph); ctx.stroke();
       ctx.setLineDash([]);
 
-      ['FIXED_DT_INV_PC', 'GLOBAL', 'PRS23', 'PAIRWISE'].forEach(key => {
+      ['FIXED_DT_INV_PC', 'GLOBAL', 'PRS23', 'PAIRWISE', 'RELPRS'].forEach(key => {
         if (!benchVisible[key]) return;
         const pts = REBOUND_SWEEP[p.ecc][key];
         if (!pts) return;
         const pt = nearestPt(pts, benchHover.logA);
         const st = SERIES_STYLE[key];
         const px = xToPx(p, mapLogA(pt[0]));
-        const py = (key === 'GLOBAL' && pt[4] && p.kind === 'err')
+        const py = (pt[4] && p.kind === 'err')
           ? yToPx(CAP_Y)
           : yToPx(Math.log10(p.kind === 'err' ? Math.max(1e-15, pt[1]) : Math.max(1e-4, pt[2])));
 
@@ -2485,12 +2557,14 @@ function handleBenchPointer(clientX, clientY) {
   drawBenchPlot();
 
   const aHTML = fmtAext(sample[0]);
-  const visibleKeys = ['PRS23', 'GLOBAL', 'PAIRWISE', 'FIXED_DT_INV_PC'].filter(k => benchVisible[k]);
+  const visibleKeys = ['PRS23', 'GLOBAL', 'PAIRWISE', 'RELPRS', 'FIXED_DT_INV_PC'].filter(k => benchVisible[k]);
   let anyStalled = false;
+  const stallNotes = [];
   const rowsHTML = visibleKeys.map(k => {
     const pt = nearestPt(REBOUND_SWEEP[hit.ecc][k], benchHover.logA);
     const st = SERIES_STYLE[k];
     if (pt[4]) anyStalled = true;
+    if (pt[4] && STALL_FLOOR_HITS[k]) stallNotes.push(`${k} stalled: ${pt[3].toLocaleString('en-US')} steps, ${STALL_FLOOR_HITS[k].toLocaleString('en-US')} minimum-step floor hits.`);
     const stallTag = pt[4] ? '<span class="bench-tip-stall">50k</span>' : '';
     const errCls = hit.kind === 'err' ? 'bench-tip-val active-metric' : 'bench-tip-val';
     const dtCls = hit.kind === 'dt' ? 'bench-tip-val active-metric' : 'bench-tip-val';
@@ -2513,7 +2587,8 @@ function handleBenchPointer(clientX, clientY) {
       <span class="bench-tip-colhdr">⟨Δt⟩</span>
       ${rowsHTML}
     </div>
-    ${anyStalled ? '<div class="bench-tip-note">50k = hit 50,000-step cap before t = 10P (not a same-epoch error).</div>' : ''}
+    ${anyStalled ? '<div class="bench-tip-note">50k = hit 50,000-step cap before t = 10P, so there is no error value.</div>' : ''}
+    ${stallNotes.map(n => `<div class="bench-tip-note">${n}</div>`).join('')}
   `;
   benchTooltip.style.display = 'block';
 
@@ -2535,7 +2610,7 @@ function handleBenchPointer(clientX, clientY) {
     const pt = nearestPt(REBOUND_SWEEP[hit.ecc][k], benchHover.logA);
     const st = SERIES_STYLE[k];
     if (pt[4]) {
-      items.push(`<span style="color:${st.color};font-weight:700;">${st.label}${gridTag(pt, sample[0])}:</span> stalled at 50k cap (t&lt;10P), ⟨Δt⟩=${pt[2].toPrecision(3)}, N=${pt[3]}`);
+      items.push(`<span style="color:${st.color};font-weight:700;">${st.label}${gridTag(pt, sample[0])}:</span> stalled at 50k cap (t&lt;10P), ⟨Δt⟩=${pt[2].toPrecision(3)}, N=${pt[3]}${STALL_FLOOR_HITS[k] ? `, ${STALL_FLOOR_HITS[k].toLocaleString('en-US')} floor hits` : ''}`);
     } else {
       items.push(`<span style="color:${st.color};font-weight:700;">${st.label}${gridTag(pt, sample[0])}:</span> err=${fmtE(pt[1])}, ⟨Δt⟩=${pt[2].toPrecision(3)}, N=${pt[3]}`);
     }
@@ -2676,17 +2751,18 @@ const NODES = {
     badge: 'PR 2 · 03e0f9a (+500 net LOC in src/)',
     badgeClass: 'tag-pr2',
     title: 'PR 2 · Opt-in PAIRWISE and RELPRS',
-    summary: 'Adds RELPRS (enum 5, <code>relprs</code>), computing endpoint acceleration, jerk and snap once per body before taking pair differences. Also adds <code>REB_IAS15_ADAPTIVEMODE_PAIRWISE</code> (enum <code>4</code>) for direct Newtonian gravity (<code>BASIC</code>/<code>COMPENSATED</code>, <code>G &gt; 0</code>). Leaves <code>PRS23</code> as the default and preserves existing field offsets and the <code>Simulationarchive</code> schema.',
+    summary: 'Adds RELPRS (enum 5, <code>relprs</code>) for each pair with at least one active and at least one massive body, computing endpoint acceleration, jerk and snap once per body before taking pair differences. Also adds <code>REB_IAS15_ADAPTIVEMODE_PAIRWISE</code> (enum <code>4</code>) for direct Newtonian gravity (<code>BASIC</code>/<code>COMPENSATED</code>, <code>G &gt; 0</code>). Leaves <code>PRS23</code> as the default and preserves existing field offsets and the <code>Simulationarchive</code> schema.',
     bullets: [
       '<strong>PAIRWISE pass 1 (<em>O</em>(<em>N</em>), lazy <code>y5</code>):</strong> Evaluates <code>max(τ<sub>PRS23</sub>², 0.25 τ<sub>A85</sub>²)</code>, computing <code>y5</code> only when the upper bound <code>0.25*(sqrt(y2)*sqrt(y4)+y3)/y4</code> could exceed τ<sub>PRS23</sub>². At <em>e</em> = 1/9 apocenter, 0.25 &lt; 18/49 = τ<sub>PRS23</sub>² / τ<sub>A85</sub>². The 0.5 τ<sub>A85</sub> floor keeps ordinary ‖<strong>y</strong><sup>(2)</sup>‖ = 0 crossings finite.',
-      '<strong>PAIRWISE pass 2 (two-level conservative SoA screen):</strong> Preallocated <code>16*N</code> buffer with hoisted bounds, Level-1 <code>sqrt</code>-free Cauchy–Schwarz <code>r2_fast</code> + <code>cbrt</code> softened-cap screen, and Level-2 conservative rejection inequality <em>r</em><sub>s</sub><sup>2</sup> &ge; 10 τ<sub>min</sub>² <em>v</em><sup>2</sup> + τ<sub>min</sub>⁴<em>a</em><sup>2</sup> and, for softening <em>b</em> &gt; 0, 3<em>r</em><sub>s</sub>³ &ge; τ<sub>min</sub>² &mu; (<code>3&times;10<sup>&minus;12</sup></code> FP64 margin; the final minimum agrees with unfiltered evaluation in all 200 clusters and has 0/100,000 disagreements near the boundary, at 10<sup>&minus;13</sup> relative tolerance; individual skips are not instrumented).',
-      '<strong>Softened-core cap &amp; safety:</strong> The pair candidate is &tau;<sub>pair</sub><sup>2</sup> = <em>S</em><sup>2/7</sup>&middot;min(<em>B</em>, <em>C</em>) with <em>C</em> = 3<em>r</em><sub>s</sub><sup>3</sup>/&mu; if softened (otherwise &infin;) and <em>S</em> = max(1, |<strong>a</strong>|<em>r</em><sub>s</sub><sup>2</sup>/&mu;), so the stretch acts after the cap (<a class="text-link" href="note.html#derivation-prefilter">§3.1</a>). It uses relative endpoint differences, and propagates OOM/overflow cleanly via <code>reb_simulation_error</code>.',
-      '<strong>PAIRWISE scope:</strong> Skips the pair loop under <code>REB_GRAVITY_NONE</code>, <code>TREE</code>, <code>CUSTOM</code> (incl. <code>MERCURIUS</code>), or <code>G &le; 0</code>.'
+      '<strong>PAIRWISE pass 2 (two-level conservative SoA screen):</strong> Preallocated <code>16*N</code> buffer with hoisted bounds, Level-1 <code>sqrt</code>-free Cauchy–Schwarz <code>r2_fast</code> + <code>cbrt</code> softened-cap screen, and Level-2 conservative rejection inequality <em>r</em><sub>s</sub><sup>2</sup> &ge; 10 τ<sub>min</sub>² ‖&Delta;<strong>v</strong>‖<sup>2</sup> + τ<sub>min</sub>⁴ ‖&Delta;<strong>a</strong>‖<sup>2</sup> and, for softening <em>b</em> &gt; 0, 3<em>r</em><sub>s</sub>³ &ge; τ<sub>min</sub>² &mu; (<code>3&times;10<sup>&minus;12</sup></code> FP64 margin; the final minimum agrees with unfiltered evaluation in all 200 clusters and has 0/100,000 disagreements near the boundary, at 10<sup>&minus;13</sup> relative tolerance; individual skips are not instrumented).',
+      '<strong>Softened-core cap &amp; safety:</strong> The pair candidate is &tau;<sub>pair</sub><sup>2</sup> = <em>S</em><sup>2/7</sup>&middot;min(<em>B</em>, <em>C</em>) where <em>B</em> is the squared PRS23 timescale of the pair’s mutual gravity, <em>C</em> = 3<em>r</em><sub>s</sub><sup>3</sup>/&mu; if softened (otherwise &infin;) and <em>S</em> = max(1, ‖&Delta;<strong>a</strong>‖ <em>r</em><sub>s</sub><sup>2</sup>/&mu;) with &Delta;<strong>a</strong> = <strong>a</strong><sub><em>j</em></sub> &minus; <strong>a</strong><sub><em>i</em></sub>, so the stretch acts after the cap (<a class="text-link" href="note.html#derivation-prefilter">§3.1</a>). It uses relative endpoint differences, and propagates OOM/overflow cleanly via <code>reb_simulation_error</code>.',
+      '<strong>PAIRWISE scope:</strong> Skips the pair loop under <code>REB_GRAVITY_NONE</code>, <code>TREE</code>, <code>CUSTOM</code> (incl. <code>MERCURIUS</code>), or <code>G &le; 0</code>.',
+      '<strong>RELPRS scope:</strong> Uses only particle derivatives, so it runs under any gravity setting. We have benchmarked it only with direct gravity.'
     ],
     meta: [
       ['Commit', '<code>03e0f9a</code> on <code>1b36f3f</code>'],
       ['Diff size', '<code>src/</code> +540/&minus;40, tests +363/&minus;54'],
-      ['Median overhead (M2)', '15 systems vs PRS23 · PAIRWISE +1.8%, RELPRS +24.1%'],
+      ['Timings', '<a class="text-link" href="#timing-summary">Overhead and accuracy limits</a>'],
       ['Patch and proofs', '<a class="text-link" href="patches/pr2_pairwise.patch">pr2_pairwise.patch</a> · <a class="text-link" href="note.html#derivations">note.html</a>']
     ],
     demo: 'pr2'
@@ -3087,7 +3163,7 @@ const REGIMES = [
     g: ['Not timed', 'pill-limit'],
     p: ['Baseline (default)', 'pill-verified'],
     pr2: ['+1.8% median (−1.56% to +6.02%)', 'pill-verified'],
-    detail: '<strong>Baseline timings lack matched accuracy checks.</strong> With seven interleaved repetitions, median overhead across 15 systems was +1.8% for PAIRWISE (−1.56% to +6.02%) and +24.1% for RELPRS. RELPRS was 2–4% faster than PAIRWISE on the two smallest disks. See the <a class="text-link" href="#timing-summary">timing summary</a>, <a class="text-link" href="note.html#real-systems">§4.1</a> and <a class="text-link" href="note.html#mixed-timing">§4.4</a> for both modes and the reference limits. Earlier measurements are in <a class="text-link" href="note.html#timing">Appendix A</a>. Preliminary shared Xeon timings are unconfirmed. Dedicated x86-64 GCC timing is pending. <button type="button" class="inline-link-btn" data-action="inspect-pr2">Inspect PR 2 pre-filter ↑</button>'
+    detail: 'Medians over seven interleaved repetitions. See the <a class="text-link" href="#timing-summary">timing summary</a> and <a class="text-link" href="note.html#mixed-timing">§4.4</a> for both pair modes and what these timings can and cannot show. Earlier measurements are in <a class="text-link" href="note.html#timing">Appendix A</a>. Preliminary shared Xeon timings are unconfirmed. Dedicated x86-64 GCC timing is pending. <button type="button" class="inline-link-btn" data-action="inspect-pr2">Inspect PR 2 pre-filter ↑</button>'
   },
   {
     name: 'Hierarchical binaries & 1,000 synthetic triples',
@@ -3099,11 +3175,11 @@ const REGIMES = [
   },
   {
     name: 'Zero-acceleration crossings',
-    sub: 'a_ext = 0.5 circular (20 shifts), static force saddle, e = 1/9',
+    sub: 'Circular orbit with a_ext = a_body = 0.5 (20 shifts), static force saddle, e = 1/9',
     g: ['0/20 stalls; saddle 16 steps', 'pill-verified'],
     p: ['20/20 stalls (49,999 steps)', 'pill-fail'],
     pr2: ['0/20 stalls; saddle 16 steps', 'pill-verified'],
-    detail: 'On <code>a_ext = 0.5</code> circular (20 shifted starts), <code>PRS23</code> stalls 20/20 while <code>PAIRWISE</code> finishes all 20 with <code>max = 2.64&times;10<sup>&minus;12</sup></code> (559 steps). At the force saddle between two static centers (an inertial test, not the rotating <em>L</em><sub>1</sub> problem), <code>PAIRWISE</code> matches <code>GLOBAL</code> at 16 steps (<code>5.00&times;10<sup>&minus;15</sup></code>) and <code>PRS23</code> needs 281, 53 of them at the <code>min_dt = 10<sup>&minus;13</sup></code> floor (counted in a rerun). At <em>e</em> = 1/9 apocenter, 0.25 &lt; 18/49 = τ<sub>PRS23</sub>² / τ<sub>A85</sub>². Taking max(τ<sub>PRS23</sub>², 0.25 τ<sub>A85</sub>²) sets a floor of 0.5 τ<sub>A85</sub> in time units. <button type="button" class="inline-link-btn" data-action="inspect-pr2-zero">See e = 1/9 bound ↑</button>'
+    detail: 'With <code>a_ext = a_body = 0.5</code> on a circular orbit, the external pull equals one member’s internal acceleration, so that member’s total acceleration passes through zero once per orbit. Over 20 shifted starts, <code>PRS23</code> stalls 20/20 while <code>PAIRWISE</code> finishes all 20 with <code>max = 2.64&times;10<sup>&minus;12</sup></code> (559 steps). At the force saddle between two static centers (an inertial test, not the rotating <em>L</em><sub>1</sub> problem), <code>PAIRWISE</code> matches <code>GLOBAL</code> at 16 steps (<code>5.00&times;10<sup>&minus;15</sup></code>) and <code>PRS23</code> needs 281, 53 of them at the <code>min_dt = 10<sup>&minus;13</sup></code> floor (counted in a rerun). At <em>e</em> = 1/9 apocenter, 0.25 &lt; 18/49 = τ<sub>PRS23</sub>² / τ<sub>A85</sub>². Taking max(τ<sub>PRS23</sub>², 0.25 τ<sub>A85</sub>²) sets a floor of 0.5 τ<sub>A85</sub> in time units. <button type="button" class="inline-link-btn" data-action="inspect-pr2-zero">See e = 1/9 bound ↑</button>'
   },
   {
     name: 'Softened harmonic cores (b > 0)',
@@ -3116,18 +3192,18 @@ const REGIMES = [
   {
     name: 'Pham, Rein &amp; Spiegel (2024), Figs. 4–7 and 10±⁸⁰ rescaling',
     sub: 'Adapted tests · outer Solar System, Brouwer (32 runs), offsets and Plummer cluster',
-    g: ['Plot 7 · 17/40 capped, binaries unbound in 8/23 completed runs', 'pill-fail'],
-    p: ['Brouwer 0.534 · Plot 6 max 0.064 · 3/40 capped in Plot 7', 'pill-fail'],
-    pr2: ['Brouwer 0.442 · Plot 6 worst cell 2.7× PRS23 (likely roundoff) · 3/40 capped in Plot 7', 'pill-fail'],
-    detail: '<a class="text-link" href="note.html#original-benchmarks">Adaptations of Figs. 4–7</a> differ in duration, grid or sampling. Plot 4 outer Solar System <code>med = 1.37&times;10<sup>&minus;15</sup></code>; Plot 5 Brouwer\'s law (32 realizations to 10<sup>7</sup> rad): <code>4,903,549</code> steps (+62 / +0.001% vs. <code>PRS23</code>), slope <code>0.442</code>; Plot 7 (50 binaries in a Plummer cluster, fixed seed, 10 inner orbits at each of 40 separations): <code>PRS23</code> and <code>PAIRWISE</code> each complete 37 of 40 with all binaries bound and energy errors up to 2.1&times;10<sup>&minus;5</sup> and 4.7&times;10<sup>&minus;5</sup>; both hit the 10,000-step cap at the same three separations below 5&times;10<sup>&minus;11</sup>. <code>GLOBAL</code> hits the cap at 17, and in 8 of its 23 completed runs at least 12 of the 50 binaries end unbound. All modes take the same 37 steps under <code>10<sup>&plusmn;80</sup></code> unit rescalings. <strong>Plot 6 diagnosis:</strong> <code>PAIRWISE</code> has 1 fewer collapsed cell than <code>PRS23</code> (14 vs. 15 with <code>min_dt &lt; 10<sup>&minus;9</sup></code>), and its <code>max|da| = 0.171</code> at the extreme corner <code>(1&minus;e = 10<sup>&minus;4</sup>, offset = 10<sup>9</sup>)</code> is about 2.7&times; <code>PRS23</code>\'s worst case. Perturbation tests (<a class="text-link" href="validation/diag_plot6_perturbations.csv" download>regenerated set of 160 runs</a>) suggest, but do not establish, that this is roundoff (<code>ULP(10<sup>9</sup>)/r<sub>peri</sub> = 1.2&times;10<sup>&minus;3</sup></code>). Both modes reached the 10⁻¹⁰ step floor in the extreme cell. At that corner, over 40 perturbed runs per mode, errors span <code>[0.004, 0.188]</code> for <code>PRS23</code> and <code>[0.012, 0.221]</code> for <code>PAIRWISE</code>. Under velocity perturbations alone <code>PAIRWISE</code> is worse (median 0.176 vs. 0.072); details in <a class="text-link" href="note.html#plot6">note.html</a>.'
+    g: ['Fig. 7 · 17/40 capped, binaries unbound in 8/23 completed runs', 'pill-fail'],
+    p: ['Brouwer slope 0.534 · Fig. 6 max 0.064 · 3/40 capped in Fig. 7', 'pill-limit'],
+    pr2: ['Brouwer slope 0.442 · Fig. 6 worst cell 2.7× PRS23 · 3/40 capped in Fig. 7', 'pill-limit'],
+    detail: '<a class="text-link" href="note.html#original-benchmarks">Adaptations of Figs. 4–7</a> differ in duration, grid or sampling. Fig. 4 outer Solar System <code>med = 1.37&times;10<sup>&minus;15</sup></code>; Fig. 5 Brouwer\'s law (expected slope 0.5; 32 realizations to 10<sup>7</sup> rad): <code>4,903,549</code> steps (+62 / +0.001% vs. <code>PRS23</code>), slope <code>0.442</code>; Fig. 7 (50 binaries in a Plummer cluster, fixed seed, 10 inner orbits at each of 40 separations): <code>PRS23</code> and <code>PAIRWISE</code> each complete 37 of 40 with all binaries bound and energy errors up to 2.1&times;10<sup>&minus;5</sup> and 4.7&times;10<sup>&minus;5</sup>; both hit the 10,000-step cap at the same three separations below 5&times;10<sup>&minus;11</sup>. <code>GLOBAL</code> hits the cap at 17, and in 8 of its 23 completed runs at least 12 of the 50 binaries end unbound. All modes take the same 37 steps under <code>10<sup>&plusmn;80</sup></code> unit rescalings. <strong>Fig. 6 diagnosis:</strong> <code>PAIRWISE</code> has 1 fewer collapsed cell than <code>PRS23</code> (14 vs. 15 with <code>min_dt &lt; 10<sup>&minus;9</sup></code>), and its <code>max|da| = 0.171</code> at the extreme corner <code>(1&minus;e = 10<sup>&minus;4</sup>, offset = 10<sup>9</sup>)</code> is about 2.7&times; <code>PRS23</code>\'s worst case. Perturbation tests (<a class="text-link" href="validation/diag_plot6_perturbations.csv" download>regenerated set of 160 runs</a>) suggest, but do not establish, that this is roundoff (<code>ULP(10<sup>9</sup>)/r<sub>peri</sub> = 1.2&times;10<sup>&minus;3</sup></code>). Both modes reached the 10⁻¹⁰ step floor in the extreme cell. At that corner, over 40 perturbed runs per mode, errors span <code>[0.004, 0.188]</code> for <code>PRS23</code> and <code>[0.012, 0.221]</code> for <code>PAIRWISE</code>. Under velocity perturbations alone <code>PAIRWISE</code> is worse (median 0.176 vs. 0.072); details in <a class="text-link" href="note.html#plot6">note.html</a>.'
   },
   {
     name: 'Non-direct gravity & non-gravitational forces',
     sub: 'REB_GRAVITY_NONE / TREE / CUSTOM (MERCURIUS), springs, G ≤ 0',
     g: ['Not in archived suite', 'pill-limit'],
     p: ['Not in archived suite', 'pill-limit'],
-    pr2: ['Pair loop skipped (known limit)', 'pill-limit'],
-    detail: '<strong>Known limitation:</strong> <code>PAIRWISE</code> operates on direct Newtonian gravity (<code>REB_GRAVITY_BASIC</code> / <code>COMPENSATED</code>, <code>G &gt; 0</code>) only. Under <code>NONE</code>, <code>TREE</code>, <code>CUSTOM</code> (including <code>MERCURIUS</code> democratic-heliocentric encounters), or repulsive <code>G &le; 0</code>, it skips Pass 2 and falls back to <code>max(τ<sub>PRS23</sub>², 0.25 τ<sub>A85</sub>²)</code>. Non-gravitational fast oscillators such as springs, and ephemeris forces such as <code>ASSIST</code>, are outside PR 2\'s scope. The archived suite has no data for them.'
+    pr2: ['PAIRWISE pair loop skipped · RELPRS runs, not benchmarked', 'pill-limit'],
+    detail: '<strong>PAIRWISE:</strong> its pair loop needs direct Newtonian gravity (<code>REB_GRAVITY_BASIC</code> / <code>COMPENSATED</code>, <code>G &gt; 0</code>). Under <code>NONE</code>, <code>TREE</code>, <code>CUSTOM</code> (including <code>MERCURIUS</code> democratic-heliocentric encounters) or <code>G &le; 0</code>, it skips that loop and falls back to <code>max(τ<sub>PRS23</sub>², 0.25 τ<sub>A85</sub>²)</code>. <strong>RELPRS:</strong> it uses only particle derivatives and has no such restriction. It runs in all of these cases, including <code>NONE</code> with <code>additional_forces</code>, for any pair with at least one active and at least one massive body. We have not benchmarked it outside direct gravity. It has no per-body check, so it cannot resolve rapid changes in an acceleration the pair shares. The archived suite has no data for either mode on fast non-gravitational oscillators such as springs, or on ephemeris forces such as those in <code>ASSIST</code>, the REBOUND extension for ephemeris-quality integrations.'
   },
   {
     name: 'Impulsive flybys & simultaneous a = j = 0 double zero',
@@ -3135,7 +3211,7 @@ const REGIMES = [
     g: ['Passes (7,314 / 113 steps)', 'pill-verified'],
     p: ['Misses flyby / stalls (19,999)', 'pill-fail'],
     pr2: ['Misses flyby / stalls (19,999)', 'pill-fail'],
-    detail: '<strong>Known limitations where 2015 <code>GLOBAL</code> does better:</strong> (1) On <code>assist_ast_ast</code>, a synthetic flyby of a Ceres-mass body on a prescribed circular path (10<sup>&minus;4</sup> AU offset imposed; not an <code>ASSIST</code> ephemeris run), both <code>PRS23</code> and <code>PAIRWISE</code> take 13 steps (<code>1.67&times;10<sup>&minus;4</sup> AU</code> error) vs. <code>GLOBAL</code> 7,314 steps (<code>3.59&times;10<sup>&minus;14</sup> AU</code>). (2) On 1D <code>a(t) = 1 + cos(&omega;t + &phi;)</code> (<code>A = 1.0</code>, where acceleration and jerk vanish simultaneously), both <code>PRS23</code> and <code>PAIRWISE</code> stall at 19,999 steps whereas <code>GLOBAL</code> finishes in 113 steps (<code>2.45&times;10<sup>&minus;16</sup></code>).'
+    detail: '<strong>Known limitations where 2015 <code>GLOBAL</code> does better:</strong> (1) On a synthetic flyby of a Ceres-mass body on a prescribed circular path (10<sup>&minus;4</sup> AU offset imposed; not a run of <code>ASSIST</code>, the REBOUND extension for ephemeris-quality integrations), both <code>PRS23</code> and <code>PAIRWISE</code> take 13 steps (<code>1.67&times;10<sup>&minus;4</sup> AU</code> error) vs. <code>GLOBAL</code> 7,314 steps (<code>3.59&times;10<sup>&minus;14</sup> AU</code>). (2) On 1D <code>a(t) = 1 + cos(&omega;t + &phi;)</code> (<code>A = 1.0</code>, where acceleration and jerk vanish simultaneously), both <code>PRS23</code> and <code>PAIRWISE</code> stall at 19,999 steps whereas <code>GLOBAL</code> finishes in 113 steps (<code>2.45&times;10<sup>&minus;16</sup></code>).'
   }
 ];
 

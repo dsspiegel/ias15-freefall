@@ -25,6 +25,14 @@ Use a disposable copy of the site tree on macOS with Apple clang and export `REB
 
 For each study, copy its source files into a **new sibling directory** under `validation/`, preserving executable permissions. For real systems copy the Python and shell scripts, `catalog.json`, `SOURCES.md`, `report_body.md` and `src/`. Install GMP in /opt/homebrew and use Python with NumPy and mpmath. The reference includes `diagnostics/src/reference.cpp`. For timing copy the Python and shell scripts, `bench.c` and `kep.inc` only. The script regenerates `setup.h` from `bench_overhead_pr2.c`. Run `bash reproduce.sh` inside the fresh directory for each study separately. Keep other workers idle during timing. Avoid running inside the saved archive because the drivers resume or refuse existing outputs.
 
+## RELPRS sweep and weak encounters (`03e0f9a`)
+
+[`relprs_fill/`](relprs_fill/report.md) adds RELPRS to the uniform-field sweep behind Figure 1 and to the matched weak encounters (Sections 4.11 and 4.6 of the note). Codex wrote and ran the drivers.
+
+- `aext_sweep_with_relprs.csv` holds all 440 sweep runs. RELPRS completed 83 of 84. At e = 0.7 and a_ext = 1e8 it recorded 29,836 `min_dt` floor hits and reached the step cap. Incomplete runs have `nan` errors.
+- `weak_torque_matched_4modes.csv` holds all 128 weak-encounter runs, and `weak_torque_summary.csv` the medians. All 32 RELPRS transfer discrepancies are below the resolution limit.
+- The files are copied unchanged from the original experiment directory, without its `build/` directory. Relative paths in the scripts and in the last 12 lines of `manifest.sha256` refer to that layout. To check the copied files, run `grep -v '\.\./' manifest.sha256 | shasum -a 256 -c` in `relprs_fill/`.
+
 ## Earlier results (`79cf263`)
 
 | Path | Contents |
@@ -58,7 +66,7 @@ For each study, copy its source files into a **new sibling directory** under `va
 - The `diagnostics/` runs, and reruns of the `a_ext` sweep and the 1,000 triples at ε = 1e-9, recorded **0** floor hits on `79cf263`.
 - The core suite does reach it. `PRS23` hits the floor in the `a_ext = 0.5` runs (all 20 stall), the saddle (53 of 281 steps) and the softened cores at `a_ext = 0` (161–162 of about 4,304 steps). `PRS23` and `PAIRWISE` hit it in the known double-zero failure. In the runs that finish, step counts depend on the chosen floor.
 - Plot 6 records the smallest step rather than a count; both `PRS23` and `PAIRWISE` reach its `1e-10` floor in the most extreme cells.
-- `step_cost/` and `weak_torque/` recorded 0 floor hits.
+- `step_cost/` and `weak_torque/` recorded 0 floor hits. In `relprs_fill/`, one RELPRS sweep run recorded 29,836 and every other run recorded 0.
 - Plot 7 recorded 0 floor hits. No floor data exist for the historical timings or Plots 4 and 5.
 
 ## Historical corrections

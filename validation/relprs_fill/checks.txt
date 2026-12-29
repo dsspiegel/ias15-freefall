@@ -1,0 +1,9 @@
+aext_sweep_with_relprs.csv RELPRS repeat byte-identical for 84 rows including header.
+Counter-free sweep matches 440/440 on all 26 shared fields.
+Sweep archive 356 rows. All shared values identical except 24 GLOBAL pre-target errors removed.
+Sweep outcomes {'n': 440, 'completed': 415, 'incomplete': 25, 'stalled': 25, 'wall_capped': 0, 'floor_hits': 29836, 'floor_clamps': 29836, 'iterations_max_exceeded': 306, 'runs_at_floor': 1}
+weak_torque_matched_4modes.csv RELPRS repeat byte-identical for 32 rows including header.
+Torque matches both archives on all 15 fields of 96 rows. PAIRWISE 32/32 final states match stock.
+Torque outcomes {'n': 128, 'completed': 128, 'incomplete': 0, 'stalled': 0, 'wall_capped': 0, 'floor_hits': 0, 'floor_clamps': 0, 'iterations_max_exceeded': 0, 'runs_at_floor': 0}
+Largest absolute reference gap 3.85619140923474e-16
+Largest RELPRS absolute transfer discrepancy 4.732263441791388e-16
