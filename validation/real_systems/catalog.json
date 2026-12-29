@@ -1,0 +1,1207 @@
+{
+  "metadata": {
+    "title": "Verified Real Solar System Hierarchical Multi-Body Benchmark Catalog (14 Systems)",
+    "compiled_date_utc": "2026-12-29",
+    "project": "ias-15-next-steps (Session 1.1 / session13_real_systems)",
+    "provenance_disclosure": "Compiled and verified by an AI research assistant (Antigravity / Gemini) from authoritative primary databases (NASA/JPL Solar System Dynamics, JPL Small-Body Database API, JPL Horizons API) and peer-reviewed publications (verified directly via arXiv LaTeX/PDF sources, EuropePMC full text, and publisher metadata). Every Kepler 3rd-law consistency check and unit conversion was programmatically audited in IEEE-754 double precision.",
+    "system_count": 14,
+    "constants": {
+      "AU_KM": 149597870.7,
+      "GM_SUN_KM3_S2": 132712440018.0,
+      "DAY_S": 86400.0,
+      "G_SI_M3_KG_S2": 6.6743e-11,
+      "G_SI_note": "CODATA 2018/2022 value used only to convert between published kg masses and GM (km^3/s^2) when GM is not directly published; where GM is published, m_msun = GM / GM_SUN_KM3_S2 is independent of G.",
+      "REBOUND_T_DAYS": 58.13244087229208,
+      "M_SUN_KG_FROM_GM_OVER_G": 1.988409870967742e+30,
+      "code_units_definition": "G = 1, M_sun = 1, length = 1 AU, time = 1 rad = REBOUND_T_DAYS days (1 yr = 2*pi code time units)"
+    },
+    "definitions": {
+      "q_out_au": "R_out_au * (1 - e_out)",
+      "r_hill_peri_au": "q_out_au * (m_bin_msun / (3 * m_parent_msun))^(1/3)",
+      "f_hill": "a_in_au / r_hill_peri_au",
+      "pull_ratio_mean": "(m_parent_msun / R_out_au^2) / (m_bin_msun / a_in_au^2), using mutual acceleration a_bin = G * m_bin / a_in^2",
+      "pull_ratio_peri_mean": "(m_parent_msun / q_out_au^2) / (m_bin_msun / a_in_au^2)",
+      "pull_ratio_peak": "(m_parent_msun / q_out_au^2) / (m_bin_msun / (a_in_au * (1 + e_in))^2)",
+      "q_mass": "min(m1, m2) / max(m1, m2) (for 87 Sylvia moons, m_moon / m_sylvia)",
+      "rho_lighter_mean": "(1 + q_mass) * pull_ratio_mean (external-to-internal acceleration ratio acting on the lighter component at mean outer and inner separation)"
+    },
+    "modeling_caveats": [
+      "Idealized point-mass 3-body (or 4-body for 87 Sylvia) Newtonian benchmark approximation around the Sun.",
+      "Omits primary gravitational harmonics (J2/C22 oblateness, significant dynamically for Didymos, Moshup, Ida, Sylvia, Jupiter-Europa), tidal dissipation, BYORP/YORP thermal torques, solar radiation pressure, and third-body perturbations from major planets (especially Jupiter for Trojans/main-belt/NEAs and Neptune/Saturn for KBOs/irregular moons).",
+      "For systems without dynamically separated component masses (Patroclus, Didymos, Ida-Dactyl, 1998 WW31, 2001 QW322, Borasisi, Teharonhiawako, Pasiphae, Nereid), individual masses rely on explicitly disclosed equal-density radius/flux ratios or representative assumed densities."
+    ]
+  },
+  "systems": [
+    {
+      "index": 1,
+      "id": "earth_moon",
+      "name": "Earth–Moon",
+      "n_bodies": 3,
+      "category": "Planetary satellite",
+      "benchmark_role": "PRS24 §5 textbook example",
+      "published_si": {
+        "R_out_au": 1.00000261,
+        "e_out": 0.01671123,
+        "i_out_deg": -1.531e-05,
+        "outer_orbit_epoch": "J2000 mean ecliptic (1800–2050 AD fit)",
+        "a_in_km": 384400.0,
+        "e_in": 0.0554,
+        "P_in_days": 27.321661,
+        "i_in_deg": 5.16,
+        "GM1_km3_s2": 398600.436,
+        "GM2_km3_s2": 4902.8,
+        "GM_bin_km3_s2": 403503.236,
+        "m1_kg": 5.972168407173786e+24,
+        "m2_kg": 7.345789071513118e+22,
+        "m_bin_kg": 6.045626297888917e+24
+      },
+      "code_units": {
+        "m_parent_msun": 1.0,
+        "m1_msun": 3.0034896197066168e-06,
+        "m2_msun": 3.694303261499092e-08,
+        "m_bin_msun": 3.0404326523216074e-06,
+        "R_out_au": 1.00000261,
+        "e_out": 0.01671123,
+        "q_out_au": 0.9832913363836896,
+        "a_in_au": 0.0025695552897999907,
+        "e_in": 0.0554,
+        "P_in_days": 27.321661,
+        "P_in_code": 0.4699899159579663
+      },
+      "derived": {
+        "q_mass": 0.01230003672148517,
+        "r_hill_peri_au": 0.009876890911435432,
+        "f_hill": 0.2601583142752916,
+        "pull_ratio_mean": 2.1715922294102983,
+        "pull_ratio_peri_mean": 2.246032936534868,
+        "pull_ratio_peak": 2.501786820350426,
+        "rho_lighter_mean": 2.1983028935761366,
+        "kepler_check": {
+          "gm_kepler_km3_s2": 402409.4694253092,
+          "gm_adopted_km3_s2": 403503.236,
+          "gm_rel_diff_pct": -0.2711,
+          "P_kepler_days": 27.28460578516145,
+          "P_adopted_days": 27.321661,
+          "P_rel_diff_pct": -0.1356,
+          "discrepancy_gt_5pct": false
+        }
+      },
+      "mass_notes": "Exact dynamical gravitational parameters GM_Earth = 398600.436 +/- 0.001 km^3/s^2 and GM_Moon = 4902.800 +/- 0.001 km^3/s^2 from NASA/JPL SSD Planetary Satellite Physical Parameters (DE440). Masses in M_sun are exact GM/GM_sun ratios independent of G.",
+      "orbit_notes": "Heliocentric Earth–Moon barycenter mean elements from Standish / JPL SSD Table 1 (J2000). Geocentric Lunar mean elements (a = 384400 km, e = 0.0554, i = 5.16 deg) from JPL SSD Planetary Satellite Mean Elements (DE405/LE405); sidereal mean period P = 27.321661 d from JPL Horizons DE440 mean motion (JPL table rounds to 27.322 d). Solar perturbations (evection/variation) shorten the mean Earth–Moon semi-major axis by ~0.09% relative to unperturbed two-body Keplerian a = 384748 km (dGM = -0.27%).",
+      "sources": [
+        {
+          "citation": "NASA/JPL Solar System Dynamics, Planetary Satellite Physical Parameters (DE440)",
+          "url": "https://ssd.jpl.nasa.gov/sats/phys_par/"
+        },
+        {
+          "citation": "NASA/JPL Solar System Dynamics, Planetary Satellite Mean Elements (DE405/LE405)",
+          "url": "https://ssd.jpl.nasa.gov/sats/elem/"
+        },
+        {
+          "citation": "Standish, E. M. (1992), Keplerian Elements for Approximate Positions of the Major Planets, NASA/JPL SSD Table 1 (1800–2050 AD)",
+          "url": "https://ssd.jpl.nasa.gov/planets/approx_pos.html"
+        },
+        {
+          "citation": "Pham, D., Rein, H., & Spiegel, D. S. (2024), Open Journal of Astrophysics, 7 (arXiv:2401.02849)",
+          "url": "https://arxiv.org/abs/2401.02849"
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "id": "pluto_charon",
+      "name": "Pluto–Charon",
+      "n_bodies": 3,
+      "category": "Dwarf planet binary",
+      "benchmark_role": "Tight binary control",
+      "published_si": {
+        "R_out_au": 39.48211675,
+        "e_out": 0.2488273,
+        "i_out_deg": 17.14001206,
+        "outer_orbit_epoch": "J2000 mean ecliptic (Standish Table 1)",
+        "a_in_km": 19595.762,
+        "e_in": 0.000161,
+        "P_in_days": 6.387221,
+        "i_in_deg": 112.89,
+        "GM1_km3_s2": 869.3,
+        "GM2_km3_s2": 106.1,
+        "GM_bin_km3_s2": 975.4,
+        "m1_kg": 1.3024586848058972e+22,
+        "m2_kg": 1.5896798166099815e+21,
+        "m_bin_kg": 1.4614266664668954e+22
+      },
+      "code_units": {
+        "m_parent_msun": 1.0,
+        "m1_msun": 6.5502525602128584e-09,
+        "m2_msun": 7.9947290537051e-10,
+        "m_bin_msun": 7.349725465583369e-09,
+        "R_out_au": 39.48211675,
+        "e_out": 0.2488273,
+        "q_out_au": 29.657888240812728,
+        "a_in_au": 0.00013098957831623735,
+        "e_in": 0.000161,
+        "P_in_days": 6.387221,
+        "P_in_code": 0.10987360764760816
+      },
+      "derived": {
+        "q_mass": 0.12205222592890833,
+        "r_hill_peri_au": 0.039981293918531204,
+        "f_hill": 0.0032762716129986,
+        "pull_ratio_mean": 0.0014976195962010737,
+        "pull_ratio_peri_mean": 0.0026541283585555823,
+        "pull_ratio_peak": 0.002654983056684699,
+        "rho_lighter_mean": 0.0016804074015121676,
+        "kepler_check": {
+          "gm_kepler_km3_s2": 975.4271369563336,
+          "gm_adopted_km3_s2": 975.4,
+          "gm_rel_diff_pct": 0.0028,
+          "P_kepler_days": 6.387309849975302,
+          "P_adopted_days": 6.387221,
+          "P_rel_diff_pct": 0.0014,
+          "discrepancy_gt_5pct": false
+        }
+      },
+      "mass_notes": "Post-New Horizons dynamical GM_Pluto = 869.3 +/- 0.4 km^3/s^2 and GM_Charon = 106.1 +/- 0.3 km^3/s^2 from Brozovic & Jacobson (2024, AJ 167:256) via NASA/JPL SSD PLU060. Four minor moons (Styx, Nix, Kerberos, Hydra, combined GM ~ 0.0035 km^3/s^2, <4e-6 of system) are omitted in the 3-body model.",
+      "orbit_notes": "Heliocentric Pluto barycenter mean elements from Standish / JPL SSD Table 1 (note osculating J2000 Horizons gives a = 39.264 AU, e = 0.2447, q = 29.657 AU; SBDB JD 2457588.5 gives a = 39.589 AU, e = 0.2518, q = 29.619 AU). Charon mutual elements (a = 19595.762 km, e = 0.000161, P = 6.387221 d, i_eq = 0.0 deg / i_ecl = 112.89 deg) from JPL Horizons PLU060 / Brozovic & Jacobson (2024); JPL sats/elem table rounds a to 19600 km and e to 0.000. Exact Keplerian match (dGM = +0.00%).",
+      "sources": [
+        {
+          "citation": "Brozovic, M., & Jacobson, R. A. (2024), Post-New Horizons Orbits and Masses for the Satellites of Pluto, AJ 167, 256 (PLU060)",
+          "url": "https://doi.org/10.3847/1538-3881/ad3351"
+        },
+        {
+          "citation": "NASA/JPL Solar System Dynamics, Planetary Satellite Physical Parameters & Mean Elements (PLU060)",
+          "url": "https://ssd.jpl.nasa.gov/sats/phys_par/"
+        },
+        {
+          "citation": "NASA/JPL Horizons On-Line Ephemeris System (Target 901 wrt 500@999, J2000, PLU060)",
+          "url": "https://ssd.jpl.nasa.gov/horizons/"
+        },
+        {
+          "citation": "Standish, E. M. (1992), Keplerian Elements for Approximate Positions of the Major Planets, NASA/JPL SSD Table 1",
+          "url": "https://ssd.jpl.nasa.gov/planets/approx_pos.html"
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "id": "jupiter_europa",
+      "name": "Jupiter–Europa",
+      "n_bodies": 3,
+      "category": "Planetary satellite",
+      "benchmark_role": "Tight planetary moon control",
+      "published_si": {
+        "R_out_au": 5.202887,
+        "e_out": 0.04838624,
+        "i_out_deg": 1.30439695,
+        "outer_orbit_epoch": "J2000 mean ecliptic (Standish Table 1)",
+        "a_in_km": 671100.0,
+        "e_in": 0.009,
+        "P_in_days": 3.551181,
+        "i_in_deg": 0.5,
+        "GM1_km3_s2": 126686531.9,
+        "GM2_km3_s2": 3202.7121,
+        "GM_bin_km3_s2": 126689734.6121,
+        "m1_kg": 1.8981246258034552e+27,
+        "m2_kg": 4.7985737830184444e+22,
+        "m_bin_kg": 1.8981726115412854e+27,
+        "P_in_anomalistic_jup365_days": 3.525463
+      },
+      "code_units": {
+        "m_parent_msun": 1.0,
+        "m1_msun": 0.0009545942481565203,
+        "m2_msun": 2.4132719582019676e-08,
+        "m_bin_msun": 0.0009546183808761023,
+        "R_out_au": 5.202887,
+        "e_out": 0.04838624,
+        "q_out_au": 4.95113886092512,
+        "a_in_au": 0.004486026417754354,
+        "e_in": 0.009,
+        "P_in_days": 3.551181,
+        "P_in_code": 0.06108776694585028
+      },
+      "derived": {
+        "q_mass": 2.5280604433374657e-05,
+        "r_hill_peri_au": 0.33801913499237574,
+        "f_hill": 0.013271516175720467,
+        "pull_ratio_mean": 0.0007787625775235459,
+        "pull_ratio_peri_mean": 0.0008599706858845818,
+        "pull_ratio_peak": 0.0008755198158560608,
+        "rho_lighter_mean": 0.0007787822651122158,
+        "kepler_check": {
+          "gm_kepler_km3_s2": 126750111.89486271,
+          "gm_adopted_km3_s2": 126689734.6121,
+          "gm_rel_diff_pct": 0.0477,
+          "P_kepler_days": 3.5520271029631907,
+          "P_adopted_days": 3.551181,
+          "P_rel_diff_pct": 0.0238,
+          "discrepancy_gt_5pct": false
+        }
+      },
+      "mass_notes": "Exact dynamical GM_Jupiter = 126686531.9 +/- 0.42 km^3/s^2 and GM_Europa = 3202.71210 +/- 0.00181 km^3/s^2 from NASA/JPL SSD Planetary Satellite Physical Parameters (JUP365, Jacobson 2021). Other Galilean satellites and Jupiter oblateness (J2) are omitted in the 3-body model.",
+      "orbit_notes": "Jupiter heliocentric mean elements from Standish / JPL SSD Table 1 (J2000). Europa Laplace-plane mean elements a = 671100 km, e = 0.009, i = 0.5 deg from JPL SSD sats/elem (JUP365). Source discrepancy resolved: JPL sats/elem lists P = 3.525463 d (with P_apsis = 1.394 yr), which is Europa's anomalistic/forced-epicycle period 2*pi/(n - dvarpi/dt) in the 2:1 Io–Europa Laplace resonance (giving +1.51% Keplerian GM excess), whereas Europa's true sidereal orbital period is P = 3.551181 d (NASA NSSDC Jovian Satellite Fact Sheet; JPL Horizons J2000 osculating PR = 3.5532 d), matching Kepler's 3rd law to +0.05% (the tiny residual is Jupiter's J2).",
+      "sources": [
+        {
+          "citation": "NASA/JPL Solar System Dynamics, Planetary Satellite Physical Parameters (JUP365, Jacobson 2021)",
+          "url": "https://ssd.jpl.nasa.gov/sats/phys_par/"
+        },
+        {
+          "citation": "NASA/JPL Solar System Dynamics, Planetary Satellite Mean Elements (JUP365)",
+          "url": "https://ssd.jpl.nasa.gov/sats/elem/"
+        },
+        {
+          "citation": "NASA/JPL Horizons On-Line Ephemeris System (Target 502 wrt 500@599, J2000, JUP365)",
+          "url": "https://ssd.jpl.nasa.gov/horizons/"
+        },
+        {
+          "citation": "Standish, E. M. (1992), Keplerian Elements for Approximate Positions of the Major Planets, NASA/JPL SSD Table 1",
+          "url": "https://ssd.jpl.nasa.gov/planets/approx_pos.html"
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "id": "patroclus_menoetius",
+      "name": "617 Patroclus–Menoetius",
+      "n_bodies": 3,
+      "category": "Jupiter Trojan binary",
+      "benchmark_role": "Moderate pull-ratio near-equal-mass binary",
+      "published_si": {
+        "R_out_au": 5.205975173988769,
+        "e_out": 0.1391467916238868,
+        "i_out_deg": 22.06359071054631,
+        "outer_orbit_epoch": "JD 2461200.5 (JPL SBDB, DE441)",
+        "a_in_km": 688.5,
+        "e_in": 0.0,
+        "P_in_days": 4.28268,
+        "i_in_deg": 164.11,
+        "GM1_km3_s2": 0.05568047337278107,
+        "GM2_km3_s2": 0.03841952662721894,
+        "GM_bin_km3_s2": 0.09410000000000002,
+        "m1_kg": 8.342518821866124e+17,
+        "m2_kg": 5.7563379870876256e+17,
+        "m_bin_kg": 1.409885680895375e+18,
+        "mass_ratio_assumption": "Equal bulk density with Berthier et al. (2020) volume ratio q = 0.69 +/- 0.08",
+        "unrestricted_e_in_grundy2018": 0.0043
+      },
+      "code_units": {
+        "m_parent_msun": 1.0,
+        "m1_msun": 4.1955730273084454e-13,
+        "m2_msun": 2.894945388842827e-13,
+        "m_bin_msun": 7.090518416151273e-13,
+        "R_out_au": 5.205975173988769,
+        "e_out": 0.1391467916238868,
+        "q_out_au": 4.481580431254626,
+        "a_in_au": 4.602338233681825e-06,
+        "e_in": 0.0,
+        "P_in_days": 4.28268,
+        "P_in_code": 0.07367108512454142
+      },
+      "derived": {
+        "q_mass": 0.69,
+        "r_hill_peri_au": 0.00027708739732239,
+        "f_hill": 0.016609698882576837,
+        "pull_ratio_mean": 1.1022367586386772,
+        "pull_ratio_peri_mean": 1.4873620129261342,
+        "pull_ratio_peak": 1.4873620129261342,
+        "rho_lighter_mean": 1.8627801220993645,
+        "kepler_check": {
+          "gm_kepler_km3_s2": 0.09410502944236995,
+          "gm_adopted_km3_s2": 0.09410000000000002,
+          "gm_rel_diff_pct": 0.0053,
+          "P_kepler_days": 4.282794448482713,
+          "P_adopted_days": 4.28268,
+          "P_rel_diff_pct": 0.0027,
+          "discrepancy_gt_5pct": false
+        }
+      },
+      "mass_notes": "System GM_sys = 0.0941 +/- 0.0019 km^3/s^2 (M_sys = 1.410 +/- 0.029 x 10^18 kg) from Grundy et al. (2018, Icarus 305:198, Table 2 circular orbit fit). Individual component masses are not independently measured dynamically; split using the equal-density volume/mass ratio q = m2/m1 = 0.69 +/- 0.08 (D2/D1 = 0.884 +/- 0.034; triaxial sizes 130.8x126.2x122.8 km and 117.1x110.8x107.8 km) from Berthier et al. (2020, Icarus 352:113990), yielding m1 = 8.343e17 kg and m2 = 5.757e17 kg.",
+      "orbit_notes": "Heliocentric elements from JPL SBDB (full-prec, JD 2461200.5). Mutual orbit from Grundy et al. (2018, Table 2) preferred circular fit: a = 688.5 +/- 4.7 km, P = 4.282680 +/- 0.000063 d, e = 0 (fixed; unrestricted fit gives e = 0.0043 +/- 0.0049, a = 688.4 +/- 4.7 km, P = 4.282696 d, GM = 0.0940 km^3/s^2, less than 1-sigma from circular). Source discrepancy resolved: Johnston's Archive mixes Berthier et al. (2020) a = 695 +/- 10 km with Marchis et al. (2006) M = 1.36e18 kg, producing a +6.5% Kepler inconsistency; Grundy et al. (2018) is self-consistent to +0.01%.",
+      "sources": [
+        {
+          "citation": "Grundy, W. M., et al. (2018), The Upcoming Mutual Event Season for the Patroclus–Menoetius Trojan Binary, Icarus 305, 198–202 (arXiv:1903.03729)",
+          "url": "https://arxiv.org/abs/1903.03729"
+        },
+        {
+          "citation": "Berthier, J., Descamps, P., Vachier, F., et al. (2020), Physical characterization of double asteroid (617) Patroclus from 2007/2012 mutual events observations, Icarus 352, 113990",
+          "url": "https://doi.org/10.1016/j.icarus.2020.113990"
+        },
+        {
+          "citation": "Marchis, F., et al. (2006), A low density of 0.8 g cm^-3 for the Trojan binary asteroid 617 Patroclus, Nature 439, 565–567 (arXiv:astro-ph/0602033)",
+          "url": "https://arxiv.org/abs/astro-ph/0602033"
+        },
+        {
+          "citation": "NASA/JPL Small-Body Database (SBDB) API, Object 617 Patroclus",
+          "url": "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=617"
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "id": "didymos_dimorphos_post_dart",
+      "name": "65803 Didymos–Dimorphos (post-DART)",
+      "n_bodies": 3,
+      "category": "Near-Earth asteroid binary (Apollo)",
+      "benchmark_role": "High solar pull ratio NEA binary (post-DART orbit)",
+      "published_si": {
+        "R_out_au": 1.642709608529702,
+        "e_out": 0.3831233242624545,
+        "i_out_deg": 3.413876519313629,
+        "outer_orbit_epoch": "JD 2461200.5 (JPL SBDB, DE441)",
+        "a_in_km": 1.152,
+        "e_in": 0.0274,
+        "P_in_days": 0.4736458333333333,
+        "i_in_deg": 170.4,
+        "GM1_km3_s2": 3.5125589645440844e-08,
+        "GM2_km3_s2": 2.744103545591589e-10,
+        "GM_bin_km3_s2": 3.5400000000000006e-08,
+        "m1_kg": 526281252647.3315,
+        "m2_kg": 4111447710.7585654,
+        "m_bin_kg": 530392700358.0901,
+        "P_in_hours": 11.3675,
+        "a_in_pre_dart_km": 1.189,
+        "P_in_pre_dart_hours": 11.921493,
+        "e_in_scheirich2024": 0.028,
+        "D1_draco_m": 761.0,
+        "D2_draco_m": 151.0
+      },
+      "code_units": {
+        "m_parent_msun": 1.0,
+        "m1_msun": 2.646744317313185e-19,
+        "m2_msun": 2.06770634706091e-21,
+        "m_bin_msun": 2.6674213807837943e-19,
+        "R_out_au": 1.642709608529702,
+        "e_out": 0.3831233242624545,
+        "q_out_au": 1.0133492425119273,
+        "a_in_au": 7.70064436485325e-09,
+        "e_in": 0.0274,
+        "P_in_days": 0.4736458333333333,
+        "P_in_code": 0.008147702491520345
+      },
+      "derived": {
+        "q_mass": 0.0078122632909246046,
+        "r_hill_peri_au": 4.5228890913974386e-07,
+        "f_hill": 0.01702594118325811,
+        "pull_ratio_mean": 82.38362759075235,
+        "pull_ratio_peri_mean": 216.49317603852887,
+        "pull_ratio_peak": 228.51953650228296,
+        "rho_lighter_mean": 83.02723018035279,
+        "kepler_check": {
+          "gm_kepler_km3_s2": 3.603978958192492e-08,
+          "gm_adopted_km3_s2": 3.5400000000000006e-08,
+          "gm_rel_diff_pct": 1.8073,
+          "P_kepler_days": 0.4779068038290656,
+          "P_adopted_days": 0.4736458333333333,
+          "P_rel_diff_pct": 0.8996,
+          "discrepancy_gt_5pct": false
+        }
+      },
+      "mass_notes": "System GM_sys = 35.4 +/- 1.5 m^3/s^2 (M_sys = 5.304 +/- 0.225 x 10^11 kg) from Naidu et al. (2024, PSJ 5:74); consistent within 1-sigma with pre-impact Naidu et al. (2020, 5.4 +/- 0.4 x 10^11 kg) and Daly et al. (2023, Nature 616:443 Table 1, 5.6 +/- 0.5 x 10^11 kg). Individual masses are not dynamically separated; split assuming equal bulk density using DRACO shape-model volume-equivalent diameters D1 = 761 +/- 26 m and D2 = 151 +/- 5 m from Daly et al. (2023, Table 1; V_Dimorphos = 0.00181 km^3 +/- 10%), giving q = (151/761)^3 = 0.007814, m1 = 5.263e11 kg, m2 = 4.112e9 kg (compare Daly et al. 2023 inferred 4.3e9 kg at 5.6e11 kg).",
+      "orbit_notes": "Heliocentric elements from JPL SBDB (full-prec, JD 2461200.5). Post-DART mutual orbit from Naidu et al. (2024, PSJ 5:74) and Scheirich et al. (2024, PSJ 5:17): a_in = 1.152 +/- 0.018 km (shrunk from pre-impact 1.189 +/- 0.017 km), P_in = 11.3675 +/- 0.0012 h = 0.473646 d (Delta P = -33.240 +/- 0.072 min, 3-sigma, from pre-impact 11.921493 h), immediate post-impact e_in = 0.0274 +/- 0.0015 (Naidu 2024; consistent with Scheirich 2024 e = 0.028 +/- 0.016 3-sigma from impact through 2022 Dec 2, with ~7.3 deg/d apsidal precession and later eccentricity damping/chaotic transition ~70 d post-impact). The +1.81% excess of spherical Keplerian 4*pi^2*a^3/P^2 = 36.04 m^3/s^2 over dynamical GM = 35.4 m^3/s^2 is consistent with Didymos's oblate J2 gravity field, which is omitted in the point-mass 3-body model.",
+      "sources": [
+        {
+          "citation": "Naidu, S. P., Chesley, S. R., Moskovitz, N., et al. (2024), Orbital and Physical Characterization of Asteroid Dimorphos Following the DART Impact, PSJ 5, 74",
+          "url": "https://doi.org/10.3847/PSJ/ad26e7"
+        },
+        {
+          "citation": "Scheirich, P., Pravec, P., Meyer, A. J., et al. (2024), Dimorphos Orbit Determination from Mutual Events Photometry, PSJ 5, 17 (arXiv:2403.02804)",
+          "url": "https://arxiv.org/abs/2403.02804"
+        },
+        {
+          "citation": "Daly, R. T., Ernst, C. M., Barnouin, O. S., et al. (2023), Successful kinetic impact into an asteroid for planetary defence, Nature 616, 443–447 (PMC10115643)",
+          "url": "https://doi.org/10.1038/s41586-023-05810-5"
+        },
+        {
+          "citation": "Thomas, C. A., et al. (2023), Orbital period change of Dimorphos due to the DART kinetic impact, Nature 616, 448–451 (PMC10115635)",
+          "url": "https://doi.org/10.1038/s41586-023-05805-2"
+        },
+        {
+          "citation": "NASA/JPL Small-Body Database (SBDB) API, Object 65803 Didymos",
+          "url": "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=65803"
+        }
+      ]
+    },
+    {
+      "index": 6,
+      "id": "moshup_squannit",
+      "name": "66391 Moshup–Squannit (1999 KW4)",
+      "n_bodies": 3,
+      "category": "Near-Earth asteroid binary (Aten)",
+      "benchmark_role": "Extreme perihelion (q = 0.20 AU) peak solar pull ratio",
+      "published_si": {
+        "R_out_au": 0.6423893266185235,
+        "e_out": 0.6883840168509753,
+        "i_out_deg": 38.87861960632899,
+        "outer_orbit_epoch": "JD 2461200.5 (JPL SBDB, DE441)",
+        "a_in_km": 2.548,
+        "e_in": 0.0004,
+        "P_in_days": 0.7274013,
+        "i_in_deg": 156.1,
+        "GM1_km3_s2": 1.57046279e-07,
+        "GM2_km3_s2": 9.010305e-09,
+        "GM_bin_km3_s2": 1.66056584e-07,
+        "m1_kg": 2353000000000.0,
+        "m2_kg": 135000000000.00002,
+        "m_bin_kg": 2488000000000.0,
+        "P_in_hours_scheirich2021": 17.45763,
+        "P_in_hours_ostro2006": 17.422
+      },
+      "code_units": {
+        "m_parent_msun": 1.0,
+        "m1_msun": 1.1833576338337202e-18,
+        "m2_msun": 6.789344690503708e-20,
+        "m_bin_msun": 1.2512510807387572e-18,
+        "R_out_au": 0.6423893266185235,
+        "e_out": 0.6883840168509753,
+        "q_out_au": 0.20017878157867117,
+        "a_in_au": 1.7032327987540002e-08,
+        "e_in": 0.0004,
+        "P_in_days": 0.7274013,
+        "P_in_code": 0.01251282913783007
+      },
+      "derived": {
+        "q_mass": 0.05737356566085849,
+        "r_hill_peri_au": 1.495635546751617e-07,
+        "f_hill": 0.11388020313192376,
+        "pull_ratio_mean": 561.8325863113656,
+        "pull_ratio_peri_mean": 5785.854054909567,
+        "pull_ratio_peak": 5790.483663890143,
+        "rho_lighter_mean": 594.0669250925107,
+        "kepler_check": {
+          "gm_kepler_km3_s2": 1.6534169176310979e-07,
+          "gm_adopted_km3_s2": 1.66056584e-07,
+          "gm_rel_diff_pct": -0.4305,
+          "P_kepler_days": 0.7258338390264674,
+          "P_adopted_days": 0.7274013,
+          "P_rel_diff_pct": -0.2155,
+          "discrepancy_gt_5pct": false
+        }
+      },
+      "mass_notes": "Individual dynamical/radar-modeled component masses directly from Ostro et al. (2006, Science 314:1276–1280): m1 (Alpha/Moshup) = (2.353 +/- 0.100) x 10^12 kg, m2 (Beta/Squannit) = (0.135 +/- 0.024) x 10^12 kg, m_tot = 2.488 x 10^12 kg (total mass uncertainty +/- 0.054 x 10^12 kg from mutual orbit). Converted to GM using CODATA G = 6.67430e-11 m^3 kg^-1 s^-2.",
+      "orbit_notes": "Heliocentric Aten orbit from JPL SBDB (full-prec, JD 2461200.5), reaching perihelion q = 0.20018 AU (well inside Mercury's orbit). Mutual semi-major axis a = 2.548 +/- 0.015 km and eccentricity e = 0.0004 +/- 0.0019 from Ostro et al. (2006); refined 2000–2019 mutual orbital period P = 17.45763 +/- 0.00004 h = 0.7274013 d (e <= 0.006, BYORP expansion rate +1.2 +/- 0.3 cm/yr) from Scheirich et al. (2021, Icarus 360:114321; note Ostro 2006 radar-only P = 17.422 +/- 0.036 h). Keplerian consistency dGM = -0.43%.",
+      "sources": [
+        {
+          "citation": "Ostro, S. J., Margot, J.-L., Benner, L. A. M., et al. (2006), Radar Imaging of Binary Near-Earth Asteroid (66391) 1999 KW4, Science 314, 1276–1280",
+          "url": "https://doi.org/10.1126/science.1133622"
+        },
+        {
+          "citation": "Scheirich, P., Pravec, P., Kusnirak, P., et al. (2021), A satellite orbit drift in binary near-Earth asteroids (66391) 1999 KW4 and (88710) 2001 SL9 — Indication of the BYORP effect, Icarus 360, 114321 (arXiv:1912.06456)",
+          "url": "https://arxiv.org/abs/1912.06456"
+        },
+        {
+          "citation": "NASA/JPL Small-Body Database (SBDB) API, Object 66391 Moshup (1999 KW4)",
+          "url": "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=66391"
+        }
+      ]
+    },
+    {
+      "index": 7,
+      "id": "ida_dactyl",
+      "name": "243 Ida–Dactyl",
+      "n_bodies": 3,
+      "category": "Main-belt asteroid binary (Koronis family)",
+      "benchmark_role": "Classic main-belt binary",
+      "published_si": {
+        "R_out_au": 2.863348031699649,
+        "e_out": 0.04610962795708528,
+        "i_out_deg": 1.130363094271507,
+        "outer_orbit_epoch": "JD 2461200.5 (JPL SBDB, DE441)",
+        "a_in_km": 108.0,
+        "e_in": 0.2,
+        "P_in_days": 1.54,
+        "i_in_deg": 8.0,
+        "GM1_km3_s2": 0.002803206,
+        "GM2_km3_s2": 2.484563934971845e-07,
+        "GM_bin_km3_s2": 0.002803454456393497,
+        "m1_kg": 4.2e+16,
+        "m2_kg": 3722583544299.5444,
+        "m_bin_kg": 4.2003722583544296e+16,
+        "GM1_jpl_sbdb_km3_s2": 0.00275,
+        "orbit_constraint_note": "5.5-hour Galileo flyby arc; nominal representative orbit from constrained family"
+      },
+      "code_units": {
+        "m_parent_msun": 1.0,
+        "m1_msun": 2.112240570378931e-14,
+        "m2_msun": 1.872140949736784e-18,
+        "m_bin_msun": 2.1124277844739046e-14,
+        "R_out_au": 2.863348031699649,
+        "e_out": 0.04610962795708528,
+        "q_out_au": 2.7313201192463255,
+        "a_in_au": 7.219354092049922e-07,
+        "e_in": 0.2,
+        "P_in_days": 1.54,
+        "P_in_code": 0.026491232380610685
+      },
+      "derived": {
+        "q_mass": 8.863294153094154e-05,
+        "r_hill_peri_au": 5.2351139909358615e-05,
+        "f_hill": 0.013790251949717995,
+        "pull_ratio_mean": 3.009307301528183,
+        "pull_ratio_peri_mean": 3.30726967095135,
+        "pull_ratio_peak": 4.762468326169944,
+        "rho_lighter_mean": 3.0095740252862875,
+        "kepler_check": {
+          "gm_kepler_km3_s2": 0.0028090668623441204,
+          "gm_adopted_km3_s2": 0.002803454456393497,
+          "gm_rel_diff_pct": 0.2002,
+          "P_kepler_days": 1.5415407390834241,
+          "P_adopted_days": 1.54,
+          "P_rel_diff_pct": 0.1,
+          "discrepancy_gt_5pct": false
+        }
+      },
+      "mass_notes": "Ida mass m1 = (4.2 +/- 0.6) x 10^16 kg from Belton et al. (1995, Nature 374:785; 1996, Icarus 120:185; JPL SBDB also records GM = 0.00275 km^3/s^2 = 4.12e16 kg, differing by 1.9%, well within the +/-14% uncertainty). Dactyl mass is not dynamically measured; estimated assuming equal bulk density (2.6 +/- 0.5 g/cm^3) from Galileo SSI mean diameters D1 = 31.4 +/- 1.2 km (Thomas et al. 1996) and D2 = 1.4 km (1.6x1.4x1.2 km, Veverka et al. 1996), giving q = (1.4/31.4)^3 = 8.86e-5 and m2 = 3.72e12 kg.",
+      "orbit_notes": "Heliocentric elements from JPL SBDB (full-prec, JD 2461200.5). IMPORTANT CAVEAT: Galileo observed Dactyl for only 5.5 hours during its 1993 Aug 28 flyby, so Dactyl's orbit is constrained only to a prograde family of bound solutions (Belton et al. 1996; Petit et al. 1997). Adopted representative nominal orbit: a = 108 km, P = 1.54 d (Kepler consistency +0.21% with m1 = 4.2e16 kg; note an erroneous early press-release value of ~90 km / 20 h violates Kepler's 3rd law by 2x), and representative eccentricity e = 0.20 (published constraint e ~ 0.2 or >0.2 depending on Ida's bulk density; Johnston's Archive cites a = 108 km, P = 1.54 d, e > 0.2 from Margot et al. 2003).",
+      "sources": [
+        {
+          "citation": "Belton, M. J. S., Chapman, C. R., Thomas, P. C., et al. (1995), Bulk density of asteroid 243 Ida from the orbit of its satellite Dactyl, Nature 374, 785–788",
+          "url": "https://doi.org/10.1038/374785a0"
+        },
+        {
+          "citation": "Belton, M. J. S., Mueller, B. E. A., D'Amario, L. A., et al. (1996), The Discovery and Orbit of 1993 (243)1 Dactyl, Icarus 120, 185–199",
+          "url": "https://doi.org/10.1006/icar.1996.0044"
+        },
+        {
+          "citation": "Petit, J.-M., Durda, D. D., Greenberg, R., Hurford, T. A., & Geissler, P. E. (1997), The Long-Term Dynamics of Dactyl's Orbit, Icarus 130, 177–197",
+          "url": "https://doi.org/10.1006/icar.1997.5788"
+        },
+        {
+          "citation": "Johnston's Archive, (243) Ida and Dactyl",
+          "url": "https://www.johnstonsarchive.net/astro/astmoons/am-00243.html"
+        },
+        {
+          "citation": "NASA/JPL Small-Body Database (SBDB) API, Object 243 Ida",
+          "url": "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=243"
+        }
+      ]
+    },
+    {
+      "index": 8,
+      "id": "sylvia_romulus_remus",
+      "name": "87 Sylvia–Romulus–Remus",
+      "n_bodies": 4,
+      "category": "Main-belt asteroid triple (Cybele group)",
+      "benchmark_role": "Real 4-body hierarchical triple (Sun + primary + 2 moons)",
+      "summary_moon": "Romulus (outer moon; sets peak solar pull ratio of the triple)",
+      "published_si": {
+        "R_out_au": 3.490930821312107,
+        "e_out": 0.09424185252826336,
+        "i_out_deg": 10.84931414002298,
+        "outer_orbit_epoch": "JD 2461200.5 (JPL SBDB, DE441)",
+        "m1_sylvia_kg": 1.44e+19,
+        "m2_remus_kg": 780000000000000.0,
+        "m3_romulus_kg": 1400000000000000.0,
+        "m_bin_kg": 1.440218e+19,
+        "GM1_sylvia_km3_s2": 0.9610992,
+        "GM2_remus_km3_s2": 5.205954e-05,
+        "GM3_romulus_km3_s2": 9.34402e-05,
+        "GM_bin_km3_s2": 0.96124469974,
+        "moons": {
+          "remus_inner": {
+            "a_in_km": 694.2,
+            "e_in": 0.005,
+            "P_in_days": 1.35699,
+            "i_eqj2000_deg": 8.7,
+            "diameter_km": 10.3
+          },
+          "romulus_outer": {
+            "a_in_km": 1340.6,
+            "e_in": 0.0,
+            "P_in_days": 3.64126,
+            "i_eqj2000_deg": 7.4,
+            "diameter_km": 15.1
+          }
+        }
+      },
+      "code_units": {
+        "m_parent_msun": 1.0,
+        "m1_msun": 7.2419676698706215e-12,
+        "m2_msun": 3.922732487846586e-16,
+        "m3_msun": 7.040801901263104e-16,
+        "m_bin_msun": 7.243064023309532e-12,
+        "R_out_au": 3.490930821312107,
+        "e_out": 0.09424185252826336,
+        "q_out_au": 3.161939033663642,
+        "a_in_au": 8.961357496113078e-06,
+        "e_in": 0.0,
+        "P_in_days": 3.64126,
+        "P_in_code": 0.06263731481702757,
+        "moons": {
+          "remus_inner": {
+            "m_moon_msun": 3.922732487846586e-16,
+            "a_in_au": 4.640440380278755e-06,
+            "e_in": 0.005,
+            "P_in_days": 1.35699,
+            "P_in_code": 0.023343076252055124
+          },
+          "romulus_outer": {
+            "m_moon_msun": 7.040801901263104e-16,
+            "a_in_au": 8.961357496113078e-06,
+            "e_in": 0.0,
+            "P_in_days": 3.64126,
+            "P_in_code": 0.06263731481702757
+          }
+        }
+      },
+      "derived": {
+        "q_mass": 9.722222222222222e-05,
+        "r_hill_peri_au": 0.00042418357534979565,
+        "f_hill": 0.02112613032865134,
+        "pull_ratio_mean": 0.9097934309232844,
+        "pull_ratio_peri_mean": 1.1089661708576504,
+        "pull_ratio_peak": 1.1089661708576504,
+        "rho_lighter_mean": 0.9098818830624019,
+        "kepler_check": {
+          "gm_kepler_km3_s2": 0.9610069228988848,
+          "gm_adopted_km3_s2": 0.96124469974,
+          "gm_rel_diff_pct": -0.0247,
+          "P_kepler_days": 3.6408096147601046,
+          "P_adopted_days": 3.64126,
+          "P_rel_diff_pct": -0.0124,
+          "discrepancy_gt_5pct": false
+        },
+        "moons": {
+          "remus_inner": {
+            "q_mass": 5.4166666666666664e-05,
+            "r_hill_peri_au": 0.00042418357534979565,
+            "f_hill": 0.010939698399335939,
+            "pull_ratio_mean": 0.24398088596018846,
+            "pull_ratio_peri_mean": 0.2973933858712836,
+            "pull_ratio_peak": 0.3003747545646431,
+            "rho_lighter_mean": 0.2439941015915113,
+            "kepler_check": {
+              "gm_kepler_km3_s2": 0.9607995373520198,
+              "gm_adopted_km3_s2": 0.96115125954,
+              "gm_rel_diff_pct": -0.0366,
+              "P_kepler_days": 1.3567416898827243,
+              "P_adopted_days": 1.35699,
+              "P_rel_diff_pct": -0.0183,
+              "discrepancy_gt_5pct": false
+            }
+          },
+          "romulus_outer": {
+            "q_mass": 9.722222222222222e-05,
+            "r_hill_peri_au": 0.00042418357534979565,
+            "f_hill": 0.02112613032865134,
+            "pull_ratio_mean": 0.9097934309232844,
+            "pull_ratio_peri_mean": 1.1089661708576504,
+            "pull_ratio_peak": 1.1089661708576504,
+            "rho_lighter_mean": 0.9098818830624019,
+            "kepler_check": {
+              "gm_kepler_km3_s2": 0.9610069228988848,
+              "gm_adopted_km3_s2": 0.96124469974,
+              "gm_rel_diff_pct": -0.0247,
+              "P_kepler_days": 3.6408096147601046,
+              "P_adopted_days": 3.64126,
+              "P_rel_diff_pct": -0.0124,
+              "discrepancy_gt_5pct": false
+            }
+          }
+        }
+      },
+      "mass_notes": "All three component masses directly from Carry et al. (2021, A&A 650:A129, Table 4, VLT/SPHERE + 16.5-yr astrometric GENOID fit): m1 (Sylvia) = (1.440 +/- 0.004) x 10^19 kg (3-sigma), m2 (Remus, inner) = (7.8 +/- 7.3) x 10^14 kg (D = 10.3 +/- 2.1 km), m3 (Romulus, outer) = (1.4 +/- 1.2) x 10^15 kg (D = 15.1 +/- 1.1 km). Note earlier 3-body dynamical fit by Fang et al. (2012, AJ 144:70) gave m1 = 1.484e19 kg, m2 = 7.333e14 kg, m3 = 9.319e14 kg with J2 = 0.0996; Carry et al. (2021) found J2 = 0.00 +/- 0.01 (consistent with internal differentiation) over 3x more epochs.",
+      "orbit_notes": "Heliocentric elements from JPL SBDB (full-prec, JD 2461200.5). Self-consistent Keplerian satellite orbits from Carry et al. (2021, Table 4): Remus (inner) a = 694.2 +/- 0.4 km, P = 1.35699 +/- 0.00075 d, e = 0.005 (+0.031/-0.005) (Kepler dGM = -0.04%); Romulus (outer) a = 1340.6 +/- 1.2 km, P = 3.64126 +/- 0.00005 d, e = 0.000 (+0.009/-0.000) (Kepler dGM = -0.02%). Source discrepancy resolved: Johnston's Archive mixes Berthier et al. (2014) semi-major axes (701.64 / 1351.35 km) with Fang et al. (2012) periods (1.373 / 3.654 d); Carry et al. (2021) provides a single self-consistent 16.5-year solution. Top-level code_units/derived report Romulus (outer, larger solar pull); both moons are fully tabulated under moons.",
+      "sources": [
+        {
+          "citation": "Carry, B., Vernazza, P., Vachier, F., et al. (2021), Evidence for differentiation of the most primitive small bodies, A&A 650, A129 (arXiv:2103.06349)",
+          "url": "https://arxiv.org/abs/2103.06349"
+        },
+        {
+          "citation": "Fang, J., Margot, J.-L., Rojo, P., et al. (2012), Orbits, Masses, and Evolution of Main Belt Triple (87) Sylvia, AJ 144, 70 (arXiv:1206.5755)",
+          "url": "https://arxiv.org/abs/1206.5755"
+        },
+        {
+          "citation": "Marchis, F., Descamps, P., Hestroffer, D., & Berthier, J. (2005), Discovery of the triple asteroidal system 87 Sylvia, Nature 436, 822–824",
+          "url": "https://doi.org/10.1038/nature04018"
+        },
+        {
+          "citation": "NASA/JPL Small-Body Database (SBDB) API, Object 87 Sylvia",
+          "url": "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=87"
+        }
+      ]
+    },
+    {
+      "index": 9,
+      "id": "1998_ww31",
+      "name": "1998 WW31",
+      "n_bodies": 3,
+      "category": "Classical KBO binary",
+      "benchmark_role": "High mutual eccentricity (e_in = 0.819) KBO binary",
+      "published_si": {
+        "R_out_au": 44.910814779489,
+        "e_out": 0.0805127430592045,
+        "i_out_deg": 6.78370710980459,
+        "outer_orbit_epoch": "JD 2461200.5 (JPL SBDB, DE441)",
+        "a_in_km": 22617.0,
+        "e_in": 0.8193,
+        "P_in_days": 587.27,
+        "i_in_deg": 41.36,
+        "GM1_km3_s2": 0.11269003393431543,
+        "GM2_km3_s2": 0.06484634606568455,
+        "GM_bin_km3_s2": 0.17753638,
+        "m1_kg": 1.6884172712391626e+18,
+        "m2_kg": 9.715827287608371e+17,
+        "m_bin_kg": 2.66e+18,
+        "delta_mag": 0.4,
+        "veillet2002_a_km": 22300.0,
+        "veillet2002_P_days": 574.0
+      },
+      "code_units": {
+        "m_parent_msun": 1.0,
+        "m1_msun": 8.491293952475826e-13,
+        "m2_msun": 4.886229659924069e-13,
+        "m_bin_msun": 1.3377523612399896e-12,
+        "R_out_au": 44.910814779489,
+        "e_out": 0.0805127430592045,
+        "q_out_au": 41.29492188856848,
+        "a_in_au": 0.00015118530694434545,
+        "e_in": 0.8193,
+        "P_in_days": 587.27,
+        "P_in_code": 10.102276649455348
+      },
+      "derived": {
+        "q_mass": 0.5754399373371569,
+        "r_hill_peri_au": 0.003154870032244758,
+        "f_hill": 0.04792124727774407,
+        "pull_ratio_mean": 8.471134502393152,
+        "pull_ratio_peri_mean": 10.01959454974032,
+        "pull_ratio_peak": 33.16337996924843,
+        "rho_lighter_mean": 13.345763609624896,
+        "kepler_check": {
+          "gm_kepler_km3_s2": 0.1774032672007765,
+          "gm_adopted_km3_s2": 0.17753638,
+          "gm_rel_diff_pct": -0.075,
+          "P_kepler_days": 587.0497977737984,
+          "P_adopted_days": 587.27,
+          "P_rel_diff_pct": -0.0375,
+          "discrepancy_gt_5pct": false
+        }
+      },
+      "mass_notes": "Total system mass M_tot = (2.66 +/- 0.015) x 10^18 kg from Grundy et al. (2019, Icarus 334:62–78; updating Veillet et al. 2002, 2.7 +/- 0.4 x 10^18 kg). Individual masses are not dynamically separated; split using Veillet et al. (2002) magnitude difference Delta_m = 0.4 assuming equal albedo and equal bulk density: q = m2/m1 = 10^(-0.6 * 0.4) = 0.5754 (D2/D1 = 0.832; Veillet et al. quote 0.833 / diameters 148 and 123 km at 1 g/cm^3), giving m1 = 1.688e18 kg and m2 = 9.716e17 kg.",
+      "orbit_notes": "Heliocentric elements from JPL SBDB (full-prec, JD 2461200.5). Mutual orbit from Grundy et al. (2019, Icarus 334:62, via Johnston's Archive [G19b]): a = 22617 +/- 42 km, e = 0.8193 +/- 0.002, P = 587.27 +/- 0.18 d, i = 41.36 +/- 0.38 deg (updating Veillet et al. 2002 discovery orbit a = 22300 +/- 800 km, e = 0.817 +/- 0.05, P = 574 +/- 10 d). Kepler consistency dGM = -0.07%. High mutual eccentricity boosts peak solar pull ratio by (1+e)^2 = 3.31x at apocenter.",
+      "sources": [
+        {
+          "citation": "Grundy, W. M., Noll, K. S., Roe, H. G., et al. (2019), Mutual orbit orientations of transneptunian binaries, Icarus 334, 62–78",
+          "url": "https://doi.org/10.1016/j.icarus.2019.03.035"
+        },
+        {
+          "citation": "Veillet, C., Parker, J. W., Griffin, I., et al. (2002), The binary Kuiper-belt object 1998 WW31, Nature 416, 711–713",
+          "url": "https://doi.org/10.1038/416711a"
+        },
+        {
+          "citation": "Johnston's Archive, 1998 WW31 and S/2000 (1998 WW31) 1",
+          "url": "https://www.johnstonsarchive.net/astro/astmoons/am1998ww31.html"
+        },
+        {
+          "citation": "NASA/JPL Small-Body Database (SBDB) API, Object 1998 WW31",
+          "url": "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=1998%20WW31"
+        }
+      ]
+    },
+    {
+      "index": 10,
+      "id": "2001_qw322",
+      "name": "2001 QW322",
+      "n_bodies": 3,
+      "category": "Ultra-wide classical KBO binary",
+      "benchmark_role": "Ultra-wide weakly bound equal-mass KBO binary (f_Hill = 0.223)",
+      "published_si": {
+        "R_out_au": 43.89777052932715,
+        "e_out": 0.02442504527130566,
+        "i_out_deg": 4.816772185973106,
+        "outer_orbit_epoch": "JD 2461200.5 (JPL SBDB, DE441)",
+        "a_in_km": 101500.0,
+        "e_in": 0.46,
+        "P_in_days": 6212.9025,
+        "i_in_deg": 150.7,
+        "GM1_km3_s2": 0.0732353800911966,
+        "GM2_km3_s2": 0.0702620699088034,
+        "GM_bin_km3_s2": 0.14349745,
+        "m1_kg": 1.0972743222689509e+18,
+        "m2_kg": 1.052725677731049e+18,
+        "m_bin_kg": 2.15e+18,
+        "delta_mag": 0.03,
+        "P_in_years_parker2011": 17.01,
+        "grundy2014_a_km": 102100.0,
+        "grundy2014_P_days": 6280.0,
+        "grundy2014_e": 0.464
+      },
+      "code_units": {
+        "m_parent_msun": 1.0,
+        "m1_msun": 5.518350810313152e-13,
+        "m2_msun": 5.294309252340899e-13,
+        "m_bin_msun": 1.0812660062654052e-12,
+        "R_out_au": 43.89777052932715,
+        "e_out": 0.02442504527130566,
+        "q_out_au": 42.82556549683895,
+        "a_in_au": 0.0006784855929102473,
+        "e_in": 0.46,
+        "P_in_days": 6212.9025,
+        "P_in_code": 106.87496356206304
+      },
+      "derived": {
+        "q_mass": 0.959400631515933,
+        "r_hill_peri_au": 0.0030477092838109786,
+        "f_hill": 0.22262149362941913,
+        "pull_ratio_mean": 220.9346244584861,
+        "pull_ratio_peri_mean": 232.1360007600245,
+        "pull_ratio_peak": 494.8210992200683,
+        "rho_lighter_mean": 432.8994426876931,
+        "kepler_check": {
+          "gm_kepler_km3_s2": 0.1432653951793546,
+          "gm_adopted_km3_s2": 0.14349745,
+          "gm_rel_diff_pct": -0.1617,
+          "P_kepler_days": 6207.876914817511,
+          "P_adopted_days": 6212.9025,
+          "P_rel_diff_pct": -0.0809,
+          "discrepancy_gt_5pct": false
+        }
+      },
+      "mass_notes": "Total system mass M_tot = 2.15 (+0.144/-0.223) x 10^18 kg from Parker et al. (2011, ApJ 743:1, Table 4). Individual masses are not dynamically separated; split using Petit et al. (2008) / Parker et al. (2011, Table 1) magnitude difference Delta_m = 0.03 +/- 0.05 assuming equal albedo and bulk density: q = m2/m1 = 10^(-0.6 * 0.03) = 0.9594 (D2/D1 = 0.986; D1 ~ 128 km, D2 ~ 126 km), giving m1 = 1.097e18 kg and m2 = 1.053e18 kg (nearly equal mass, so rho_lighter_mean ~ 1.96 * pull_ratio_mean).",
+      "orbit_notes": "Heliocentric elements from JPL SBDB (full-prec, JD 2461200.5). Mutual orbit from Parker et al. (2011, ApJ 743:1, Table 3): a = 101500 (+3800/-1400) km, T = 17.01 (+1.55/-0.69) yr = 6212.9 d (Julian year 365.25 d), e = 0.46 (+0.02/-0.01), i_E = 150.7 +/- 0.6 deg (retrograde). Kepler consistency dGM = -0.16%. Corroborated by Grundy Lowell 2014 update cited in Johnston's Archive (a = 102100 +/- 700 km, P = 6280 +/- 70 d, e = 0.464 +/- 0.005, Kepler M = 2.138e18 kg, -0.54%).",
+      "sources": [
+        {
+          "citation": "Parker, A. H., Kavelaars, J. J., Petit, J.-M., et al. (2011), Characterization of Seven Ultra-Wide Trans-Neptunian Binaries, ApJ 743, 1 (arXiv:1108.2505)",
+          "url": "https://arxiv.org/abs/1108.2505"
+        },
+        {
+          "citation": "Petit, J.-M., Kavelaars, J. J., Gladman, B. J., et al. (2008), The Extreme Kuiper Belt Binary 2001 QW322, Science 322, 432–434",
+          "url": "https://doi.org/10.1126/science.1163148"
+        },
+        {
+          "citation": "Johnston's Archive, 2001 QW322",
+          "url": "https://www.johnstonsarchive.net/astro/astmoons/am2001qw322.html"
+        },
+        {
+          "citation": "NASA/JPL Small-Body Database (SBDB) API, Object 2001 QW322",
+          "url": "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=2001%20QW322"
+        }
+      ]
+    },
+    {
+      "index": 11,
+      "id": "borasisi_pabu",
+      "name": "66652 Borasisi–Pabu",
+      "n_bodies": 3,
+      "category": "Classical KBO binary",
+      "benchmark_role": "Eccentric moderately wide KBO binary",
+      "published_si": {
+        "R_out_au": 43.72511350491093,
+        "e_out": 0.08471993788536002,
+        "i_out_deg": 0.5637574791590112,
+        "outer_orbit_epoch": "JD 2461200.5 (JPL SBDB, DE441)",
+        "a_in_km": 4528.0,
+        "e_in": 0.47,
+        "P_in_days": 46.2888,
+        "i_in_deg": 54.31,
+        "GM1_km3_s2": 0.14825230722765273,
+        "GM2_km3_s2": 0.08084769277234727,
+        "GM_bin_km3_s2": 0.2291,
+        "m1_kg": 2.2212412871410145e+18,
+        "m2_kg": 1.2113284205436864e+18,
+        "m_bin_kg": 3.432569707684701e+18,
+        "D2_over_D1": 0.817,
+        "D1_vilenius2014_km": 126.0,
+        "D2_vilenius2014_km": 103.0
+      },
+      "code_units": {
+        "m_parent_msun": 1.0,
+        "m1_msun": 1.1170942769761828e-12,
+        "m2_msun": 6.091945318870014e-13,
+        "m_bin_msun": 1.7262888088631841e-12,
+        "R_out_au": 43.72511350491093,
+        "e_out": 0.08471993788536002,
+        "q_out_au": 40.02072460474456,
+        "a_in_au": 3.0267810489631524e-05,
+        "e_in": 0.47,
+        "P_in_days": 46.2888,
+        "P_in_code": 0.7962645178049428
+      },
+      "derived": {
+        "q_mass": 0.5453385129999998,
+        "r_hill_peri_au": 0.003328758954541336,
+        "f_hill": 0.00909282134963181,
+        "pull_ratio_mean": 0.27757903787198906,
+        "pull_ratio_peri_mean": 0.3313436575940804,
+        "pull_ratio_peak": 0.7160005096950484,
+        "rho_lighter_mean": 0.42895357762507025,
+        "kepler_check": {
+          "gm_kepler_km3_s2": 0.2291393421484807,
+          "gm_adopted_km3_s2": 0.2291,
+          "gm_rel_diff_pct": 0.0172,
+          "P_kepler_days": 46.29277429652394,
+          "P_adopted_days": 46.2888,
+          "P_rel_diff_pct": 0.0086,
+          "discrepancy_gt_5pct": false
+        }
+      },
+      "mass_notes": "System GM_sys = 0.2291 +/- 0.0018 km^3/s^2 (M_sys = 3.433 +/- 0.027 x 10^18 kg) from Grundy et al. (2011, Icarus 213:678, Table 4; note Table 4 prints 'km^3 day^-2' as a unit typo for km^3 s^-2, verified by 0.2291 / G = 3.433e18 kg). Individual masses are not dynamically separated; split assuming equal albedo and bulk density using published HST diameter ratio D2/D1 = 0.817 +/- 0.008 (Stephens & Noll 2006; Vilenius et al. 2014 Herschel/Spitzer diameters 126 and 103 km), giving q = 0.817^3 = 0.5453, m1 = 2.221e18 kg, m2 = 1.211e18 kg.",
+      "orbit_notes": "Heliocentric elements from JPL SBDB (full-prec, JD 2461200.5). Mutual orbit from Grundy et al. (2011, Table 4): a = 4528 +/- 12 km, e = 0.4700 +/- 0.0018, P = 46.2888 +/- 0.0018 d, i = 54.31 +/- 0.30 deg (updating Noll et al. 2004). Exact Keplerian consistency (dGM = +0.00%).",
+      "sources": [
+        {
+          "citation": "Grundy, W. M., Noll, K. S., Nimmo, F., et al. (2011), Five New and Three Improved Mutual Orbits of Transneptunian Binaries, Icarus 213, 678–692 (arXiv:1103.2751)",
+          "url": "https://arxiv.org/abs/1103.2751"
+        },
+        {
+          "citation": "Noll, K. S., Stephens, D. C., Grundy, W. M., & Griffin, I. (2004), The Orbit, Mass, and Albedo of Transneptunian Binary (66652) 1999 RZ253, Icarus 172, 402–407",
+          "url": "https://doi.org/10.1016/j.icarus.2004.06.009"
+        },
+        {
+          "citation": "Vilenius, E., Kiss, C., Muller, T., et al. (2014), TNOs are Cool X: Analysis of classical Kuiper belt objects from Herschel and Spitzer observations, A&A 564, A35 (arXiv:1403.6309)",
+          "url": "https://arxiv.org/abs/1403.6309"
+        },
+        {
+          "citation": "NASA/JPL Small-Body Database (SBDB) API, Object 66652 Borasisi",
+          "url": "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=66652"
+        }
+      ]
+    },
+    {
+      "index": 12,
+      "id": "teharonhiawako_sawiskera",
+      "name": "88611 Teharonhiawako–Sawiskera",
+      "n_bodies": 3,
+      "category": "Classical KBO binary",
+      "benchmark_role": "Wide eccentric KBO binary",
+      "published_si": {
+        "R_out_au": 43.98881986708737,
+        "e_out": 0.02806121612594438,
+        "i_out_deg": 2.584398279989847,
+        "outer_orbit_epoch": "JD 2461200.5 (JPL SBDB, DE441)",
+        "a_in_km": 27670.0,
+        "e_in": 0.2494,
+        "P_in_days": 828.76,
+        "i_in_deg": 144.42,
+        "GM1_km3_s2": 0.11830343960059647,
+        "GM2_km3_s2": 0.04489656039940355,
+        "GM_bin_km3_s2": 0.1632,
+        "m1_kg": 1.7725220562545357e+18,
+        "m2_kg": 6.726781894641167e+17,
+        "m_bin_kg": 2.4452002457186524e+18,
+        "D2_over_D1": 0.724,
+        "D1_vilenius2014_km": 178.0,
+        "D2_vilenius2014_km": 129.0
+      },
+      "code_units": {
+        "m_parent_msun": 1.0,
+        "m1_msun": 8.914269045505515e-13,
+        "m2_msun": 3.382995625226554e-13,
+        "m_bin_msun": 1.2297264670732068e-12,
+        "R_out_au": 43.98881986708737,
+        "e_out": 0.02806121612594438,
+        "q_out_au": 42.754440085671796,
+        "a_in_au": 0.0001849625256731679,
+        "e_in": 0.2494,
+        "P_in_days": 828.76,
+        "P_in_code": 14.256411524516176
+      },
+      "derived": {
+        "q_mass": 0.3795034239999999,
+        "r_hill_peri_au": 0.00317597429280095,
+        "f_hill": 0.058238042446510506,
+        "pull_ratio_mean": 14.377201254374926,
+        "pull_ratio_peri_mean": 15.219364812377206,
+        "pull_ratio_peak": 23.757433951092153,
+        "rho_lighter_mean": 19.833398357947303,
+        "kepler_check": {
+          "gm_kepler_km3_s2": 0.16311810434597576,
+          "gm_adopted_km3_s2": 0.1632,
+          "gm_rel_diff_pct": -0.0502,
+          "P_kepler_days": 828.5520332135853,
+          "P_adopted_days": 828.76,
+          "P_rel_diff_pct": -0.0251,
+          "discrepancy_gt_5pct": false
+        }
+      },
+      "mass_notes": "System GM_sys = 0.1632 +/- 0.0021 km^3/s^2 (M_sys = 2.445 +/- 0.032 x 10^18 kg) from Grundy et al. (2011, Icarus 213:678, Table 5; same unit typo 'km^3 day^-2' for km^3 s^-2 as Table 4). Individual masses are not dynamically separated; split assuming equal albedo and bulk density using published HST diameter ratio D2/D1 = 0.724 +/- 0.067 (Noll et al. 2008; Vilenius et al. 2014 Herschel/Spitzer diameters 178 and 129 km), giving q = 0.724^3 = 0.3795, m1 = 1.772e18 kg, m2 = 6.726e17 kg.",
+      "orbit_notes": "Heliocentric elements from JPL SBDB (full-prec, JD 2461200.5). Mutual orbit from Grundy et al. (2011, Table 5): a = 27670 +/- 120 km, e = 0.2494 +/- 0.0021, P = 828.76 +/- 0.22 d, i = 144.42 +/- 0.35 deg (retrograde; updating Osip et al. 2003). Kepler consistency dGM = -0.04%.",
+      "sources": [
+        {
+          "citation": "Grundy, W. M., Noll, K. S., Nimmo, F., et al. (2011), Five New and Three Improved Mutual Orbits of Transneptunian Binaries, Icarus 213, 678–692 (arXiv:1103.2751)",
+          "url": "https://arxiv.org/abs/1103.2751"
+        },
+        {
+          "citation": "Osip, D. J., Kern, S. D., & Elliot, J. L. (2003), Physical Characterization of the Binary Edgeworth-Kuiper Belt Object 2001 QT297, Earth, Moon, and Planets 92, 409–421",
+          "url": "https://doi.org/10.1023/B:MOON.0000031955.71072.8d"
+        },
+        {
+          "citation": "Vilenius, E., Kiss, C., Muller, T., et al. (2014), TNOs are Cool X: Analysis of classical Kuiper belt objects from Herschel and Spitzer observations, A&A 564, A35 (arXiv:1403.6309)",
+          "url": "https://arxiv.org/abs/1403.6309"
+        },
+        {
+          "citation": "NASA/JPL Small-Body Database (SBDB) API, Object 88611 Teharonhiawako",
+          "url": "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=88611"
+        }
+      ]
+    },
+    {
+      "index": 13,
+      "id": "jupiter_pasiphae",
+      "name": "Jupiter–Pasiphae",
+      "n_bodies": 3,
+      "category": "Retrograde irregular planetary satellite",
+      "benchmark_role": "Strong solar perturbation retrograde irregular moon (f_Hill = 0.464)",
+      "published_si": {
+        "R_out_au": 5.202887,
+        "e_out": 0.04838624,
+        "i_out_deg": 1.30439695,
+        "outer_orbit_epoch": "J2000 mean ecliptic (Standish Table 1)",
+        "a_in_km": 23463200.0,
+        "e_in": 0.412,
+        "P_in_days": 734.4215,
+        "i_in_deg": 148.3,
+        "GM1_km3_s2": 126686531.9,
+        "GM2_km3_s2": 0.01012229803529764,
+        "GM_bin_km3_s2": 126686531.9101223,
+        "m1_kg": 1.8981246258034552e+27,
+        "m2_kg": 1.5166081889183344e+17,
+        "m_bin_kg": 1.898124625955116e+27,
+        "D2_neowise_km": 57.8,
+        "assumed_density_kg_m3": 1500.0,
+        "alternative_sinope_jup347": {
+          "a_in_km": 23679300.0,
+          "e_in": 0.262,
+          "P_in_days": 744.5951,
+          "i_in_deg": 157.3,
+          "D2_neowise_km": 35.0
+        }
+      },
+      "code_units": {
+        "m_parent_msun": 1.0,
+        "m1_msun": 0.0009545942481565203,
+        "m2_msun": 7.627241300005287e-14,
+        "m_bin_msun": 0.0009545942482327927,
+        "R_out_au": 5.202887,
+        "e_out": 0.04838624,
+        "q_out_au": 4.95113886092512,
+        "a_in_au": 0.156841804567209,
+        "e_in": 0.412,
+        "P_in_days": 734.4215,
+        "P_in_code": 12.633591312867969
+      },
+      "derived": {
+        "q_mass": 7.990034839131657e-11,
+        "r_hill_peri_au": 0.33801628660670335,
+        "f_hill": 0.46400664932959657,
+        "pull_ratio_mean": 0.9519542133021079,
+        "pull_ratio_peri_mean": 1.0512224667336165,
+        "pull_ratio_peak": 2.095868485715347,
+        "rho_lighter_mean": 0.9519542133781694,
+        "kepler_check": {
+          "gm_kepler_km3_s2": 126649422.81834827,
+          "gm_adopted_km3_s2": 126686531.9101223,
+          "gm_rel_diff_pct": -0.0293,
+          "P_kepler_days": 734.3139285379069,
+          "P_adopted_days": 734.4215,
+          "P_rel_diff_pct": -0.0146,
+          "discrepancy_gt_5pct": false
+        }
+      },
+      "mass_notes": "GM_Jupiter = 126686531.9 +/- 0.42 km^3/s^2 from NASA/JPL SSD (JUP365). Pasiphae's mass is not dynamically measured; estimated from NEOWISE effective diameter D = 57.8 +/- 0.8 km (Grav et al. 2015, ApJ 809:3) assuming bulk density rho = 1.5 g/cm^3 (1500 kg/m^3, representative of dark C/D-type outer irregulars), giving m2 = 1.517e17 kg (m2/m1 = 8.0e-11). Because m2 << m1, all orbital periods, Hill fractions, and solar pull ratios are insensitive to m2 at the 10^-10 level.",
+      "orbit_notes": "Jupiter heliocentric mean elements from Standish / JPL SSD Table 1 (J2000). Pasiphae mean ecliptic elements (a = 23463200 km, e = 0.412, i = 148.3 deg retrograde, P = 734.4215 d) from NASA/JPL SSD Planetary Satellite Mean Elements (JUP347, Jacobson 2025; Brozovic & Jacobson 2017, AJ 153:147). Kepler consistency dGM = -0.03%. Selected over Jupiter–Sinope (JUP347: a = 23679300 km, e = 0.262, i = 157.3 deg, P = 744.5951 d, D = 35.0 +/- 0.6 km) because Pasiphae has tighter agreement across JPL mean, J2000 osculating (732.5 d), and Horizons header (735 d) periods, is the largest retrograde Jovian moon, and attains higher peak solar pull at apojove (pull_ratio_peak = 2.10 vs 1.71 for Sinope; apojove reaches 65.5% of Jupiter's perihelion Hill radius).",
+      "sources": [
+        {
+          "citation": "NASA/JPL Solar System Dynamics, Planetary Satellite Mean Elements (JUP347, Jacobson 2025)",
+          "url": "https://ssd.jpl.nasa.gov/sats/elem/"
+        },
+        {
+          "citation": "Brozovic, M., & Jacobson, R. A. (2017), The Orbits of Jupiter's Irregular Satellites, AJ 153, 147",
+          "url": "https://doi.org/10.3847/1538-3881/aa5e4d"
+        },
+        {
+          "citation": "Grav, T., Bauer, J. M., Mainzer, A. K., et al. (2015), NEOWISE: Observations of the Irregular Satellites of Jupiter and Saturn, ApJ 809, 3 (arXiv:1505.07820)",
+          "url": "https://arxiv.org/abs/1505.07820"
+        },
+        {
+          "citation": "NASA/JPL Solar System Dynamics, Planetary Satellite Physical Parameters (JUP365)",
+          "url": "https://ssd.jpl.nasa.gov/sats/phys_par/"
+        },
+        {
+          "citation": "Standish, E. M. (1992), Keplerian Elements for Approximate Positions of the Major Planets, NASA/JPL SSD Table 1",
+          "url": "https://ssd.jpl.nasa.gov/planets/approx_pos.html"
+        }
+      ]
+    },
+    {
+      "index": 14,
+      "id": "neptune_nereid",
+      "name": "Neptune–Nereid",
+      "n_bodies": 3,
+      "category": "High-eccentricity outer planetary satellite",
+      "benchmark_role": "High-e outer moon (e_in = 0.751) with mild solar pull",
+      "published_si": {
+        "R_out_au": 30.06992276,
+        "e_out": 0.00859048,
+        "i_out_deg": 1.77004347,
+        "outer_orbit_epoch": "J2000 mean ecliptic (Standish Table 1)",
+        "a_in_km": 5513900.0,
+        "e_in": 0.751,
+        "P_in_days": 360.133039,
+        "i_in_deg": 5.1,
+        "GM1_km3_s2": 6835099.97,
+        "GM2_km3_s2": 2.385065186873892,
+        "GM_bin_km3_s2": 6835102.3550651865,
+        "m1_kg": 1.024092409690904e+26,
+        "m2_kg": 3.5735061158082376e+19,
+        "m_bin_kg": 1.0240927670415154e+26,
+        "D2_kiss2016_km": 357.0,
+        "R2_jpl_km": 170.0,
+        "assumed_density_kg_m3": 1500.0
+      },
+      "code_units": {
+        "m_parent_msun": 1.0,
+        "m1_msun": 5.150308418014878e-05,
+        "m2_msun": 1.7971677610255692e-11,
+        "m_bin_msun": 5.150310215182639e-05,
+        "R_out_au": 30.06992276,
+        "e_out": 0.00859048,
+        "q_out_au": 29.811607689928678,
+        "a_in_au": 0.036858144933475986,
+        "e_in": 0.751,
+        "P_in_days": 360.133039,
+        "P_in_code": 6.195044171483461
+      },
+      "derived": {
+        "q_mass": 3.489437166013963e-07,
+        "r_hill_peri_au": 0.7690527131689365,
+        "f_hill": 0.04792668214068106,
+        "pull_ratio_mean": 0.02917218327737793,
+        "pull_ratio_peri_mean": 0.029679922570002296,
+        "pull_ratio_peak": 0.09099867227954957,
+        "rho_lighter_mean": 0.029172193456827984,
+        "kepler_check": {
+          "gm_kepler_km3_s2": 6835699.717089208,
+          "gm_adopted_km3_s2": 6835102.3550651865,
+          "gm_rel_diff_pct": 0.0087,
+          "P_kepler_days": 360.148775787084,
+          "P_adopted_days": 360.133039,
+          "P_rel_diff_pct": 0.0044,
+          "discrepancy_gt_5pct": false
+        }
+      },
+      "mass_notes": "GM_Neptune = 6835099.97 +/- 9.63 km^3/s^2 from NASA/JPL SSD (NEP097). Nereid's mass is not dynamically constrained (GM = 0 in NEP101/NEP105); estimated from Herschel/Spitzer/K2 thermal effective diameter D = 357 +/- 13 km (Kiss et al. 2016, MNRAS 457:2908; refining JPL Voyager-era R = 170 +/- 25 km) assuming icy outer-satellite bulk density rho = 1.5 g/cm^3 (1500 kg/m^3), giving m2 = 3.573e19 kg (m2/m1 = 3.49e-7). All orbital periods, Hill fractions, and solar pull ratios are insensitive to m2 at the 10^-7 level.",
+      "orbit_notes": "Neptune heliocentric mean elements from Standish / JPL SSD Table 1 (J2000). Nereid mean ecliptic elements (a = 5513900 km, e = 0.751, i = 5.1 deg, P = 360.133039 d, epoch 2020-01-01.0) from NASA/JPL SSD Planetary Satellite Mean Elements (NEP105, Jacobson 2024; updating Jacobson 2009, AJ 137:4322). Kepler consistency dGM = +0.01%. High mutual eccentricity boosts peak solar pull ratio by (1+e)^2 = 3.07x at apocenter (0.0297 -> 0.0910).",
+      "sources": [
+        {
+          "citation": "NASA/JPL Solar System Dynamics, Planetary Satellite Mean Elements (NEP105, Jacobson 2024)",
+          "url": "https://ssd.jpl.nasa.gov/sats/elem/"
+        },
+        {
+          "citation": "Jacobson, R. A. (2009), The Orbits of the Neptunian Satellites and the Orientation of the Pole of Neptune, AJ 137, 4322–4329",
+          "url": "https://doi.org/10.1088/0004-6256/137/5/4322"
+        },
+        {
+          "citation": "Kiss, C., Pal, A., Farkas-Takacs, A. I., et al. (2016), Nereid from space: Rotation, size and shape analysis from Kepler/K2, Herschel and Spitzer observations, MNRAS 457, 2908–2917 (arXiv:1601.02395)",
+          "url": "https://arxiv.org/abs/1601.02395"
+        },
+        {
+          "citation": "NASA/JPL Solar System Dynamics, Planetary Satellite Physical Parameters (NEP097/NEP101)",
+          "url": "https://ssd.jpl.nasa.gov/sats/phys_par/"
+        },
+        {
+          "citation": "Standish, E. M. (1992), Keplerian Elements for Approximate Positions of the Major Planets, NASA/JPL SSD Table 1",
+          "url": "https://ssd.jpl.nasa.gov/planets/approx_pos.html"
+        }
+      ]
+    }
+  ]
+}

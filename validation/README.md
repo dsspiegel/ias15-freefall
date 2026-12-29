@@ -6,10 +6,23 @@ REBOUND commits:
 
 - `b162b14`: upstream `main`.
 - `1b36f3f`: plus `patches/pr1_hygiene.patch`.
-- `79cf263`: plus `patches/pr2_pairwise.patch`. This is the published code.
+- `79cf263`: PR 1 plus the archived `patches/pr2_pairwise_79cf263.patch`. Use this for historical reruns.
+- `a54221f`: PR 1 plus current `patches/pr2_pairwise.patch`. Use one PR 2 patch per clean tree. The default stays PRS23. PAIRWISE (4) and hoisted RELPRS (5) are opt-in. Source +536/−40 and tests +363/−54 vs PR 1, net +89 source lines over `79cf263` including guidance.
 - `e7a07da`: an earlier PR 2 commit. It differs from `79cf263` only in how compensated-summation buffers are reset when they grow. It is not published here, but the results marked `e7a07da` were measured on it.
 
-## Current results (`79cf263`)
+## Current results (`a54221f`)
+
+- [Real systems](real_systems/report.md) covers 435 initial conditions, 14 catalog hierarchies and four modes. Antigravity compiled the catalog. Claude Code ran and analyzed the models. Use `data/runs.csv` for the primary caps. Higher-cap results, boosted checks and step replay are separate.
+- [Mixed timing](mixed_timing/report.md) covers 665 serial trials, 15 baseline and four mixed systems. Codex ran and analyzed them. `times.csv` contains all repetitions, `scored.csv` adds errors, `lock.csv` identifies pilot choices and reference spreads. The single-screen and fixed-tolerance free-fall modes are experiment-only.
+- Recorded checks passed 923/924 Python unit tests (Horizons SSL error) and 5/5 oracle sections. PRS23 and PAIRWISE data matched `79cf263` bit for bit on the 1,000 Seed B triples in both frames, the acceleration sweep and core torture suite. The RELPRS prototype in `prior_work/` predates endpoint hoisting. Step counts matched in 999 inertial and 1,000 boosted runs out of 1,000 each. The comparison logs are not archived.
+
+### Reproduction on the measured platform
+
+Use a disposable copy of the site tree on macOS with Apple clang and export `REBOUND_ROOT` as the absolute path to a REBOUND clone containing `b162b14`. Both archived build scripts now reconstruct the tree with the two public patches and verify the measured IAS15 C file hash before instrumentation. Relative paths assume the validation layout. The reports describe the original experiment directories.
+
+For each study, copy its source files into a **new sibling directory** under `validation/`, preserving executable permissions. For real systems copy the Python and shell scripts, `catalog.json`, `SOURCES.md`, `report_body.md` and `src/`. Install GMP in /opt/homebrew and use Python with NumPy and mpmath. The reference includes `diagnostics/src/reference.cpp`. For timing copy the Python and shell scripts, `bench.c` and `kep.inc` only. The script regenerates `setup.h` from `bench_overhead_pr2.c`. Run `bash reproduce.sh` inside the fresh directory for each study separately. Keep other workers idle during timing. Avoid running inside the saved archive because the drivers resume or refuse existing outputs.
+
+## Earlier results (`79cf263`)
 
 | Path | Contents |
 |---|---|
@@ -43,14 +56,14 @@ REBOUND commits:
 - The core suite does reach it. `PRS23` hits the floor in the `a_ext = 0.5` runs (all 20 stall), the saddle (53 of 281 steps) and the softened cores at `a_ext = 0` (161–162 of about 4,304 steps). `PRS23` and `PAIRWISE` hit it in the known double-zero failure. In the runs that finish, step counts depend on the chosen floor.
 - Plot 6 records the smallest step rather than a count; both `PRS23` and `PAIRWISE` reach its `1e-10` floor in the most extreme cells.
 - `step_cost/` and `weak_torque/` recorded 0 floor hits.
-- Plot 7 recorded 0 floor hits. No floor data exist for the timings or Plots 4 and 5.
+- Plot 7 recorded 0 floor hits. No floor data exist for the historical timings or Plots 4 and 5.
 
 ## Not archived
 
 - Individual runs behind the 20-start rows of the core suite (only medians, maxima and means are saved).
-- The seven individual repetitions behind each timing. The driver now saves them.
+- The seven individual repetitions behind each e7a07da timing. The driver now saves them.
 - The original Plot 7. It used a clock-based seed and a 0.5 s wall-clock budget, so it could not be repeated. It is withdrawn and replaced; the old file is in git history (`2efcc10`).
-- The dense-grid check mentioned in the note, single-level-screen timings, and the original `unittest` and oracle logs.
+- The dense-grid check mentioned in the note, earlier single-level-screen timings (current ablation archived), and the original `unittest` and oracle logs.
 - Per-step dumps for the 1,000-triple replay (`run_all.sh` regenerates them). Dumps and time series for triples 75, 482 and 553 are in `diagnostics/data/`.
 
 ## Reproducibility
@@ -83,7 +96,7 @@ The drivers here were corrected after the historical results were made: every in
 | `run_prs24_pr2.py` (Plots 4 and 6) | full run on `e7a07da` matches exactly |
 | `bench_plot7_pr2.c` | two full runs on `79cf263`, with 3 and 4 threads, are byte-identical |
 | `bench_plot5_pr2.c` | shortened run only (to 10^4 rad instead of 10^7) |
-| `bench_overhead_pr2.c` | `--quick` run only; no new timings are published |
+| `bench_overhead_pr2.c` | `--quick` run only; current timings use the separate mixed_timing driver |
 
 ## Building
 
@@ -95,4 +108,4 @@ cc -O3 -DREB_GITHASH='"79cf263"' -I"$REBOUND_ROOT/src" bench_core_torture_pr2.c 
 
 The Python drivers read `REBOUND_ROOT` and check the commit against `REBOUND_COMMIT` (default `79cf263`).
 
-`diagnostics/build.sh` exports a commit from the git checkout at `REBOUND_ROOT` and builds there; it needs macOS with Homebrew GMP as written. Then run `run_all.sh` and `analyze.py`, and after that the same three steps in `triples_1000_converged/`. With only the public patches, apply both to `b162b14`, commit, and pass that hash as `REBOUND_COMMIT`. `analyze.py` in either folder can be run by itself on the saved data.
+`diagnostics/build.sh` exports a commit from the git checkout at `REBOUND_ROOT` and builds there; it needs macOS with Homebrew GMP as written. Then run `run_all.sh` and `analyze.py`, and after that the same three steps in `triples_1000_converged/`. To reconstruct the historical build, apply `pr1_hygiene.patch` and `pr2_pairwise_79cf263.patch` to `b162b14`, commit, and pass that hash as `REBOUND_COMMIT`. `analyze.py` in either folder can be run by itself on the saved data.

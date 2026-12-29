@@ -12,7 +12,7 @@ The systems and the first five starts are those of `../prior_work/` (disk and Pl
 
 ## Rules
 
-`PRS23` and `PAIRWISE` (frozen, `79cf263`) are the published code. All others are experimental.
+`PRS23` and `PAIRWISE` (frozen, `79cf263`) use the archived PR 2 patch. The RELPRS results here are from the earlier prototype.
 
 | Name in the data | Rule |
 |---|---|

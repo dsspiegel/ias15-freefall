@@ -1,0 +1,3 @@
+# Unified diffs contain literal whitespace from upstream context lines.
+patches/pr2_pairwise*.patch whitespace=-blank-at-eol
+validation/mixed_timing/*.diff whitespace=-blank-at-eol

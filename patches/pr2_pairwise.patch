@@ -1,17 +1,22 @@
 diff --git a/rebound/tests/test_ias15_validation.py b/rebound/tests/test_ias15_validation.py
-index c3994e4..63a8b8f 100644
+index c3994e4..fd1af50 100644
 --- a/rebound/tests/test_ias15_validation.py
 +++ b/rebound/tests/test_ias15_validation.py
-@@ -7,7 +7,7 @@ import rebound
+@@ -1,3 +1,4 @@
++import ctypes
+ import math
+ import os
+ import tempfile
+@@ -7,7 +8,7 @@ import rebound
  
  class TestIAS15Validation(unittest.TestCase):
      def test_zero_accel_and_nonfinite_pc_guard(self):
 -        for mode in (1, 2, 3):  # GLOBAL, PRS23, AARSETH85
-+        for mode in (1, 2, 3, 4):  # GLOBAL, PRS23, AARSETH85, PAIRWISE
++        for mode in (1, 2, 3, 4, 5):  # GLOBAL, PRS23, AARSETH85, PAIRWISE, RELPRS
              sim = rebound.Simulation()
              sim.integrator = "ias15"
              sim.integrator.adaptive_mode = mode
-@@ -48,60 +48,66 @@ class TestIAS15Validation(unittest.TestCase):
+@@ -48,60 +49,66 @@ class TestIAS15Validation(unittest.TestCase):
              self.assertGreater(sim_coinc.integrator.iterations_max_exceeded, 0)
  
      def test_will_remove_particle_lifecycles(self):
@@ -56,7 +61,7 @@ index c3994e4..63a8b8f 100644
 -        e0 = sim2.energy()
 -        sim2.integrate(5.0)
 -        self.assertLess(abs((sim2.energy() - e0) / e0), 1e-12)
-+        for mode in (2, 4):  # PRS23, PAIRWISE
++        for mode in (2, 4, 5):  # PRS23, PAIRWISE, RELPRS
 +            # remove -> add -> step
 +            sim = rebound.Simulation()
 +            sim.integrator = "ias15"
@@ -114,7 +119,7 @@ index c3994e4..63a8b8f 100644
 -        e0 = sim.energy()
 -        sim.integrate(10.0)
 -        self.assertLess(abs((sim.energy() - e0) / e0), 1e-13)
-+        for mode in (2, 4):
++        for mode in (2, 4, 5):
 +            sim = rebound.Simulation()
 +            sim.integrator = "ias15"
 +            sim.integrator.adaptive_mode = mode
@@ -130,16 +135,16 @@ index c3994e4..63a8b8f 100644
  
      def test_remove_all_then_grow_has_no_stale_compensation(self):
          # Compensated-summation terms from a removed system must not leak into a new, larger one.
-@@ -122,7 +128,7 @@ class TestIAS15Validation(unittest.TestCase):
+@@ -122,7 +129,7 @@ class TestIAS15Validation(unittest.TestCase):
  
      def test_extreme_unit_rescaling(self):
          # Verify sqrt(a)*sqrt(b) avoids overflow/underflow at 1e+-80 acceleration scales.
 -        for mode in (2, 3):  # PRS23, AARSETH85
-+        for mode in (2, 3, 4):  # PRS23, AARSETH85, PAIRWISE
++        for mode in (2, 3, 4, 5):  # PRS23, AARSETH85, PAIRWISE, RELPRS
              ref_steps = None
              for scale in (1.0, 1e-80, 1e80):
                  sim = rebound.Simulation()
-@@ -141,6 +147,108 @@ class TestIAS15Validation(unittest.TestCase):
+@@ -141,6 +148,308 @@ class TestIAS15Validation(unittest.TestCase):
                  else:
                      self.assertEqual(sim.steps_done, ref_steps)
  
@@ -213,11 +218,16 @@ index c3994e4..63a8b8f 100644
 +        self.assertGreater(sim_rep.particles[1].x, 1.0)
 +
 +    def test_simulationarchive_bitwise_restart(self):
++        for mode in ("pairwise", "relprs"):
++            with self.subTest(mode=mode):
++                self.check_simulationarchive_bitwise_restart(mode)
++
++    def check_simulationarchive_bitwise_restart(self, mode):
 +        with tempfile.TemporaryDirectory() as tmpdir:
 +            fn = os.path.join(tmpdir, "sa_ias15_val.bin")
 +            sim1 = rebound.Simulation()
 +            sim1.integrator = "ias15"
-+            sim1.integrator.adaptive_mode = 4  # PAIRWISE
++            sim1.integrator.adaptive_mode = mode
 +            sim1.add(m=1.0)
 +            sim1.add(m=1e-3, x=1.0, vy=1.05)
 +            sim1.add(m=5e-4, x=2.3, vy=0.65)
@@ -226,11 +236,12 @@ index c3994e4..63a8b8f 100644
 +            sim1.integrate(40.0, exact_finish_time=0)
 +
 +            sim2 = rebound.Simulation(fn)
++            self.assertEqual(sim2.integrator.adaptive_mode, sim1.integrator.adaptive_mode)
 +            sim2.integrate(80.0, exact_finish_time=0)
 +
 +            sim3 = rebound.Simulation()
 +            sim3.integrator = "ias15"
-+            sim3.integrator.adaptive_mode = 4  # PAIRWISE
++            sim3.integrator.adaptive_mode = mode
 +            sim3.add(m=1.0)
 +            sim3.add(m=1e-3, x=1.0, vy=1.05)
 +            sim3.add(m=5e-4, x=2.3, vy=0.65)
@@ -245,27 +256,241 @@ index c3994e4..63a8b8f 100644
 +                self.assertEqual(p2.vy, p3.vy)
 +                self.assertEqual(p2.vz, p3.vz)
 +
++    @staticmethod
++    def relprs_timestep(sim):
++        # Direct evaluation of the RELPRS criterion for the last step: differences of the b
++        # coefficients are formed separately for every pair. Returns None if there are no pairs.
++        ias15 = sim.integrator
++        idx = [sim._map[k] for k in range(sim._N_map)] if sim._map else list(range(sim.N))
++        N = len(idx)
++        N3 = 3 * N
++
++        def array(name, n):
++            fd = ias15.callbacks.field_descriptor_list.field_descriptor_for_name(name)
++            ptr = ctypes.c_void_p.from_address(ias15.state + fd.offset).value
++            return (ctypes.c_double * n).from_address(ptr)
++
++        a0 = array("a0", N3)
++        br = array("br", 7 * N3)  # b coefficients of the last accepted step
++        N_active = min(sim.N_active, sim.N)
++        dt = sim.dt_last_done
++        tau2 = []
++        for i in range(N):
++            for j in range(i + 1, N):
++                if idx[i] >= N_active and idx[j] >= N_active:
++                    continue
++                if sim.particles[idx[i]].m == 0.0 and sim.particles[idx[j]].m == 0.0:
++                    continue
++                A2 = J2 = S2 = 0.0
++                for c in range(3):
++                    b = [br[p * N3 + 3 * j + c] - br[p * N3 + 3 * i + c] for p in range(7)]
++                    A2 += (a0[3 * j + c] - a0[3 * i + c] + sum(b)) ** 2
++                    J2 += (sum((p + 1) * b[p] for p in range(7)) / dt) ** 2
++                    S2 += (sum((p + 1) * p * b[p] for p in range(7)) / dt ** 2) ** 2
++                tau2.append(2.0 * A2 / (J2 + math.sqrt(S2 * A2)))
++        if not tau2:
++            return None
++        return math.copysign(math.sqrt(min(tau2)) * (ias15.epsilon * 5040.0) ** (1.0 / 7.0), dt)
++
++    @staticmethod
++    def relprs_system(mode="relprs"):
++        # Star, planet with a close massive moon, and an outer planet.
++        sim = rebound.Simulation()
++        sim.integrator = "ias15"
++        sim.integrator.adaptive_mode = mode
++        sim.integrator.min_dt = 1e-13
++        sim.add(m=1.0)
++        sim.add(m=1e-3, a=1.0, e=0.1)
++        sim.add(m=1e-5, a=0.02, e=0.3, inc=0.2, primary=sim.particles[1])
++        sim.add(m=5e-4, a=2.3, e=0.2, inc=0.1, f=1.0)
++        sim.dt = 1e-3
++        return sim
++
++    def check_relprs_timesteps(self, sim, steps=30):
++        for _ in range(steps):
++            sim.steps(1)
++            dt = self.relprs_timestep(sim)
++            if abs(dt / sim.dt_last_done) < 4.0:  # largest allowed increase
++                self.assertLess(abs(sim.dt / dt - 1.0), 1e-11)
++            else:
++                self.assertEqual(sim.dt, 4.0 * sim.dt_last_done)
++
++    def test_relprs_enum(self):
++        sim = rebound.Simulation()
++        sim.integrator = "ias15"
++        self.assertEqual(sim.integrator.adaptive_mode, "PRS23")
++        sim.integrator.adaptive_mode = "relprs"
++        by_name = sim.integrator.adaptive_mode
++        sim.integrator.adaptive_mode = "prs23"
++        sim.integrator.adaptive_mode = 5
++        self.assertEqual(sim.integrator.adaptive_mode, by_name)
++        self.assertEqual(by_name, "RELPRS")
++
++    def test_relprs_matches_direct_formula(self):
++        self.check_relprs_timesteps(self.relprs_system())
++        # Backwards in time
++        sim = self.relprs_system()
++        sim.dt = -1e-3
++        self.check_relprs_timesteps(sim)
++        # Massless particles and test particles with a mass
++        for tp_type in (0, 1):
++            sim = self.relprs_system()
++            sim.testparticle_type = tp_type
++            sim.testparticle_hidewarnings = 1
++            sim.add(a=0.5)
++            sim.add(m=1e-9, a=0.5001, f=1e-3)
++            sim.N_active = 4
++            self.check_relprs_timesteps(sim)
++
++    def test_relprs_particle_map(self):
++        # Integrate a subset of particles, in an unsorted order with a test particle first.
++        sim = self.relprs_system()
++        sim.add(a=0.5)
++        sim.add(a=0.5001, f=1e-3)
++        sim.N_active = 4
++        particle_map = (ctypes.c_size_t * 5)(5, 0, 2, 4, 1)
++        sim._N_map = 5
++        sim._map = ctypes.cast(particle_map, ctypes.POINTER(ctypes.c_size_t))
++        x3 = sim.particles[3].x
++        try:
++            self.check_relprs_timesteps(sim)
++        finally:
++            sim._N_map = 0
++            sim._map = None
++        self.assertEqual(sim.particles[3].x, x3)
++
++        # Only massless particles in the map: same timesteps as PRS23.
++        dts = []
++        for mode in ("prs23", "relprs"):
++            sim = self.relprs_system(mode)
++            sim.add(a=0.5)
++            sim.add(a=0.7)
++            particle_map = (ctypes.c_size_t * 2)(5, 4)
++            sim._N_map = 2
++            sim._map = ctypes.cast(particle_map, ctypes.POINTER(ctypes.c_size_t))
++            try:
++                sim.steps(10)
++            finally:
++                sim._N_map = 0
++                sim._map = None
++            dts.append(sim.dt)
++        self.assertEqual(dts[0], dts[1])
++
++    def test_relprs_strong_external_field_binary(self):
++        # A uniform external acceleration must not change the timesteps of a bound binary.
++        def ext_field(reb_sim):
++            for p in reb_sim.contents.particles:
++                p.ax += 1e3
++
++        for e in (0.0, 0.7):
++            steps = []
++            for external in (False, True):
++                sim = rebound.Simulation()
++                sim.integrator = "ias15"
++                sim.integrator.adaptive_mode = "relprs"
++                sim.integrator.min_dt = 1e-13
++                if external:
++                    sim.additional_forces = ext_field
++                sim.add(m=0.5)
++                sim.add(m=0.5, a=1.0, e=e)
++                sim.move_to_com()
++                d0 = sim.particles[1] - sim.particles[0]
++                sim.dt = 0.01
++                sim.integrate(2.0 * math.pi)
++                d = sim.particles[1] - sim.particles[0]
++                self.assertLess(math.hypot(d.x - d0.x, d.y - d0.y), 1e-9)
++                steps.append(sim.steps_done)
++            self.assertLessEqual(abs(steps[1] - steps[0]), 1)
++
++    def test_relprs_test_particles(self):
++        # Two nearby test particles do not constrain the timestep through each other, whether
++        # they are marked by N_active or just massless. Also remove particles between steps.
++        results = []
++        for N_active in (None, 1):
++            sim = rebound.Simulation()
++            sim.integrator = "ias15"
++            sim.integrator.adaptive_mode = "relprs"
++            sim.add(m=1.0)
++            sim.add(a=1.0)
++            sim.add(a=1.0, f=1e-6)
++            sim.add(a=1.5, e=0.3)
++            if N_active is not None:
++                sim.N_active = N_active
++            sim.integrate(5.0)
++            sim.remove(2)
++            sim.integrate(10.0)
++            sim.add(a=0.8)
++            sim.integrate(15.0)
++            self.assertLess(sim.steps_done, 200)
++            self.assertAlmostEqual(sim.particles[1].orbit(primary=sim.particles[0]).a, 1.0, places=12)
++            results.append((sim.steps_done, sim.dt, sim.particles[1].x, sim.particles[2].x))
++        self.assertEqual(results[0], results[1])
++
++    def test_relprs_fallback(self):
++        # Without a pair that includes a gravitating particle, RELPRS is identical to PRS23.
++        def trap(reb_sim):
++            for k, p in enumerate(reb_sim.contents.particles):
++                p.ax -= (1.0 + k) * p.x
++
++        for N, N_active in ((1, None), (1, 0), (3, 0), (3, None)):
++            results = []
++            for mode in ("prs23", "relprs"):
++                sim = rebound.Simulation()
++                sim.integrator = "ias15"
++                sim.integrator.adaptive_mode = mode
++                sim.additional_forces = trap
++                for k in range(N):
++                    sim.add(x=1.0 + k)
++                if N_active is not None:
++                    sim.N_active = N_active
++                sim.dt = 0.01
++                sim.integrate(10.0)
++                self.assertAlmostEqual(sim.particles[0].x, math.cos(10.0), places=12)
++                results.append((sim.steps_done, sim.dt, sim.particles[0].x))
++            self.assertEqual(results[0], results[1])
++
++
  
  if __name__ == "__main__":
      unittest.main()
 diff --git a/src/integrator_ias15.c b/src/integrator_ias15.c
-index 8039059..18c3d94 100644
+index 8039059..c6308c6 100644
 --- a/src/integrator_ias15.c
 +++ b/src/integrator_ias15.c
-@@ -107,7 +107,11 @@ const struct reb_binarydata_field_descriptor reb_integrator_ias15_field_descript
+@@ -101,13 +101,30 @@ const struct reb_binarydata_field_descriptor reb_integrator_ias15_field_descript
+     { "This flag determines how the adaptive timestep is chosen. The previous name "
+         "of this flag was `epsilon_global`. The default is PRS23 which corresponds to "
+         "the timestep criterion described in [Pham et al. (2024)]. This default "
+-        "should be optimal in almost all cases. "
++        "is the standard choice as long as an external acceleration does not dominate the "
++        "internal motion of a subsystem, such as a binary in a strong external field. "
+         "If set to INDIVIDUAL, the fractional error is estimated via `max(acceleration_error/acceleration)` "
+         "and the timestep criterion of [Rein & Spiegel (2015)] is used. "
          "If set to GLOBAL, IAS15 estimates the fractional error via `max(acceleration_error)/max(acceleration)` "
          "where the maximum is taken over all particles and the timestep criterion of "
          "[Rein & Spiegel (2015)] is used. This was the default until January 2024. "
 -        "If set to AARSETH85, then the criterion of [Aarseth (1985)]) is used.",
 +        "If set to AARSETH85, then the criterion of [Aarseth (1985)]) is used. "
-+        "If set to PAIRWISE, IAS15 augments PRS23 with a zero-acceleration crossing rescue "
-+        "(max(PRS23, 0.25*AARSETH85)) and an exact-filtered pairwise mutual-gravity criterion "
-+        "(for BASIC and COMPENSATED gravity with G > 0) to resolve bound subsystems embedded "
-+        "in stronger external fields.",
++        "\n\n"
++        "Two opt-in modes resolve bound subsystems embedded in stronger external fields. "
++        "If set to RELPRS, the PRS23 criterion is applied to the relative acceleration, jerk, and "
++        "snap of each particle pair, as suggested in Section 5 of [Pham et al. (2024)]. This is the "
++        "simpler of the two and suits few-body hierarchies. It evaluates all pairs which "
++        "include an active particle, without distance screening or relaxing the criterion for "
++        "weakly interacting pairs. It can therefore take extra steps because of weak neighbors or "
++        "nearly canceling relative accelerations. It does not see an acceleration common to all "
++        "particles, so it will not resolve rapid changes in one. PRS23 is used if no pair includes "
++        "an active particle and a particle with mass. "
++        "If set to PAIRWISE, IAS15 combines a per-particle criterion, max(PRS23, 0.25*AARSETH85), "
++        "which avoids tiny timesteps when an acceleration crosses zero, with a distance-screened "
++        "criterion for the mutual gravity of each pair (BASIC and COMPENSATED gravity with G > 0 "
++        "only). It is designed for larger direct-gravity systems containing bound binaries, such as "
++        "disks, clusters, and test particle swarms. It takes fewer steps because of weak "
++        "neighbors, at the cost of a more complex criterion and lower resolution of weak encounters. ",
          REB_UINT,         "adaptive_mode",       offsetof(struct reb_integrator_ias15_state, adaptive_mode), 0, 0, REB_GENERATE_ENUM_DESCRIPTORS(REB_IAS15_ADAPTIVEMODE)},
      { "", REB_UINT64,       "iterations_max_exceeded", offsetof(struct reb_integrator_ias15_state, iterations_max_exceeded), 0, 0, 0},
      { "", REB_POINTER,      "at",                  offsetof(struct reb_integrator_ias15_state, at), offsetof(struct reb_integrator_ias15_state, N_allocated), sizeof(double), 0},
-@@ -149,12 +153,16 @@ void reb_integrator_ias15_free(void* p){
+@@ -149,12 +166,16 @@ void reb_integrator_ias15_free(void* p){
      free(ias15->csx);
      free(ias15->csv);
      free(ias15->csa0);
@@ -283,7 +508,7 @@ index 8039059..18c3d94 100644
      const size_t N_old = r->N;
      const size_t N3_old = 3 * N_old;
      if (ias15->N_allocated == 0) return;
-@@ -172,6 +180,9 @@ void reb_integrator_ias15_will_remove_particle(struct reb_simulation* r, size_t
+@@ -172,6 +193,9 @@ void reb_integrator_ias15_will_remove_particle(struct reb_simulation* r, size_t
          for (size_t a = 0; a < 4; a++){
              if (dp_arrs[a]) memset(dp_arrs[a], 0, 21 * sizeof(double));
          }
@@ -293,7 +518,7 @@ index 8039059..18c3d94 100644
          ias15->N_allocated = 0;
          return;
      }
-@@ -338,9 +349,349 @@ static inline double ias15_gravity_cs_k(
+@@ -338,9 +362,405 @@ static inline double ias15_gravity_cs_k(
      return ((const double*)gravity_cs)[3*map[k/3] + (k%3)];
  }
  
@@ -605,6 +830,62 @@ index 8039059..18c3d94 100644
 +    return min / dt2;
 +}
 +
++// RELPRS: the PRS23 criterion applied to the relative motion of each particle pair, as suggested
++// in Section 5 of Pham, Rein & Spiegel (2024). An acceleration common to both particles cancels.
++// The derivatives A, J*dt, S*dt^2 at the end of the step are linear in a0 and b, so they are
++// evaluated once per particle. Keeping the factors of dt (as PRS23 does) avoids dividing by dt
++// and keeps the squares in range for extreme units. Test particles do not pair with each other.
++//   Returns  1 if at least one pair was considered. Then *min_ts2 is min(tau^2)/dt_done^2, or
++//              INFINITY if no pair gives a finite timescale.
++//   Returns  0 if there are no pairs. The caller falls back to PRS23.
++//   Returns -1 if memory allocation failed.
++static int ias15_relprs_timescale2(
++    struct reb_simulation* r, struct reb_integrator_ias15_state* ias15,
++    size_t N, const size_t* map, const double* REB_RESTRICT a0, const struct reb_dpconst7 b,
++    double* min_ts2)
++{
++    *min_ts2 = INFINITY;
++    const size_t N_active = (r->N_active == SIZE_MAX) ? r->N : r->N_active;
++    if (N < 2 || N_active == 0) return 0;
++    if (!reb_integrator_ias15_ensure_pair_buf(r, ias15, N)) return -1;
++
++    double* REB_RESTRICT const D = ias15->pair_buf; // 9 values per particle: A, J*dt, S*dt^2
++    for (size_t k = 0; k < 3*N; k++){
++        const double b0 = b.p0[k], b1 = b.p1[k], b2 = b.p2[k], b3 = b.p3[k], b4 = b.p4[k], b5 = b.p5[k], b6 = b.p6[k];
++        double* const Dk = D + 9*(k/3) + k%3;
++        Dk[0] = a0[k] + b0 + b1 + b2 + b3 + b4 + b5 + b6;
++        Dk[3] = b0 + 2.*b1 + 3.*b2 + 4.*b3 + 5.*b4 + 6.*b5 + 7.*b6;
++        Dk[6] = 2.*b1 + 6.*b2 + 12.*b3 + 20.*b4 + 30.*b5 + 42.*b6;
++    }
++
++    const struct reb_particle* const particles = r->particles;
++    double min = INFINITY;
++    int has_pairs = 0;
++    for (size_t i = 0; i < N; i++){
++        if (!map && i >= N_active) break; // Never break when map != NULL (might be unsorted).
++        const size_t mi = map ? map[i] : i;
++        const int i_massless = (particles[mi].m == 0.0);
++        const double* const Di = D + 9*i;
++        for (size_t j = i + 1; j < N; j++){
++            const size_t mj = map ? map[j] : j;
++            if (mi >= N_active && mj >= N_active) continue;
++            if (i_massless && particles[mj].m == 0.0) continue;
++            has_pairs = 1;
++            const double* const Dj = D + 9*j;
++            const double ax = Dj[0]-Di[0], ay = Dj[1]-Di[1], az = Dj[2]-Di[2];
++            const double jx = Dj[3]-Di[3], jy = Dj[4]-Di[4], jz = Dj[5]-Di[5];
++            const double sx = Dj[6]-Di[6], sy = Dj[7]-Di[7], sz = Dj[8]-Di[8];
++            const double y2 = ax*ax + ay*ay + az*az;
++            const double y3 = jx*jx + jy*jy + jz*jz;
++            const double y4 = sx*sx + sy*sy + sz*sz;
++            const double ts2 = 2.*y2/(y3 + sqrt(y4)*sqrt(y2));
++            if (isnormal(ts2) && ts2 < min) min = ts2;
++        }
++    }
++    *min_ts2 = min;
++    return has_pairs;
++}
++
 +static inline void ias15_restore_state(
 +    struct reb_particle* const particles, struct reb_particle* const particles_var,
 +    const size_t* map, size_t N, size_t N_var,
@@ -645,16 +926,56 @@ index 8039059..18c3d94 100644
  static int reb_integrator_ias15_step_try(struct reb_simulation* r, struct reb_integrator_ias15_state* ias15) {
      reb_integrator_ias15_alloc(r, ias15);
  
-@@ -745,7 +1096,7 @@ static int reb_integrator_ias15_step_try(struct reb_simulation* r, struct reb_in
+@@ -706,6 +1126,18 @@ static int reb_integrator_ias15_step_try(struct reb_simulation* r, struct reb_in
+         // ias15->adaptive_mode==REB_IAS15_ADAPTIVEMODE_PRS23
+         //   Here, the acceleration, jerk and snap are used to estimate the new timestep. 
+         //   The method is described in detail in Pham, Rein, Spiegel 2023
++        // ias15->adaptive_mode==REB_IAS15_ADAPTIVEMODE_RELPRS
++        //   Same as PRS23, but for the relative acceleration, jerk and snap of each particle pair.
++        //   Falls back to PRS23 if there are no pairs with a gravitating particle.
++        double relprs_timescale2 = INFINITY;
++        int relprs_has_pairs = 0;
++        if (ias15->adaptive_mode==REB_IAS15_ADAPTIVEMODE_RELPRS){
++            relprs_has_pairs = ias15_relprs_timescale2(r, ias15, N, map, a0, b, &relprs_timescale2);
++            if (relprs_has_pairs < 0){
++                ias15_restore_state(particles, particles_var, map, N, N_var, x0, v0, a0);
++                return -1;
++            }
++        }
+         if (ias15->adaptive_mode==REB_IAS15_ADAPTIVEMODE_INDIVIDUAL || ias15->adaptive_mode==REB_IAS15_ADAPTIVEMODE_GLOBAL){ // Old adaptive timestepping methods
+             double integrator_error = 0.0; // Try to estimate integrator error based on last polynomial
+             if (ias15->adaptive_mode==REB_IAS15_ADAPTIVEMODE_GLOBAL){
+@@ -745,7 +1177,14 @@ static int reb_integrator_ias15_step_try(struct reb_simulation* r, struct reb_in
              }else{  // In the rare case that the error estimate doesn't give a finite number (e.g. when all forces accidentally cancel up to machine precision).
                  dt_new = dt_done/safety_factor; // by default, increase timestep a little
              };
 -        }else{ // adaptive_mode >= 2 (New adaptive timestepping method, default since January 2024)
-+        }else if (ias15->adaptive_mode == REB_IAS15_ADAPTIVEMODE_PRS23 || ias15->adaptive_mode == REB_IAS15_ADAPTIVEMODE_AARSETH85){ // adaptive_mode 2 or 3
++        }else if (relprs_has_pairs){ // REB_IAS15_ADAPTIVEMODE_RELPRS
++            if (isnormal(relprs_timescale2)){
++                dt_new = sqrt(relprs_timescale2) * dt_done * sqrt7(ias15->epsilon*5040.0);
++            }else{
++                dt_new = dt_done/safety_factor; // by default, increase timestep a little
++            }
++        }else if (ias15->adaptive_mode == REB_IAS15_ADAPTIVEMODE_PRS23 || ias15->adaptive_mode == REB_IAS15_ADAPTIVEMODE_AARSETH85
++                  || ias15->adaptive_mode == REB_IAS15_ADAPTIVEMODE_RELPRS){ // adaptive_mode 2 or 3, or 5 without pairs
              double min_timescale2 = INFINITY;  // note factor of dt_done**2 not included
              const int is_a85 = (ias15->adaptive_mode == REB_IAS15_ADAPTIVEMODE_AARSETH85);
              for(size_t i=0;i<N;i++){
-@@ -789,40 +1140,90 @@ static int reb_integrator_ias15_step_try(struct reb_simulation* r, struct reb_in
+@@ -773,10 +1212,10 @@ static int reb_integrator_ias15_step_try(struct reb_simulation* r, struct reb_in
+                     continue;
+                 }
+                 double timescale2 = 0;
+-                if (ias15->adaptive_mode == REB_IAS15_ADAPTIVEMODE_PRS23){
+-                    timescale2 = 2.*y2/(y3+sqrt(y4)*sqrt(y2)); // PRS23
+-                }else if (is_a85){
++                if (is_a85){
+                     timescale2 = (sqrt(y2)*sqrt(y4)+y3) / (sqrt(y3)*sqrt(y5)+y4); // A85
++                }else{
++                    timescale2 = 2.*y2/(y3+sqrt(y4)*sqrt(y2)); // PRS23
+                 }
+ 
+                 if (isnormal(timescale2) && timescale2<min_timescale2){
+@@ -789,40 +1228,90 @@ static int reb_integrator_ias15_step_try(struct reb_simulation* r, struct reb_in
              }else{
                  dt_new = dt_done/safety_factor; // by default, increase timestep a little
              }
@@ -773,7 +1094,7 @@ index 8039059..18c3d94 100644
              r->dt = dt_new;
              if (r->dt_last_done!=0.){       // Do not predict next e/b values if this is the first time step.
                  double ratio = r->dt/r->dt_last_done;
-@@ -961,8 +1362,8 @@ static void copybuffers(const struct reb_dpconst7 _a, const struct reb_dpconst7
+@@ -961,8 +1450,8 @@ static void copybuffers(const struct reb_dpconst7 _a, const struct reb_dpconst7
  void reb_integrator_ias15_step(struct reb_simulation* r, void* state){
      r->gravity_ignore_terms = REB_GRAVITY_IGNORE_TERMS_NONE;
      if (r->N){
@@ -785,24 +1106,25 @@ index 8039059..18c3d94 100644
          r->t += r->dt;
          r->dt_last_done = r->dt;
 diff --git a/src/integrator_ias15.h b/src/integrator_ias15.h
-index fce0e15..15587c1 100644
+index fce0e15..449f351 100644
 --- a/src/integrator_ias15.h
 +++ b/src/integrator_ias15.h
-@@ -31,7 +31,8 @@ struct reb_integrator_ias15_state {
+@@ -31,7 +31,9 @@ struct reb_integrator_ias15_state {
      X(Y, 0, INDIVIDUAL)     /* fractional error is calculated separately for each particle              */ \
      X(Y, 1, GLOBAL)         /* fractional error is calculated globally (was default until 01/2024)      */ \
      X(Y, 2, PRS23)          /* Pham, Rein & Spiegel (2023) timestep criterion (default since 01/2024)   */ \
 -    X(Y, 3, AARSETH85)       /* Aarseth (1985) timestep criterion                                        */
 +    X(Y, 3, AARSETH85)      /* Aarseth (1985) timestep criterion                                        */ \
-+    X(Y, 4, PAIRWISE)       /* Mutual-gravity pairwise PRS23 + 0.25*A85 zero-crossing rescue (opt-in)   */
++    X(Y, 4, PAIRWISE)       /* Mutual-gravity pairwise PRS23 + 0.25*A85 zero-crossing rescue (opt-in)   */ \
++    X(Y, 5, RELPRS)         /* PRS23 on pairwise relative accelerations (Pham et al. 2024, Section 5)   */
      enum {
          REB_GENERATE_ENUM(REB_IAS15_ADAPTIVEMODE)
      } adaptive_mode;                    // Determines how the timestep is chosen
-@@ -51,6 +52,11 @@ struct reb_integrator_ias15_state {
+@@ -51,6 +53,11 @@ struct reb_integrator_ias15_state {
      double* REB_RESTRICT e;
      double* REB_RESTRICT br;              // Used for resetting the b coefficients if a timestep gets rejected
      double* REB_RESTRICT er;              // Same for e coefficients
-+    // Non-serialized scratch storage for PAIRWISE criterion (appended to preserve struct ABI)
++    // Non-serialized scratch storage for PAIRWISE and RELPRS criteria (appended to preserve struct ABI)
 +    size_t pair_buf_N;
 +    double* REB_RESTRICT pair_buf;
 +    size_t last_pair_i;

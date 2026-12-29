@@ -1,0 +1,45 @@
+--- 
++++ 
+@@ -499,18 +499,6 @@
+     }
+ }
+ 
+-static inline double ias15_pair_r2_fast(
+-    double v2i, double a2i,
+-    const struct ias15_pair_meta* meta, const struct ias15_prefilter* pf)
+-{
+-    // Exact Cauchy-Schwarz bound: ||v_j - v_i||^2 <= 2*(||v_i||^2 + max_j ||v_j||^2) (no sqrt).
+-    double r2_fast = pf->k_v * (2.0 * (v2i + meta->max_v2))
+-                   + pf->k_a * (2.0 * (a2i + meta->max_a2))
+-                   + pf->pad;
+-    if (pf->r2_cap_max > r2_fast) r2_fast = pf->r2_cap_max;
+-    return r2_fast;
+-}
+-
+ static inline int ias15_pair_prefilter_detail_skip(
+     double r2, double vxi, double vyi, double vzi, double axi, double ayi, double azi, double gmi,
+     double vxj, double vyj, double vzj, double axj, double ayj, double azj, double gmj,
+@@ -635,15 +623,11 @@
+         const double vxi = vx[i], vyi = vy[i], vzi = vz[i];
+         const double axi = ax[i], ayi = ay[i], azi = az[i];
+         const double gmi = gm[i];
+-        const double v2i = vxi*vxi + vyi*vyi + vzi*vzi;
+-        const double a2i = axi*axi + ayi*ayi + azi*azi;
+-        double r2_fast = pf.enabled ? ias15_pair_r2_fast(v2i, a2i, &meta, &pf) : INFINITY;
+         for (size_t j = i + 1; j < N; j++){
+             if (map && mi >= N_active && map[j] >= N_active) continue;
+             if (pf.enabled){
+                 const double dx = px[j] - pxi, dy = py[j] - pyi, dz = pz[j] - pzi;
+                 const double r2 = dx*dx + dy*dy + dz*dz + eps2;
+-                if (r2 > r2_fast) continue;
+                 if (ias15_pair_prefilter_detail_skip(
+                         r2, vxi, vyi, vzi, axi, ayi, azi, gmi,
+                         vx[j], vy[j], vz[j], ax[j], ay[j], az[j], gm[j],
+@@ -656,7 +640,6 @@
+                             ax, ay, az, gm, eps2, &min, &best_i, &best_j);
+             if (min < prev_min){
+                 ias15_update_prefilter_bounds(min, eps2, &meta, &pf);
+-                r2_fast = pf.enabled ? ias15_pair_r2_fast(v2i, a2i, &meta, &pf) : INFINITY;
+             }
+         }
+     }

@@ -1,0 +1,11 @@
+Original build before adapting the reference include path for this archive.
+rebound_sha=a54221fdcbacf741433a2ed78d83d36089788f6e
+ias15_source_sha256_git=a2bf3d7e658f69082398b5bf258bd4dcdba73e4b77bce34978a1a72a57a295f3
+ias15_source_sha256_build=a2bf3d7e658f69082398b5bf258bd4dcdba73e4b77bce34978a1a72a57a295f3
+Apple clang version 16.0.0 (clang-1600.0.26.6)
+arm64
+3bd247372a756c04a5d933bfc850650a1564d9049cd6479845c1da26173fd1ff  src/driver.c
+33a460ef1e1f3da3bffa644593d760578111258f4011a7c600d0540259446a8b  src/refs.cpp
+888b8bae7ba7514fc5b3ee9f9fef52c6d3dc47856f87d29d2fc19871708b257d  catalog.json
+db3c8cc9966c5516f9bdceeda49fbef04731d7c8e152b6ecce0c374451fa51eb  SOURCES.md
+be460e0467f7fc4f42093002a03348aaee5a2d83976ab7fd9f436a3b2a39fb13  ../session5_diagnostics/src/reference.cpp
