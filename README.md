@@ -14,7 +14,7 @@ Triples: seed `2026122901`, ten inner periods, relative position error above 1e-
 
 The direct rule's extra steps have two causes: weak pairs in the disk, and the use of total relative motion in the Plummer sphere (note, 4.11). `PAIRWISE`'s single-particle check alone takes about as few steps, so these tests do not show that the pair estimate is needed.
 
-Repeated weak encounters can give a small orbital tilt the wrong magnitude even when total angular momentum is conserved to nearly machine precision. In [96 matched runs](note.html#matched-modes), PAIRWISE had lower median absolute transfer error than PRS23 at three of four mass scales. At the fourth it did worse (3.08% versus 1.27%, with GLOBAL at 1.86%). RELPRS was not tested there.
+Repeated weak encounters can give a small orbital tilt the wrong magnitude even when total angular momentum is conserved to nearly machine precision. In [96 matched runs](https://dsspiegel.github.io/ias15-freefall/note.html#matched-modes), PAIRWISE had lower median absolute transfer error than PRS23 at three of four mass scales. At the fourth it did worse (3.08% versus 1.27%, with GLOBAL at 1.86%). RELPRS was not tested there.
 
 - **Live interactive overview:** https://dsspiegel.github.io/ias15-freefall/
 - **Technical note & derivations (KaTeX, print-ready):** https://dsspiegel.github.io/ias15-freefall/note.html
