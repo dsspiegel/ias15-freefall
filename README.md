@@ -1,8 +1,8 @@
 # `ias15-freefall`
 
-Revisiting pairwise timesteps in REBOUND's IAS15 integrator: interactive overview, technical note, and two stacked patches.
+A star’s shared pull can hide a tight binary’s orbit from IAS15’s default timestep rule, `PRS23`. For few-body hierarchies, `RELPRS` — our implementation of the [2024 §5 suggestion](https://arxiv.org/abs/2401.02849) to apply PRS23 to relative motion — already cut misses from 113 to four in 1,000 synthetic triples and passed all 280 short Solar System tests.
 
-Section 5 of [Pham, Rein & Spiegel (2024)](https://arxiv.org/abs/2401.02849) suggested taking the shortest timescale among particle pairs, so that a star's pull does not mask the motion of a tight binary. This project tested a direct implementation of that suggestion (`RELPRS`, our reading of it, not code from the paper) against a modified rule, `PAIRWISE`:
+The cost of leaving that check on matters when no tight binary sets the pace. `RELPRS` checks every eligible pair because even distant bodies can have nearly equal total accelerations, and weak flybys can force short steps on everyone. `PAIRWISE` uses mutual gravity to screen distant pairs conservatively and relax weak encounters. It matched the short binary miss counts while reducing [median overhead](https://dsspiegel.github.io/ias15-freefall/note.html#mixed-timing) from +24.07% to +1.77% across 15 baseline systems on one Apple M2. Both modes are opt-in.
 
 | Rule at ε = 1e-9 | Triples above threshold | Triple force evaluations | Disk steps | Plummer steps |
 |---|---:|---:|---:|---:|
