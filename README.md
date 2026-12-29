@@ -1,59 +1,51 @@
-# `ias15-freefall`
+# Resolving tight binaries with IAS15
 
-A star’s shared pull can hide a tight binary’s orbit from IAS15’s default timestep rule, `PRS23`. For few-body hierarchies, `RELPRS` — our implementation of the [2024 §5 suggestion](https://arxiv.org/abs/2401.02849) to apply PRS23 to relative motion — already cut misses from 113 to four in 1,000 synthetic triples and passed all 280 short Solar System tests.
+A star’s pull on both members of a binary can hide their relative motion from IAS15. REBOUND calls its default timestep criterion `PRS23`, after [Pham, Rein & Spiegel (2024)](https://arxiv.org/abs/2401.02849). Our `RELPRS` mode implements their §5 suggestion to apply PRS23 to relative motion for each eligible pair. `PAIRWISE` uses the pair’s mutual gravity to screen distant pairs and allow longer steps for weak encounters. Both are opt-in.
 
-The cost of leaving that check on matters when no tight binary sets the pace. `RELPRS` checks every eligible pair because even distant bodies can have nearly equal total accelerations, and weak flybys can force short steps on everyone. `PAIRWISE` uses mutual gravity to screen distant pairs conservatively and relax weak encounters. It matched the short binary miss counts while reducing [median overhead](https://dsspiegel.github.io/ias15-freefall/note.html#mixed-timing) from +24.07% to +1.77% across 15 baseline systems on one Apple M2. Both modes are opt-in.
+[Interactive overview](https://dsspiegel.github.io/ias15-freefall/) · [Technical note](https://dsspiegel.github.io/ias15-freefall/note.html) · [Data and drivers](validation/README.md)
 
-| Rule at ε = 1e-9 | Triples above threshold | Triple force evaluations | Disk steps | Plummer steps |
+| Rule at ε = 10⁻⁹ | Triple misses | Triple force calls | Disk steps | Plummer steps |
 |---|---:|---:|---:|---:|
-| `PRS23` (2024 default) | 113/1,000 | 12.49 M | 177 | 87 |
-| `PRS23` on relative motion (`RELPRS`) | 4/1,000 | 15.04 M | 234 | 221 |
-| `PAIRWISE` (proposed) | 4/1,000 | 15.03 M | 184 | 87 |
+| `PRS23` | 113/1,000 | 12.49 M | 177 | 87 |
+| `RELPRS` | 4/1,000 | 15.04 M | 234 | 221 |
+| `PAIRWISE` | 4/1,000 | 15.03 M | 184 | 87 |
 
-The table uses the earlier RELPRS prototype. Triples: seed `2026122901`, ten inner periods, relative position error above 1e-4 against converged Taylor-series references; force evaluations are totals. Steps: medians over five starts at N = 200, for 30 disk time units and 0.3 Plummer time units. These short runs do not measure wall-clock speed or show better accuracy. [Section 4.9 of the note](https://dsspiegel.github.io/ias15-freefall/note.html#simpler-rules) covers other rules, some of which take fewer steps.
+We used the original ensemble (seed `2026122801`) to choose pull-ratio bins. The table shows the fresh ensemble (seed `2026122901`), an out-of-sample check. Each synthetic triple ran for ten inner periods. A miss means the separation-vector error exceeded 10⁻⁴ of the reference separation against a converged Taylor-series solution. Force calls are totals. These are stress tests. On the [original ensemble (§4.2)](https://dsspiegel.github.io/ias15-freefall/note.html#fresh-seed), RELPRS missed two and PAIRWISE four.
 
-The direct rule's extra steps have two causes: weak pairs in the disk, and the use of total relative motion in the Plummer sphere ([§4.11](https://dsspiegel.github.io/ias15-freefall/note.html#step-cost)). `PAIRWISE`'s single-particle check alone takes about as few steps, so these tests do not show that the pair estimate is needed.
+Step counts are medians over five starts per 200-body system, covering 30 disk time units and 0.3 Plummer time units. [Other rules (§4.3)](https://dsspiegel.github.io/ias15-freefall/note.html#simpler-rules) took fewer steps. Weak pairs in the disk and the use of total relative motion in the sphere explain most of [RELPRS’s extra steps (§4.5)](https://dsspiegel.github.io/ias15-freefall/note.html#step-cost). The individual check alone usually matched PAIRWISE. Step counts alone establish neither speed nor accuracy.
 
-**[Solar System models](https://dsspiegel.github.io/ias15-freefall/note.html#real-systems).** Both modes passed 280 starts on 14 point-mass models over 20 inner orbits from outer perihelion. PRS23 missed on four systems, including 20/20 Moshup starts (18 falsely unbound). Over 300 orbits, 26 pair-mode misses disappeared in double-double replay of the same steps. [Catalog, runs and references](validation/real_systems/).
+**[Solar System models (§4.1)](https://dsspiegel.github.io/ias15-freefall/note.html#real-systems).** Both pair modes passed all 280 starts on 14 point-mass models over 20 inner periods from outer perihelion. PRS23 missed on four models, including all 20 starts on Moshup–Squannit (1999 KW4), with 18 false unbindings. At 300 orbits the pair modes missed 26 of 200 runs. Double-double replay of the same steps reduced those errors below 1.1 × 10⁻¹¹, consistent with accumulated roundoff. Separately, PAIRWISE missed 47 of 80 starts on [four synthetic Didymos analogues (§4.7)](https://dsspiegel.github.io/ias15-freefall/note.html#long-binaries). RELPRS was not tested on those analogues. [Catalog and runs](validation/real_systems/)
 
-**[Direct timing](https://dsspiegel.github.io/ias15-freefall/note.html#mixed-timing).** Relative to PRS23, median overhead on 15 baseline systems was +24.07% for hoisted RELPRS and +1.77% for PAIRWISE. RELPRS was faster on the two smallest disks. With an embedded binary it took 1.4–4.3% longer than PAIRWISE. All four mixed systems missed with PRS23. Two binaries were adjusted after pilots passed. Pair-mode errors below 1e-8 are unresolved. [All 665 trials on one Apple M2](validation/mixed_timing/).
+**[Direct timing (§4.4)](https://dsspiegel.github.io/ias15-freefall/note.html#mixed-timing).** Median overhead relative to PRS23 on 15 baseline systems was +24.07% for RELPRS and +1.77% for PAIRWISE. Baseline timings lack matched accuracy checks. RELPRS was faster on the two smallest disks. With an embedded binary it took 1.4–4.3% longer than PAIRWISE. PRS23 missed in all four mixed systems. We adjusted two binaries after pilots passed under PRS23. Differences in pair-mode errors below 10⁻⁸ are unresolved. [All 665 trials on one Apple M2](validation/mixed_timing/)
 
-Repeated weak encounters can give a small orbital tilt the wrong magnitude even when total angular momentum is conserved to nearly machine precision. In [96 matched runs](https://dsspiegel.github.io/ias15-freefall/note.html#matched-modes), PAIRWISE had lower median absolute transfer error than PRS23 at three of four mass scales. At the fourth it did worse (3.08% versus 1.27%, with GLOBAL at 1.86%). RELPRS was not tested there.
+**[Repeated weak encounters (§4.6)](https://dsspiegel.github.io/ias15-freefall/note.html#matched-modes).** RELPRS was not tested. In 96 matched runs, total angular momentum stayed nearly constant even when the orbital tilt was wrong. PAIRWISE had lower median absolute transfer error than PRS23 at three of four mass scales. At the fourth it did worse (3.08% versus 1.27%, with the 2015 GLOBAL rule at 1.86%).
 
-- **Live interactive overview:** https://dsspiegel.github.io/ias15-freefall/
-- **Technical note & derivations (KaTeX, print-ready):** https://dsspiegel.github.io/ias15-freefall/note.html
-
-## AI Disclosure
+## AI disclosure
 
 **This is heavily AI-assisted work, directed by Dave Spiegel. AI agents working mainly through Antigravity, Claude Code, and Codex produced the derivations, code, experiments, analysis, figures and text.** No person has independently reproduced the results, and agreement among AI tools is not independent confirmation.
 
 ## Contents
 
-- `index.html`: interactive overview. It opens with the comparison above. Its two external files are the recovery heatmap in `validation/global_recovery/` and the angular momentum figure in `validation/weak_torque/`.
-  1. Uniform-acceleration sweep comparing `GLOBAL` (2015), `PRS23` (2024 default), `PAIRWISE` (PR 2) and a fixed Δt (P/200) comparison across $a_{\mathrm{ext}} \in \{0\} \cup [10^{-2}, 10^8]$ at $e = 0$ and $e = 0.7$, with binding diagnostics; plus a Didymos-like binary (a = 2.38 km, e = 0.5; 2× the nominal separation), a $10^{-14}\,M_\odot$ icy binary, and 1,000 synthetic hierarchical triples measured against converged references. Also the pull-ratio table (fresh seed), the tolerance-sweep chart, a heatmap of attempts to rescue stalled `GLOBAL` runs, and a test of angular momentum transfer in repeated weak encounters.
-  2. Models of 14 observed Solar System hierarchies, timing comparisons for both modes on 15 baseline and four mixed systems, the acceleration-ratio ruler and key equations.
-  3. The two-patch stack (PR 1 bug fixes and hygiene, then PR 2 opt-in `PAIRWISE` and `RELPRS`), with a synthetic 2D pre-filter demo and an analytical `e = 1/9` (`49/18`) check.
-  4. Regime matrix, limitations and open questions.
-- `note.html`: the conservative screen ($r_s^2 \ge 10\,\tau_{\min}^2 v^2 + \tau_{\min}^4 a^2$ with $r_s=\sqrt{r^2+b^2}>0$, softening $b$, $q_s=r/r_s$ and current minimum squared timescale $\tau_{\min}^2$). For $b>0$ also require $3r_s^3\ge\tau_{\min}^2\mu$. The pair rule uses $S=\max(1,\|\mathbf a\|r_s^2/\mu)$ and $\tau_{\rm pair}^2=S^{2/7}\min(B,C)$. The note derives the $49/18$ apsidal bound for the $0.25\,\tau_{\rm A85}^2$ floor, covers validation and Figs. 4–7, compares alternative rules (§4.9), GLOBAL retries (§4.10), step costs (§4.11) and repeated encounters (§4.12), and reports [Solar System models (§4.13)](https://dsspiegel.github.io/ias15-freefall/note.html#real-systems) and [direct timings (§4.14)](https://dsspiegel.github.io/ias15-freefall/note.html#mixed-timing).
-- `patches/pr1_hygiene.patch`: diff `b162b14..1b36f3f` (405 diff lines; `+87` net LOC in `src/`).
-- `patches/pr2_pairwise.patch`: diff `1b36f3f..03e0f9a` (1,138 lines). Source +540/−40 (net +500), tests +363/−54. Choose `pairwise` (4) or `relprs` (5). PRS23 remains the default. The mode-selection guidance and hoisted RELPRS add 93 net source lines over `79cf263`. [Implementation and regression checks](https://dsspiegel.github.io/ias15-freefall/note.html#implementation).
-- `validation/`: benchmark drivers and saved results. [`validation/README.md`](validation/README.md) lists what is archived and what is not.
+- [`index.html`](index.html) follows the uniform-field sweep, triples and Solar System models through costs, weak encounters, retries, patches, regime tests and open questions.
+- [`note.html`](note.html) gives the physics, implementation, derivations, validation by study, limitations, AI disclosure and earlier timings in Appendix A.
+- [`patches/pr1_hygiene.patch`](patches/pr1_hygiene.patch) contains four standalone IAS15 fixes.
+- [`patches/pr2_pairwise.patch`](patches/pr2_pairwise.patch) adds `pairwise` (4) and `relprs` (5) on top of PR 1.
+- [`validation/`](validation/README.md) lists drivers, saved results, reproduction instructions and gaps in the archive.
 
 ## What was measured where
 
-The change from `a54221f` to `03e0f9a` touches only comments and the mode-selection docstring. The recorded comparison found byte-identical machine code in `integrator_ias15.o`, so the earlier benchmarks and unit-test results carry over. The 15 IAS15 validation tests passed on `03e0f9a`. The full suite was run on `a54221f`.
+PR 1 spans `b162b14..1b36f3f` (405 diff lines, +87 net source lines). PR 2 spans `1b36f3f..03e0f9a` (1,138 diff lines, +540/−40 source lines and +363/−54 test lines). Of PR 2’s 500 net source lines, about 410 implement PAIRWISE and 90 implement RELPRS. The latter change, including guidance, adds 93 net source lines over `79cf263`. See [implementation and regression checks](https://dsspiegel.github.io/ias15-freefall/note.html#implementation) and [build comparisons (§4)](https://dsspiegel.github.io/ias15-freefall/note.html#validation).
 
-- **`a54221f`:** Solar System models and serial timing tests. The recorded checks passed 923/924 unit tests (only `test_horizons` errored on SSL) and 5/5 oracle sections. PRS23 and PAIRWISE matched `79cf263` bitwise on the fresh ensemble (seed 2026122901) in both frames and the external-field and core suites (data rows).
-- **`79cf263`:** the tolerance sweep, the 1,000 triples against converged references, the binding diagnostics, Plot 7, the comparison of timestep rules, the `GLOBAL` recovery study, the step-cost breakdown, and the weak-torque test. The last two also ran experimental rules that are not in the patches; they are labelled as such.
-- **`e7a07da`:** the `a_ext` sweep, core suite, timings and Plots 4–6. The earlier stack at `79cf263` differs from it only by restoring upstream's zeroing of the compensated-summation buffers on growth. The `a_ext` sweep, core suite and the original 1,000-triple run give identical results on `79cf263`. Timings and Plots 4–6 have not been rerun on `79cf263`.
+- **`03e0f9a`** changes only comments and the mode-selection docstring from `a54221f`. The recorded comparison found byte-identical machine code in `integrator_ias15.o`. All 15 IAS15 validation tests passed on the published patch.
+- **`a54221f`** produced the Solar System and serial timing results. Recorded checks passed 923/924 unit tests (only `test_horizons` errored on SSL) and 5/5 oracle sections. PRS23 and PAIRWISE matched `79cf263` bitwise on the fresh ensemble in both frames and on the external-field and stress-test data rows.
+- **`79cf263`** underlies both triple ensembles, the rule comparison, tolerance sweep, binding checks, GLOBAL retries, step costs, weak encounters, 300-orbit analogues and Plot 7. The rule and step-count comparisons used RELPRS added to this build. Experimental settings are absent from the patches.
+- **`e7a07da`** produced the uniform-field sweep, physical stress tests, earlier timings and Figs. 4–6. Restoring upstream zeroing of compensated-summation buffers on growth gave `79cf263`. The sweep, stress tests and original triple sample gave identical data rows on rerun. The earlier timings and Figs. 4–6 were not rerun on `79cf263`.
 
 Initial conditions are fixed or come from fixed seeds. Timing, wall limits and floating-point step sequences can depend on the platform.
 
-The older triple sample (`seed = 2026122801`), also used in the recovery study, has informed later work, so it is not an unseen holdout. The comparison above uses `seed = 2026122901`.
-
 ## Viewing locally
 
-Serve this directory with any static HTTP server:
+Run the following command in this directory and open [the overview](http://localhost:8000/).
 
 ```bash
 python3 -m http.server 8000

@@ -367,8 +367,8 @@
       <a class="back-link" href="index.html">← Overview</a><a class="back-link" href="#contents">Contents</a>
     </div>
     <div class="topbar-actions">
-      <a class="top-btn" href="patches/pr1_hygiene.patch">PR 1 Patch</a>
-      <a class="top-btn" href="patches/pr2_pairwise.patch">PR 2 Patch</a>
+      <a class="top-btn" href="patches/pr1_hygiene.patch">PR 1 patch</a>
+      <a class="top-btn" href="patches/pr2_pairwise.patch">PR 2 patch</a>
       <button type="button" class="top-btn" onclick="window.print()">Print / Save PDF</button>
     </div>
   </div>
@@ -377,13 +377,16 @@
 <main class="memo">
 
   <div class="memo-header">
-    <div class="memo-kicker">REBOUND IAS15 · PR 2 03e0f9a · PAIRWISE and RELPRS</div>
+    <div class="memo-kicker">REBOUND · IAS15 technical note</div>
     <h1>Resolving tight binaries with IAS15</h1>
     <p class="memo-abstract">
-      A strong shared acceleration can hide a tight binary’s motion from IAS15’s default rule, PRS23. At $\varepsilon=10^{-9}$, 113 of <a href="#fresh-seed">1,000 synthetic triples</a> exceeded $10^{-4}$ relative separation-vector error after ten orbits. Applying PRS23 to relative motion (<a href="#prior-work">the 2024 §5 suggestion</a>, RELPRS) reduced that count to four. PAIRWISE also missed four, with two in common. Both passed all 280 starts over 20 orbits from perihelion in <a href="#real-systems">14 Solar System models</a>. PRS23 missed on four models and falsely unbound Moshup–Squannit in 18 of 20 starts.
+      A star’s pull on both members of a binary can hide their relative motion from IAS15. REBOUND calls its default timestep criterion <strong>PRS23</strong> after Pham, Rein &amp; Spiegel (2024). <strong>RELPRS</strong> applies PRS23 to each eligible pair’s relative motion, as <a href="#prior-work">§5 of that paper suggests</a>. <strong>PAIRWISE</strong> uses mutual gravity to estimate the pair timescale, screen distant pairs and allow longer steps for weak encounters. Both modes are opt-in.
     </p>
     <p class="memo-abstract">
-      RELPRS is simpler for few-body hierarchies and took only 1.4–4.3% longer than PAIRWISE when an embedded binary set the pace. Elsewhere its unscreened pair checks and short steps for weak encounters can be costly. Distance alone cannot exclude nearly cancelling total accelerations. PAIRWISE uses the mutual gravity scale $\mu/r_s^2$ to <a href="#derivation-prefilter">screen distant pairs</a> and relax weak encounters. On one Apple M2, <a href="#mixed-timing">median overhead</a> across 15 baseline systems fell from +24.07% to +1.77% relative to PRS23. In <a href="#matched-modes">repeated encounters</a>, GLOBAL, PRS23 and PAIRWISE each sometimes misjudged a small orbital tilt despite conserving total angular momentum to roundoff. PRS23 remains the default.
+      At $\varepsilon=10^{-9}$, PRS23 missed 113 of <a href="#fresh-seed">1,000 synthetic triples</a> after ten inner orbits. A miss means the separation-vector error exceeded $10^{-4}$ of the reference separation. RELPRS and PAIRWISE each missed four, with two in common. Both passed all 280 starts over 20 orbits from outer perihelion in <a href="#real-systems">14 Solar System models</a>. PRS23 missed on four models and falsely unbound Moshup–Squannit (1999 KW4) in 18 of 20 starts.
+    </p>
+    <p class="memo-abstract">
+      On one Apple M2, <a href="#mixed-timing">median overhead</a> relative to PRS23 across 15 baseline systems was +24.07% for RELPRS and +1.77% for PAIRWISE. Baseline timings lack matched accuracy checks. In four mixed systems where a binary set the pace, RELPRS took 1.4–4.3% longer than PAIRWISE. We adjusted two binaries after pilots passed under PRS23. In <a href="#matched-modes">repeated weak encounters</a>, the 2015 rule (GLOBAL), PRS23 and PAIRWISE each sometimes misjudged a small orbital tilt despite conserving total angular momentum to roundoff. RELPRS was not tested there.
     </p>
     <p class="memo-abstract">
       <strong>This is heavily AI-assisted work.</strong> AI tools produced the derivations, code, experiments and text. No person has independently reproduced the results. <a href="#authorship">AI disclosure →</a>
@@ -397,25 +400,34 @@
       <a href="#derivation-prefilter">3.1 · Rejecting irrelevant pairs</a><a href="#derivation-a85">3.2 · Keplerian bound and zero crossings</a>
     </div>
     <div><strong>Comparing the rules</strong>
-      <a href="#original-ensemble">4.4 · Original 1,000 triples</a><a href="#fresh-seed">4.8 · Fresh 1,000 triples</a>
-      <a href="#simpler-rules">4.9 · Pairwise and other published rules</a>
-      <a href="#step-cost">4.11 · What costs extra steps?</a><a href="#weak-torque">4.12 · Weak encounters and orbital tilt</a><a href="#long-binaries">300-orbit analogues and replay</a>
-      <a href="#real-systems">4.13 · Solar System binaries</a><a href="#mixed-timing">4.14 · Timings and mixed systems</a>
+      <a href="#validation">4 · What was measured where</a>
+      <a href="#real-systems">4.1 · Solar System binaries</a>
+      <a href="#fresh-seed">4.2 · Fresh ensemble of 1,000 triples</a>
+      <a href="#simpler-rules">4.3 · RELPRS and other published rules</a>
+      <a href="#mixed-timing">4.4 · Timings and mixed systems</a>
+      <a href="#step-cost">4.5 · Why RELPRS takes more steps</a>
+      <a href="#weak-torque">4.6 · Weak encounters and orbital tilt</a>
+      <a href="#long-binaries">4.7 · 300-orbit analogues and replay</a>
     </div>
     <div><strong>Validation and diagnostics</strong>
-      <a href="#validation">4.1 · Test suites</a><a href="#timing">4.2 · Wall-clock measurements</a>
-      <a href="#core-suite">4.3 · Stress tests</a><a href="#eps-sweep">4.5 · Tolerance sweep</a>
-      <a href="#original-benchmarks">4.6 · Published benchmarks and roundoff</a><a href="#binding">4.7 · Binding checks</a><a href="#global-recovery">4.10 · Retrying GLOBAL stalls</a>
+      <a href="#original-ensemble">4.8 · Original ensemble of 1,000 triples</a>
+      <a href="#eps-sweep">4.9 · Tolerance dependence</a>
+      <a href="#global-recovery">4.10 · Retrying stalled GLOBAL runs</a>
+      <a href="#binding">4.11 · Binding energy checks</a>
+      <a href="#core-suite">4.12 · Physical stress tests</a>
+      <a href="#original-benchmarks">4.13 · Figs. 4–7 and roundoff</a>
+      <a href="#test-suites">4.14 · Automated test suites</a>
     </div>
     <div><strong>Review and reproduction</strong>
       <a href="#limitations">5 · Limitations and open questions</a><a href="#authorship">6 · AI disclosure</a>
+      <a href="#timing">Appendix A · Earlier timings</a>
       <a href="https://github.com/dsspiegel/ias15-freefall/tree/main/validation">Data and drivers on GitHub</a>
       <a href="index.html#notes-questions">Patches and discussion</a>
     </div>
   </nav>
 
   <!-- SECTION 1 -->
-  <h2 id="diagnosis">1. Problem Diagnosis</h2>
+  <h2 id="diagnosis">1. Common acceleration and the IAS15 timestep</h2>
   <p>
     Pham, Rein &amp; Spiegel (2024) replaced IAS15's original 9th-derivative error estimator (<code>GLOBAL</code>, Rein &amp; Spiegel 2015)
     with the lower-order criterion <code>PRS23</code>,
@@ -428,7 +440,7 @@
   <p>
     However, placing each particle's <em>total</em> inertial acceleration $\|\mathbf{y}_i^{(2)}\| = \|\mathbf{a}_{\mathrm{int},i} + \mathbf{a}_{\mathrm{ext}}\|$
     in the numerator creates two complementary <strong>physical-conditioning</strong> failures that can arise when a bound binary falls through a stronger external field
-    (for instance, a heliocentric asteroid binary such as Didymos–Dimorphos or a wide icy binary, where $a_{\mathrm{ext}}/a_{\mathrm{bin}} = 3^{-2/3}(r/r_{\mathrm{Hill}})^2(M_\star/m)^{1/3} \gg 1$, with $a_{\mathrm{bin}} = Gm/r^2$ the mutual relative acceleration and $m$ the total binary mass):
+    (for instance, a heliocentric asteroid binary such as the Didymos–Dimorphos system or a wide icy binary, where $a_{\mathrm{ext}}/a_{\mathrm{bin}} = 3^{-2/3}(r/r_{\mathrm{Hill}})^2(M_\star/m)^{1/3} \gg 1$, with $a_{\mathrm{bin}} = Gm/r^2$ the mutual relative acceleration and $m$ the total binary mass):
   </p>
   <ol>
     <li>
@@ -436,7 +448,7 @@
       When a uniform or slowly varying external acceleration satisfies $a_{\mathrm{ext}} \gg a_{\mathrm{int}}$ while the higher derivatives remain governed by the internal binary motion ($\|\mathbf{y}^{(3)}\| \sim \omega a_{\mathrm{int}}$, $\|\mathbf{y}^{(4)}\| \sim \omega^2 a_{\mathrm{int}}$),
       the denominator is dominated by $a_{\mathrm{ext}} \omega^2 a_{\mathrm{int}}$ while the numerator scales as $a_{\mathrm{ext}}^2$, inflating
       $$\tau_{\mathrm{PRS23}} \sim \omega^{-1}\sqrt{\frac{2 a_{\mathrm{ext}}}{a_{\mathrm{int}}}}.$$
-      In our uniform-field sweep (equal masses, $G = M = a = 1$, 10 orbits, $\varepsilon = 10^{-9}$), the relative position error $\|\Delta\mathbf{r}_{\mathrm{rel}}\| / r_0$ is $74.1$ at $a_{\mathrm{ext}} = 10^3$ for $e = 0$; for $e = 0.7$ it is $1.78$ at $10^3$ and $1{,}249$ at $10^4$. The per-body internal acceleration in these units is $0.5$ at $r = 1$ and $5.56$ at $e = 0.7$ pericenter. A large position error does not by itself show that the binary came apart; §4.7 gives the energy check.
+      In our uniform-field sweep (equal masses, $G = M = a = 1$, 10 orbits, $\varepsilon = 10^{-9}$), the relative position error $\|\Delta\mathbf{r}_{\mathrm{rel}}\| / r_0$ is $74.1$ at $a_{\mathrm{ext}} = 10^3$ for $e = 0$; for $e = 0.7$ it is $1.78$ at $10^3$ and $1{,}249$ at $10^4$. The per-body internal acceleration in these units is $0.5$ at $r = 1$ and $5.56$ at $e = 0.7$ pericenter. A large position error does not by itself show that the binary came apart; §4.11 gives the energy check.
     </li>
     <li>
       <strong>Zero-acceleration crossing collapse ($\|\mathbf{y}_i^{(2)}\| \to 0$):</strong>
@@ -448,18 +460,18 @@
   </p>
   <p>
     On circular binaries dominated by a constant external field, the step therefore grows only as $a_{\mathrm{ext}}^{1/7}$,
-    so GLOBAL is more accurate than <code>PRS23</code> at $e = 0$ under large uniform $a_{\mathrm{ext}}$. At $\varepsilon = 10^{-9}$ it hits the step cap at 24 of 42 points for $e = 0.7$ and on 752 of 1,000 hierarchical triples, consistent with <code>b6</code> roundoff amplification.
+    so GLOBAL is more accurate than <code>PRS23</code> at $e = 0$ under large uniform $a_{\mathrm{ext}}$. At $\varepsilon = 10^{-9}$ it hits the step cap at 24 of 42 points for $e = 0.7$ and on 752 of 1,000 hierarchical triples in the original ensemble (seed 2026122801, used to choose pull-ratio bins), consistent with <code>b6</code> roundoff amplification.
   </p>
 
   <h3 id="prior-work">Earlier work</h3>
   <ul>
-    <li><strong><a href="https://arxiv.org/abs/2401.02849">Pham, Rein &amp; Spiegel (2024)</a>, Section 5</strong> already describes the timestep-inflation problem. In the Earth–Moon–Sun system the Sun accelerates the Moon about twice as strongly as the Earth does, so <code>PRS23</code>'s step is about twice as long as for the Earth–Moon pair alone. The paper suggests lowering $\varepsilon$, or computing $\tau_{\mathrm{PRS23}}$ for each particle pair and taking the minimum, and notes the added computational cost. <code>PAIRWISE</code> develops that second suggestion.</li>
+    <li><strong><a href="https://arxiv.org/abs/2401.02849">Pham, Rein &amp; Spiegel (2024)</a>, Section 5</strong> already describes the timestep-inflation problem. In the Earth–Moon–Sun system the Sun accelerates the Moon about twice as strongly as the Earth does, so <code>PRS23</code>'s step is about twice as long as for the Earth–Moon pair alone. The paper suggests lowering $\varepsilon$, or computing $\tau_{\mathrm{PRS23}}$ for each particle pair and taking the minimum. The authors note the extra cost. <code>RELPRS</code> implements that suggestion directly. <code>PAIRWISE</code> modifies it using mutual gravity.</li>
     <li><strong><a href="https://arxiv.org/abs/1910.06349">Grudi&cacute; &amp; Hopkins (2020)</a></strong> argue that acceleration-based timesteps violate the equivalence principle and fail where the acceleration vanishes, also using the Earth–Moon–Sun example. They propose a timescale from the tidal tensor, for a second-order integrator.</li>
     <li><strong>Pairwise free-fall and flyby timescales</strong> are used by <a href="https://arxiv.org/abs/1205.5668">Pelupessy, J&auml;nes &amp; Portegies Zwart (2012)</a>, <a href="https://arxiv.org/abs/1407.7105">J&auml;nes, Pelupessy &amp; Portegies Zwart (2014)</a> and <a href="https://arxiv.org/abs/2212.09745">Boekholt, Vaillant &amp; Correia (2022)</a>. These depend only on the pair's masses, separation and relative velocity, so a uniform external field does not change them.</li>
   </ul>
 
   <!-- SECTION 2 -->
-  <h2 id="implementation">2. Proposed Two-PR Implementation (<code>PR 1</code> + <code>PR 2</code>)</h2>
+  <h2 id="implementation">2. Implementation and revisions</h2>
     <div class="meta-strip">
       <span><strong>Date:</strong> December 26, 2026 (revised December 29)</span>
       <span><strong>REBOUND base:</strong> <code>main</code> (<code>b162b14</code>, v5.2.5)</span>
@@ -473,10 +485,9 @@
     Combined net diff across <code>src/</code> is $+587$ lines (<code>integrator_ias15.c</code> $+631/-52$, <code>integrator_ias15.h</code> $+9/-1$).
   </p>
 
-  <h3>PR 1 — Bug Fixes &amp; Hygiene (<code>1b36f3f</code>, +87 net LOC in <code>src/</code>)</h3>
+  <h3>PR 1 — Bug fixes and numerical safeguards (<code>1b36f3f</code>, +87 net LOC in <code>src/</code>)</h3>
   <p>
-    Why does PR 1 appear in a note about external accelerations? Four small, unrelated edge-case bugs turned up while auditing
-    <code>src/integrator_ias15.c</code>, so we split them into a standalone PR 1 (<code>+87</code> net <code>src/</code> LOC) to keep PR 2 focused.
+    The four fixes below can be reviewed and applied independently of the timestep changes in PR 2.
   </p>
   <ul>
     <li><strong>Force-free predictor–corrector spin:</strong> Force-free runs ($a = 0$ everywhere) evaluate <code>0/0 = NaN</code> in the predictor–corrector check, burning all 12 iterations every step and incrementing <code>iterations_max_exceeded</code> &rarr; explicit <code>has_nonfinite</code>/<code>has_nonzero</code> flags exit in 1 iteration without masking genuine <code>NaN</code>/<code>Inf</code>.</li>
@@ -489,12 +500,12 @@
   </p>
 
   <h3>PR 2 — Two opt-in modes (<code>03e0f9a</code>)</h3>
-  <p>Choose <code>relprs</code> (5) to compare relative motion directly or <code>pairwise</code> (4) to isolate mutual gravity. PRS23 stays the default. The patch includes mode-selection guidance. RELPRS computes endpoint acceleration, jerk times the step and snap times the squared step once per body, then differences them for eligible pairs. It excludes test–test pairs and falls back to PRS23 if there are no eligible pairs. The two passes below describe PAIRWISE only.</p>
-  <p>Commit <code>03e0f9a</code> changes only comments and the mode-selection docstring relative to <code>a54221f</code>. The recorded build comparison found byte-identical machine code in <code>integrator_ias15.o</code>, so the benchmark and unit-test results carry over. The 15 IAS15 validation tests also passed on <code>03e0f9a</code>. The full suite was run on <code>a54221f</code>.</p>
-  <p>Against PR 1, PR 2 adds 540 and removes 40 source lines (net +500), with +363/−54 test lines. Relative to <code>79cf263</code>, RELPRS and its documentation add 108 and remove 15 source lines (net +93), with +207/−6 test lines. The reported regression checks matched PAIRWISE and PRS23 bit for bit on all 1,000 triples in the fresh ensemble (seed 2026122901) in both frames. The external-acceleration and core-torture CSVs matched apart from the commit header. These checks cover the tested inputs.</p>
+  <p>Choose <code>relprs</code> (5) to compare relative motion directly or <code>pairwise</code> (4) to isolate mutual gravity. PRS23 stays the default. The patch includes mode-selection guidance. RELPRS computes endpoint acceleration, jerk (the first derivative of acceleration) times the step and snap (the second derivative) times the squared step once per body, then differences them for eligible pairs. It excludes test–test pairs and falls back to PRS23 if there are no eligible pairs. The two passes described here apply only to PAIRWISE.</p>
+  <p>Of PR 2’s roughly 500 net source lines, about 410 implement PAIRWISE and 90 implement RELPRS, including documentation. The <a href="#validation">build history in §4</a> connects the measurements to the published patch.</p>
+  <p>Against PR 1, PR 2 adds 540 and removes 40 source lines (net +500), with +363/−54 test lines. Relative to <code>79cf263</code>, RELPRS and its documentation add 108 and remove 15 source lines (net +93), with +207/−6 test lines. In the recorded comparison of <code>a54221f</code> with <code>79cf263</code>, each of PAIRWISE and PRS23 matched its own results bit for bit on all 1,000 triples in the fresh ensemble (seed 2026122901, the out-of-sample check) in the original frame and a frame moving with the binary. The external-acceleration and stress-test CSVs matched apart from the commit header. These checks cover the tested inputs.</p>
   <ul>
     <li><strong>API &amp; ABI:</strong> Adds <code>REB_IAS15_ADAPTIVEMODE_PAIRWISE</code> (4) and <code>REB_IAS15_ADAPTIVEMODE_RELPRS</code> (5) and appends non-serialized scratch fields (<code>pair_buf_N</code>, <code>pair_buf</code>, <code>last_pair_i</code>, <code>last_pair_j</code>) at the end of <code>struct reb_integrator_ias15_state</code>.</li>
-    <li><strong>Pass 1 ($O(N)$, lazy <code>y5</code>):</strong> Computes $\max(\tau_{\mathrm{PRS23}}^2,0.25\,\tau_{\mathrm{A85}}^2)$ with an actual-acceleration stale-<code>b</code> guard <code>(isnormal(a0i) || isnormal(ati))</code> and <code>sqrt(a)*sqrt(b)</code> scaling. Because $0.25\,\tau_{\mathrm{A85}}^2 \le 0.25(\sqrt{y_2}\sqrt{y_4} + y_3)/y_4$, crackle <code>y5</code> and its square root are evaluated only when that upper bound could exceed <code>PRS23</code>.</li>
+    <li><strong>Pass 1 ($O(N)$, lazy <code>y5</code>):</strong> Uses the Aarseth (1985) timescale, A85, to compute $\max(\tau_{\mathrm{PRS23}}^2,0.25\,\tau_{\mathrm{A85}}^2)$ with an actual-acceleration stale-<code>b</code> guard <code>(isnormal(a0i) || isnormal(ati))</code> and <code>sqrt(a)*sqrt(b)</code> scaling. Because $0.25\,\tau_{\mathrm{A85}}^2 \le 0.25(\sqrt{y_2}\sqrt{y_4} + y_3)/y_4$, crackle <code>y5</code> and its square root are evaluated only when that upper bound could exceed <code>PRS23</code>.</li>
     <li><strong>Pass 2 (direct gravity <code>BASIC</code>/<code>COMPENSATED</code>, $G &gt; 0$):</strong> Uses a preallocated $16N$ Structure-of-Arrays (SoA) buffer with warm-start <code>(last_pair_i, last_pair_j)</code>, direct relative endpoint differences (<code>-csx/-csv</code>), softened-core dynamical cap $3 r_s^3 / \mu$ followed by $S^{2/7}$ stretching (order in §3.1; pairs whose quantities are non-finite or non-normal are skipped), two-level conservative screening (§3.1), and clean OOM/overflow error propagation (<code>reb_simulation_error</code>, <code>REB_STATUS_GENERIC_ERROR</code>, restoring <code>x0/v0/a0</code> and aborting the step).</li>
   </ul>
   <p style="font-size:0.86rem;color:var(--ink-muted);">
@@ -504,7 +515,7 @@
   <!-- SECTION 3 -->
   <h2 id="derivations">3. Derivations</h2>
 
-  <h3 id="derivation-prefilter">3.1 Conservative Pairwise Rejection Bound ($r_s^2 \ge 10\,\tau_{\min}^2 v^2 + \tau_{\min}^4 a^2$, for $r_s &gt; 0$)</h3>
+  <h3 id="derivation-prefilter">3.1 Conservative pairwise rejection bound ($r_s^2 \ge 10\,\tau_{\min}^2 v^2 + \tau_{\min}^4 a^2$, for $r_s &gt; 0$)</h3>
   <p>
     For a pair of particles $(i, j)$ with effective gravitational parameter $\mu = G(m_i + m_j) &gt; 0$ and softening $b \ge 0$ such that $r_s &gt; 0$ (an inactive test particle with <code>testparticle_type = 0</code> contributes zero mass to $\mu$, and pairs of two inactive particles are not looped over), define the relative displacement, softened distance, relative velocity, and relative total acceleration:
   </p>
@@ -521,7 +532,7 @@
   $$B \equiv \tau_{\mathrm{raw}}^2 = \frac{2 r_s^2}{\|\mathbf{j}_1\|^2 + r_s \|\mathbf{s}_1\|}.$$
 
   <div class="lemma-box">
-    <div class="lemma-title">Conservative Rejection Inequality (<span style="text-transform:none;">$r_s &gt; 0$</span>)</div>
+    <div class="lemma-title">Conservative rejection inequality (<span style="text-transform:none;">$r_s &gt; 0$</span>)</div>
     <p><strong>Step 1 — Bound on $\|\mathbf{j}_1\|^2$:</strong> Since $\alpha\mathbf{d} = q_s^2 v_\parallel \hat{\mathbf{d}}$,</p>
     $$\|\mathbf{j}_1\|^2 = (1 - 3q_s^2)^2 v_\parallel^2 + v_\perp^2 \le 4 v_\parallel^2 + v_\perp^2 \le 4 v^2,$$
     <p>because $1 - 3q_s^2 \in [-2, 1]$ on $q_s^2 \in [0, 1]$.</p>
@@ -564,7 +575,7 @@
     <li><em>Check:</em> <code>test_pr2_oracle</code> compares the final minimum with unfiltered evaluation. At $10^{-13}$ relative tolerance it found 0 disagreements in 200 clusters and 0/100,000 near the rejection boundary. Individual skips are not instrumented, so a wrongly skipped pair that did not set the minimum would not show.</li>
   </ol>
 
-  <h3 id="derivation-a85">3.2 Keplerian Bound for $\max(\tau_{\mathrm{PRS23}}^2,0.25\,\tau_{\mathrm{A85}}^2)$ ($\tau_{\mathrm{A85}}^2 / \tau_{\mathrm{PRS23}}^2 \le 49/18$: Proved at Apsides, Checked Numerically Elsewhere)</h3>
+  <h3 id="derivation-a85">3.2 Keplerian bound for $\max(\tau_{\mathrm{PRS23}}^2,0.25\,\tau_{\mathrm{A85}}^2)$ ($\tau_{\mathrm{A85}}^2 / \tau_{\mathrm{PRS23}}^2 \le 49/18$: proved at apsides, checked numerically elsewhere)</h3>
   <p>
     To prevent <code>PRS23</code> from collapsing to zero when net acceleration crosses zero ($\|\mathbf{y}^{(2)}\| \to 0$), Pass 1 takes
     $\tau_1^2 = \max(\tau_{\mathrm{PRS23}}^2,\, c\,\tau_{\mathrm{A85}}^2)$ with $c = 0.25$ (corresponding to $0.5\,\tau_{\mathrm{A85}}$), where
@@ -583,7 +594,7 @@
   $$\mathbf{c} = g(C_r\mathbf{r} + C_v\mathbf{v}), \qquad C_r = 15u(2g - 3w + 7u^2), \qquad C_v = -8g + 9w - 45u^2.$$
 
   <div class="lemma-box">
-    <div class="lemma-title">Keplerian Apsidal Maximum (<span style="text-transform:none;">$R(\kappa) \le 49/18$</span>)</div>
+    <div class="lemma-title">Keplerian apsidal maximum (<span style="text-transform:none;">$R(\kappa) \le 49/18$</span>)</div>
     <p>
       <strong>No off-apsis crackle zeros on non-radial orbits:</strong> Because $\mathbf{r}$ and $\mathbf{v}$ are linearly independent whenever angular momentum $h \ne 0$, $\mathbf{c} = \mathbf{0}$ requires $C_r = C_v = 0$. If $u \ne 0$, then $C_r = 0 \implies 3w = 2g + 7u^2$, and substituting $9w = 6g + 21u^2$ into $C_v = 0$ yields $-(2g + 24u^2) = 0$, impossible for $g &gt; 0$.
     </p>
@@ -605,7 +616,7 @@
   </div>
 
   <div class="lemma-box caveat">
-    <div class="lemma-title">Analytic vs. Numerical Scope Caveat</div>
+    <div class="lemma-title">Scope of the analytical and numerical results</div>
     <p style="margin-bottom:0;">
       The closed-form proof above covers all Keplerian apsides ($u = 0$, $\kappa \in (0, 2)$) and radial $e = 1$ trajectories.
       Off-apsis elliptic points ($e \in (0, 1)$, $u \ne 0$) and hyperbolic trajectories ($e \in (1, 10^5]$, where $R &lt; 0.66$) were checked numerically on a dense $(e, \nu)$ grid rather than by closed-form algebra (that grid script is not archived; the check was repeated on a separate grid).
@@ -616,129 +627,251 @@
   </div>
 
   <!-- SECTION 4 -->
-  <h2 id="validation">4. Validation Summary</h2>
+  <h2 id="validation">4. Validation</h2>
   <p>In the threshold comparisons, a <strong>miss</strong> is a completed run with relative position error above $10^{-4}$. A <strong>capped</strong> run reached its step limit before the target epoch and has no final error score. A <strong>failure</strong> counts either outcome.</p>
-  <p>
-    Unless a subsection says otherwise, measurements were taken at <code>e7a07da</code>. The earlier stack ending at <code>79cf263</code> differs from it only by restoring upstream's zeroing of <code>csx</code>/<code>csv</code> when buffers grow. Rerunning the <em>a</em><sub>ext</sub> sweep, the core suite and the 1,000 triples on <code>79cf263</code> gives byte-identical data rows; the timings and Plots 4–6 were not rerun. Plot 7 was measured on <code>79cf263</code>.
-    Environment: Apple M2 ARM64, clang <code>-O3 -Wall -Wextra -Wpedantic -Wno-strict-prototypes</code>, Python extension built with <code>FFP_CONTRACT_OFF=1</code>. No run at <code>e7a07da</code> counted arrivals at the <code>min_dt</code> floor. On <code>79cf263</code>, the runs behind §§4.4, 4.5 and 4.7 and the <em>a</em><sub>ext</sub> sweep counted 0. A counted rerun of the core suite found floor hits in <code>PRS23</code> and in one known-failure case; see the caption of §4.3. Drivers, saved results and a list of what is not archived are in <a href="https://github.com/dsspiegel/ias15-freefall/tree/main/validation"><code>validation/</code></a>.
+  <h3 id="provenance">What was measured where</h3>
+  <div class="tbl-wrap">
+    <table class="compact-tbl">
+      <thead><tr><th>REBOUND build</th><th>Measurements and checks</th></tr></thead>
+      <tbody>
+        <tr><td><code>03e0f9a</code></td><td>Published PR 2. Only comments and the mode-selection docstring changed from <code>a54221f</code>. The recorded comparison found byte-identical machine code in <code>integrator_ias15.o</code>. All 15 IAS15 validation tests passed here.</td></tr>
+        <tr><td><code>a54221f</code></td><td>Solar System models (§4.1), serial timings and mixed systems (§4.4), full test suite and oracle (§4.14). See <a href="#implementation">§2</a> for regression checks against <code>79cf263</code>.</td></tr>
+        <tr><td><code>79cf263</code></td><td>Both triple ensembles and alternative rules (§§4.2–4.3), step counts, weak encounters and binary replays (§§4.5–4.7), original ensemble diagnostics through binding checks (§§4.8–4.11), stress-test rerun (§4.12) and Plot 7 (§4.13). Experimental variants used modified builds.</td></tr>
+        <tr><td><code>e7a07da</code></td><td>Uniform acceleration sweep, physical stress tests, Figs. 4–6 and <a href="#timing">Appendix A timings</a>. Restoring upstream zeroing of <code>csx</code> and <code>csv</code> on buffer growth gave <code>79cf263</code>. The sweep, stress tests and original 1,000 triples produced identical data rows on rerun. Timings and Figs. 4–6 were not rerun on that build.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p><strong>RELPRS build comparison.</strong> The rule and step-count studies (§§4.2–4.3 and §4.5) used RELPRS added to <code>79cf263</code>. The comparison logs are not archived. On the fresh ensemble (seed 2026122901), <code>a54221f</code> matched the earlier step counts in 999/1,000 inertial runs (one extra step on case 671) and all 1,000 runs in a frame moving with the binary. Total force counts agreed within 0.01%. Arithmetic order differs, so final states need not match bitwise.</p>
+  <p class="caption">
+    Environment: Apple M2 ARM64, clang <code>-O3 -Wall -Wextra -Wpedantic -Wno-strict-prototypes</code>, Python extension built with <code>FFP_CONTRACT_OFF=1</code>. The original runs at <code>e7a07da</code> did not count arrivals at the <code>min_dt</code> floor. On <code>79cf263</code>, the runs behind §§4.8, 4.9 and 4.11 and the <em>a</em><sub>ext</sub> sweep counted 0. A counted rerun of the core suite found floor hits in <code>PRS23</code> and in one known-failure case; see the caption of §4.12. Drivers, saved results and a list of what is not archived are in <a href="https://github.com/dsspiegel/ias15-freefall/tree/main/validation"><code>validation/</code></a>.
   </p>
 
-  <h3>4.1 Automated Test Suites</h3>
+  <h3 id="real-systems">4.1 Solar System binary models</h3>
+  <p><strong>Both pairwise modes passed all 280 primary runs.</strong> The default missed on the four systems with the largest peak solar pull relative to mutual gravity. GLOBAL exhausted its budget at every phase of nine systems.</p>
+  <p>These are Newtonian point-mass models of observed systems using published JPL and literature parameters, not ephemeris predictions. We chose orientations and phases, adopted some mass splits from assumed densities and used a representative orbit for Dactyl. We omitted oblateness, tides, spin coupling, radiation and relativity. See the <a href="validation/real_systems/SOURCES.md">sources and assumptions</a>.</p>
+  <p>Each row covers 20 starting phases equally spaced in true anomaly at outer perihelion, integrated for 20 published inner periods at $\varepsilon=10^{-9}$ on <code>a54221f</code>. Peak pull uses solar gravity at perihelion divided by mutual acceleration at inner apoapsis, unlike the semimajor-axis ratios in §4.2. A miss means the final relative position differs by more than $10^{-4}$ of the reference separation. For Sylvia we use 20 Romulus periods and the larger error of its two moons.</p>
+<div class="tbl-wrap"><table class="compact-tbl study-results">
+<thead><tr><th scope="col">System</th><th scope="col">Peak pull</th><th scope="col">GLOBAL capped</th><th scope="col">PRS23 misses</th><th scope="col">PRS23 unbound</th><th scope="col">Misses without warning¹</th></tr></thead>
+<tbody>
+<tr><th scope="row">66391 Moshup–Squannit (1999 KW4)</th><td class="num">5.79e+03</td><td class="num">20</td><td class="num">20</td><td class="num">18</td><td class="num">18</td></tr>
+<tr><th scope="row">2001 QW322</th><td class="num">495</td><td class="num">0</td><td class="num">20</td><td class="num">0</td><td class="num">0</td></tr>
+<tr><th scope="row">65803 Didymos (observed, post-DART)</th><td class="num">229</td><td class="num">20</td><td class="num">19</td><td class="num">0</td><td class="num">0</td></tr>
+<tr><th scope="row">1998 WW31</th><td class="num">33.2</td><td class="num">20</td><td class="num">3</td><td class="num">0</td><td class="num">0</td></tr>
+<tr><th scope="row">88611 Teharonhiawako–Sawiskera</th><td class="num">23.8</td><td class="num">20</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
+<tr><th scope="row">243 Ida–Dactyl</th><td class="num">4.76</td><td class="num">20</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
+<tr><th scope="row">Earth–Moon</th><td class="num">2.5</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
+<tr><th scope="row">Jupiter–Pasiphae</th><td class="num">2.1</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
+<tr><th scope="row">617 Patroclus–Menoetius</th><td class="num">1.49</td><td class="num">20</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
+<tr><th scope="row">87 Sylvia–Romulus–Remus</th><td class="num">1.11</td><td class="num">20</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
+<tr><th scope="row">66652 Borasisi–Pabu</th><td class="num">0.716</td><td class="num">20</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
+<tr><th scope="row">Neptune–Nereid</th><td class="num">0.091</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
+<tr><th scope="row">Pluto–Charon</th><td class="num">0.00265</td><td class="num">20</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
+<tr><th scope="row">Jupiter–Europa</th><td class="num">0.000876</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
+</tbody></table></div>
+  <p class="caption">¹ PRS23 misses with fewer than ten unconverged predictor–corrector loops, the warning threshold. Unbound means nonnegative final two-body energy relative to the primary, while the reference stays bound. Capped runs have no error score. The other ten systems, including Earth–Moon, passed under PRS23 (maximum about $7.6\times10^{-6}$).</p>
   <ul>
-    <li><strong>C oracle &amp; sanity suite (<code>test_pr2_oracle.c</code>):</strong> <strong>5/5 sections PASS</strong> — minimum agrees with unfiltered pairwise evaluation at $10^{-13}$ relative tolerance in 200/200 clusters, with 0/100,000 near-boundary disagreements (including general $N = 4$, $v_{\mathrm{end}} \ne 0$, $b &gt; 0$, $\Delta t \ne 1$, equal-mass and $1:10^{-7}$ softened-cap checks), subnormal/overflow/OOM, PC guards, full-plane <code>will_remove_particle</code>, <code>TREE</code>/<code>COMPENSATED</code>/<code>CUSTOM</code>/<code>N_var</code>, $10^{\pm 80}$ rescaling, <code>MERCURIUS</code>/<code>TRACE</code>, and bitwise <code>Simulationarchive</code> restart. The original test logs are not archived.</li>
-    <li><strong>Benchmarked PR 2 (<code>a54221f</code>).</strong> The recorded Python unittest run passed 923/924 tests. Only <code>test_horizons</code> errored (SSL). The frozen <code>test_pr2_oracle</code> passed all five sections.</li>
-    <li><strong>Earlier full REBOUND Python <code>unittest</code> suite:</strong> <code>1b36f3f</code>: <strong>913/914 PASS</strong>; <code>79cf263</code> (<code>PRS23</code> default): <strong>917/918 PASS</strong>; <code>79cf263</code> (temporary default-flip to <code>PAIRWISE</code>): <strong>917/918 PASS</strong>. Sole error in all three runs is <code>test_horizons.py::test_earth</code> (local pyenv Python 3.9 built without SSL).</li>
+    <li><strong>Longer integrations.</strong> At 300 orbits PRS23 missed all 20 starts each for Moshup, Didymos and 1998 WW31, and none for Earth–Moon or Patroclus. The pair modes had 26 misses in 200 runs, all on Moshup and Didymos (11 RELPRS, 15 PAIRWISE, maximum $4.9\times10^{-4}$). Double-double replay of those same accepted steps brought all 26 below $1.1\times10^{-11}$. The step sequences resolved the motion. The original double-precision errors are consistent with accumulated roundoff.</li>
+    <li><strong>Aphelion.</strong> All 20 PRS23 starts each on Moshup and Didymos passed over 20 orbits. Nearly circular Moshup ($e=0.0004$) stayed below $2\times10^{-5}$ even with a pull ratio near 197 at its inner semimajor axis. Pull alone cannot predict failure.</li>
+    <li><strong>Eight planets added.</strong> In five starts per system PRS23 missed all five on both Moshup and Didymos, leaving Moshup falsely unbound in all five. On 2001 QW322, all four modes reached the 50,000-step cap while advancing. A separate million-step budget let all finish accurately, including PRS23. Resolving Mercury forces much shorter steps over this long interval.</li>
   </ul>
+  <p><strong>All 435 initial conditions.</strong> The original caps were 50,000 steps for 20 orbits and 200,000 for 300, plus 120 seconds. No floor or wall limit was reached. GLOBAL hit the step cap 315 times and passed the other 120 runs. Each other mode completed 430. Of 132 PRS23 misses, 39 gave no warning. Neither pair mode produced warnings or false unbindings. Every completed 20-orbit pair run was within $1.5\times10^{-5}$. Higher-cap retries are separate.</p>
+  <p>All 435 references converged by double-double Taylor order comparison. Tight IAS15 runs disagreed too much on Sylvia and the 11-body cases, so we used an N-body Taylor solver for those 35 and a Jacobi solver for the other 400. <a href="validation/real_systems/report.md">Methods and phase summaries</a> · <a href="validation/real_systems/data/runs.csv">All runs</a> · <a href="validation/real_systems/data/replay.csv">Replays</a></p>
 
-  <h3 id="timing">4.2 Earlier Direct-Gravity Timings (Apple M2, e7a07da)</h3>
-  <p>For the current patch, see <a href="#mixed-timing">§4.14, including RELPRS and all seven repetitions</a>. The historical measurements below used a different build and protocol.</p>
+  <h3 id="fresh-seed">4.2 Fresh ensemble of 1,000 synthetic triples</h3>
+  <p>
+    The pull ratio is $(M_\star/R^2)/(m_{\mathrm{bin}}/r^2)$ with semi-major axes $R$ and $r$. We chose the bins using the original ensemble (seed <code>2026122801</code>). For an out-of-sample check we integrated the fresh ensemble for ten inner periods using seed <code>2026122901</code>, fixed before it was generated. All 1,000 references converged (largest difference between two Taylor orders $1.3\times10^{-18}$). Misses are errors above $10^{-4}$ at $\varepsilon = 10^{-9}$.
+  </p>
+  <div class="tbl-wrap">
+    <table class="compact-tbl study-results">
+      <thead><tr><th>Pull ratio</th><th class="num">PRS23 misses, fresh</th><th class="num">RELPRS misses, fresh</th><th class="num">PAIRWISE misses, fresh</th><th class="num">PRS23 misses, original</th><th class="num">RELPRS misses, original</th><th class="num">PAIRWISE misses, original</th></tr></thead>
+      <tbody>
+        <tr><td>Below 10</td><td class="num">5 / 776</td><td class="num">2 / 776</td><td class="num">2 / 776</td><td class="num">5 / 795</td><td class="num">2 / 795</td><td class="num">3 / 795</td></tr>
+        <tr><td>10 to 100</td><td class="num bad">28 / 134</td><td class="num">1 / 134</td><td class="num">1 / 134</td><td class="num bad">36 / 119</td><td class="num">0 / 119</td><td class="num">1 / 119</td></tr>
+        <tr><td>100 to 1,000</td><td class="num bad">61 / 70</td><td class="num">0 / 70</td><td class="num">0 / 70</td><td class="num bad">59 / 67</td><td class="num">0 / 67</td><td class="num">0 / 67</td></tr>
+        <tr><td>Above 1,000</td><td class="num bad">19 / 20</td><td class="num">1 / 20</td><td class="num">1 / 20</td><td class="num bad">18 / 19</td><td class="num">0 / 19</td><td class="num">0 / 19</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="caption">
+    All three rules completed both samples. In the fresh ensemble the miss counts were 113 for PRS23, four for RELPRS and four for PAIRWISE. In the original ensemble they were 118, two and four, respectively.
+  </p>
+  <p class="caption">
+    Three of <code>PAIRWISE</code>'s four misses on the fresh ensemble (<code>68</code>, <code>540</code>, <code>547</code>) fall to $2\times10^{-7}$ or below in a frame moving with the binary, consistent with coordinate roundoff. The fourth (<code>671</code>, error 0.019) falls only to 0.0011, still a miss. Its pericenter shrinks to $8\times10^{-9}$ AU, and RELPRS, PAIRWISE and the free-fall plus flyby rule (<a href="#simpler-rules">§4.3</a>) miss it at every tolerance checked ($10^{-5}$ to $10^{-12}$), in both frames. That suggests roundoff sensitivity but does not prove it.
+  </p>
+
+  <h3 id="simpler-rules">4.3 Comparison with RELPRS and other published rules</h3>
+  <p>
+    We compared RELPRS with the pair free-fall plus flyby timescale of Boekholt et al. (2022) and the tidal-tensor timescale of Grudi&cacute; &amp; Hopkins (2020). We implemented each in IAS15 and normalized it to give the PRS23 step on an isolated circular orbit. RELPRS takes the minimum over pairs using differences in total acceleration, jerk and snap. PAIRWISE estimates each pair’s mutual gravitational timescale and keeps a single-particle check.
+  </p>
   <div class="tbl-wrap">
     <table class="compact-tbl">
       <thead>
-        <tr>
-          <th>System (<code>eps</code> / <code>soft</code>)</th>
-          <th class="num">PRS23 ms</th>
-          <th class="num">PAIRWISE ms</th>
-          <th class="num">Wall %</th>
-          <th class="num">Per-step %</th>
-          <th class="num">Steps (PRS / PW)</th>
-          <th class="num">dE/E (PW)</th>
-        </tr>
+        <tr><th>Misses in 1,000 completed runs (fresh seed) and total force evaluations</th><th class="num">$10^{-7}$</th><th class="num">evals</th><th class="num">$10^{-9}$</th><th class="num">evals</th><th class="num">$10^{-11}$</th><th class="num">evals</th></tr>
       </thead>
       <tbody>
-        <tr><td><code>disk_N5_e9</code> (<code>1e-9</code>, 0)</td><td class="num">272.15</td><td class="num">288.33</td><td class="num">+5.95%</td><td class="num">+5.95%</td><td class="num">47301 / 47301</td><td class="num">9.25e-16</td></tr>
-        <tr><td><code>disk_N10_e9</code> (<code>1e-9</code>, 0)</td><td class="num">291.12</td><td class="num">303.63</td><td class="num">+4.30%</td><td class="num">+4.30%</td><td class="num">23662 / 23662</td><td class="num">1.44e-15</td></tr>
-        <tr><td><code>disk_N50_e9</code> (<code>1e-9</code>, 0)</td><td class="num">322.09</td><td class="num">338.03</td><td class="num">+4.95%</td><td class="num">+6.16%</td><td class="num">2452 / 2424</td><td class="num">5.63e-15</td></tr>
-        <tr><td><code>disk_N200_e9</code> (<code>1e-9</code>, 0)</td><td class="num">409.30</td><td class="num">414.56</td><td class="num good">+1.28%</td><td class="num">+1.28%</td><td class="num">233 / 233</td><td class="num">1.34e-14</td></tr>
-        <tr><td><code>disk_N500_e9</code> (<code>1e-9</code>, 0)</td><td class="num">652.44</td><td class="num">660.38</td><td class="num good">+1.22%</td><td class="num">+1.22%</td><td class="num">61 / 61</td><td class="num">1.03e-14</td></tr>
-        <tr><td><code>disk_N50_e11</code> (<code>1e-11</code>, 0)</td><td class="num">296.99</td><td class="num">312.23</td><td class="num">+5.13%</td><td class="num">+6.54%</td><td class="num">2350 / 2319</td><td class="num">8.34e-16</td></tr>
-        <tr><td><code>disk_N200_e11</code> (<code>1e-11</code>, 0)</td><td class="num">387.78</td><td class="num">395.58</td><td class="num good">+2.01%</td><td class="num">+2.01%</td><td class="num">227 / 227</td><td class="num">1.78e-14</td></tr>
-        <tr><td><code>disk_N500_e11</code> (<code>1e-11</code>, 0)</td><td class="num">608.46</td><td class="num">625.53</td><td class="num good">+2.80%</td><td class="num">+2.80%</td><td class="num">58 / 58</td><td class="num">4.17e-14</td></tr>
-        <tr><td><code>plum_unsoft_N50</code> (<code>1e-9</code>, 0)</td><td class="num">198.79</td><td class="num">204.57</td><td class="num">+2.91%</td><td class="num">+2.37%</td><td class="num">1538 / 1546</td><td class="num">5.64e-14</td></tr>
-        <tr><td><code>plum_unsoft_N200</code> (<code>1e-9</code>, 0)</td><td class="num">2566.04</td><td class="num">2614.82</td><td class="num good">+1.90%</td><td class="num">+1.90%</td><td class="num">1702 / 1702</td><td class="num">2.79e-10</td></tr>
-        <tr><td><code>plum_unsoft_N500</code> (<code>1e-9</code>, 0)</td><td class="num">2644.94</td><td class="num">2787.74</td><td class="num">+5.40%</td><td class="num">+5.40%</td><td class="num">289 / 289</td><td class="num">2.49e-12</td></tr>
-        <tr><td><code>plum_soft_N50</code> (<code>1e-9</code>, 0.05)</td><td class="num">231.87</td><td class="num">235.52</td><td class="num">+1.57%</td><td class="num">+3.22%</td><td class="num">1817 / 1788</td><td class="num">1.80e-15</td></tr>
-        <tr><td><code>plum_soft_N200</code> (<code>1e-9</code>, 0.05)</td><td class="num">770.66</td><td class="num">713.24</td><td class="num good">-7.45%</td><td class="num">+4.19%</td><td class="num">519 / 461</td><td class="num">3.39e-15</td></tr>
-        <tr><td><code>plum_soft_N500</code> (<code>1e-9</code>, 0.05)</td><td class="num">681.07</td><td class="num">678.96</td><td class="num good">-0.31%</td><td class="num">+2.75%</td><td class="num">67 / 65</td><td class="num">1.11e-14</td></tr>
-        <tr><td><code>4p_2000tp</code> (<code>1e-9</code>, 0, $N=2005$)</td><td class="num">405.14</td><td class="num">428.81</td><td class="num">+5.84%</td><td class="num good">+0.75%</td><td class="num">178 / 187</td><td class="num">3.56e-16</td></tr>
+        <tr><td><code>PRS23</code> (default)</td><td class="num">193</td><td class="num">8.5M</td><td class="num">113</td><td class="num">12.5M</td><td class="num">51</td><td class="num">20.2M</td></tr>
+        <tr><td><code>RELPRS</code></td><td class="num">8</td><td class="num">9.6M</td><td class="num">4</td><td class="num">15.0M</td><td class="num">4</td><td class="num">25.9M</td></tr>
+        <tr><td>Pair free-fall + flyby</td><td class="num">35</td><td class="num">7.7M</td><td class="num">15</td><td class="num">11.8M</td><td class="num">4</td><td class="num">18.8M</td></tr>
+        <tr><td>Tidal tensor</td><td class="num">41</td><td class="num">7.3M</td><td class="num">21</td><td class="num">11.1M</td><td class="num">6</td><td class="num">17.6M</td></tr>
+        <tr><td><code>PAIRWISE</code></td><td class="num">9</td><td class="num">9.6M</td><td class="num">4</td><td class="num">15.0M</td><td class="num">4</td><td class="num">25.9M</td></tr>
       </tbody>
     </table>
   </div>
-  <p class="caption">
-    Median of 7 interleaved warmed runs (<code>vanilla_overhead_pr2.csv</code>). Wall-clock overhead ranges from $-7.45\%$ to $+5.95\%$. 11 of 15 systems are below $+5\%$;
-    the remaining 4 sit at $+5.13\%..+5.95\%$ (on <code>4p_2000tp</code>, per-step cost is $+0.75\%$ and $+5.06\%$ comes from 187 vs. 178 steps). Step counts and energies come from the first repetition, and the seven individual timings were not saved. The "Plummer" models use truncated radii and assigned azimuthal velocities, not a sampled equilibrium.
-  </p>
-
-  <h3 id="core-suite">4.3 Physical Stress Tests (<code>core_torture_pr2.csv</code>)</h3>
   <div class="tbl-wrap">
-    <table>
+    <table class="compact-tbl">
+      <thead><tr><th>Median steps, 5 random starts, $\varepsilon = 10^{-9}$</th><th class="num">PRS23</th><th class="num">RELPRS</th><th class="num">Free-fall + flyby</th><th class="num">Tidal</th><th class="num">PAIRWISE</th></tr></thead>
+      <tbody>
+        <tr><td>Disk, <em>N</em> = 200</td><td class="num">177</td><td class="num">234</td><td class="num">172</td><td class="num">172</td><td class="num">184</td></tr>
+        <tr><td>Plummer sphere, <em>N</em> = 200</td><td class="num">87</td><td class="num">221</td><td class="num">49</td><td class="num">22</td><td class="num">87</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <ul>
+    <li><strong>Why change the pair check?</strong> Even far apart, two bodies can have substantial relative acceleration, jerk and snap from other sources. Separation alone cannot bound the RELPRS timescale away from zero. Near cancellation of the total accelerations can drive it to zero at finite relative jerk. PAIRWISE uses the positive scale $\mu/r_s^2$ for massive pairs at finite nonzero softened separation, skips pairs of two massless particles and stretches the timestep for weak interactions. The separate single-body check uses $0.25$ times the squared Aarseth timescale as a guard at ordinary acceleration zeros.</li>
+    <li><strong>Screening and elapsed time.</strong> The scan remains $O(N^2)$, but $r_s^2 \ge 10\,\tau_{\min}^2 v^2 + \tau_{\min}^4 a^2$ permits early rejection (also require $3r_s^3 \ge \tau_{\min}^2\mu$ with softening, <a href="#derivation-prefilter">§3.1</a>). In the <a href="#mixed-timing">current 15-system M2 comparison</a> (<code>a54221f</code>), median wall-time overhead relative to PRS23 was +1.77% for PAIRWISE (−1.56% to +6.02%) and +24.07% for RELPRS. Baseline timings lack matched accuracy checks. See <a href="#timing">Appendix A</a> for the earlier build. Few-body hierarchies offer few pairs to screen.</li>
+    <li><strong>All three alternatives greatly reduce the failures.</strong> At $\varepsilon = 10^{-9}$ on the fresh ensemble, <code>PRS23</code> fails on 113 of 1,000 triples; <code>RELPRS</code>, free-fall + flyby and tidal fail on 4, 15 and 21. The remedy does not depend on <code>PAIRWISE</code>'s particular form.</li>
+    <li><strong>On the triples, RELPRS ties <code>PAIRWISE</code> at $\varepsilon = 10^{-9}$</strong>, with 4 misses each and 15.04M against 15.03M force evaluations. Only two misses are shared: <code>RELPRS</code> misses <code>540</code>, <code>542</code>, <code>671</code> and <code>819</code>; <code>PAIRWISE</code> misses <code>68</code>, <code>540</code>, <code>547</code> and <code>671</code>.</li>
+    <li><strong>With 200 bodies, RELPRS took 1.3 to 2.5 times as many steps as <code>PAIRWISE</code></strong> in these two systems. <a href="#step-cost">§4.5</a> separates two causes. This is a count of steps in two different kinds of system. It does not show a trend with $N$, a wall-clock saving or better accuracy. No rule stalled.</li>
+    <li><strong><code>GLOBAL</code> with retries required more force evaluations.</strong> Its stalls are visible, so a user can rerun at a looser tolerance. Starting at $10^{-6}$ and loosening tenfold after each stall, every triple finishes, with 7 misses on the fresh ensemble and 9 on the original ensemble, for 112M and 94M force evaluations (all attempts counted, 50,000-step cap). <code>PAIRWISE</code> at $10^{-9}$ has 4 misses on each, for about 15M. Retrying at a <em>fixed</em> tolerance is a different policy, tested in <a href="#global-recovery">§4.10</a>.</li>
+    <li><strong>The free-fall and tidal rules took fewer steps in both 200-body systems.</strong> At $\varepsilon=10^{-9}$ they also used fewer force evaluations on the triples, with more misses. At $10^{-11}$ free-fall plus flyby matched PAIRWISE’s four misses and the tidal rule had six.</li>
+  </ul>
+  <p class="caption">
+    The $N$-body runs are short (30 time units for the disk, 0.3 for the sphere), and at this tolerance energy error was at most $3\times10^{-10}$ in both. For direct timing on different inputs, see <a href="#mixed-timing">§4.4</a>.
+    Plan, code and data: <a href="https://github.com/dsspiegel/ias15-freefall/tree/main/validation/prior_work"><code>validation/prior_work/</code></a>.
+  </p>
+
+  <h3 id="mixed-timing">4.4 Direct wall-clock timings and mixed systems</h3>
+  <p><strong>Baseline timings lack matched accuracy checks. On one Apple M2, the largest differences appeared without a tight binary.</strong> For each of 15 baseline systems we divided each mode’s median elapsed time by the PRS23 median. The median of those 15 overheads was +24.07% for RELPRS, +1.77% for PAIRWISE (range −1.56% to +6.02%) and +3.63% for PAIRWISE_L1, which omits the first rejection test.</p>
+  <p>RELPRS took 14.5–31.0% longer than PRS23 on disks of 50–500 bodies and on four planets with 2,000 tracers. In softened Plummer models RELPRS took 1.89–5.03 times as long as PAIRWISE. In the 5- and 10-body disks RELPRS was about 4% and 2% faster than PAIRWISE, respectively.</p>
+  <p><strong>Four synthetic mixed systems.</strong> Two of the four mixed-system binaries were adjusted after pilot runs passed under PRS23. Both were outer disk binaries. We selected the revised configurations to expose misses before timing. We kept the other two setups unchanged. L1 denotes PAIRWISE_L1 and KEPPAIR denotes the experimental free-fall plus flyby rule at $10^{-10}$. Disk counts exclude the two added binary members. The table gives PRS23’s final binary separation-vector error relative to the tight reference and median elapsed milliseconds for each method.</p>
+<div class="tbl-wrap"><table class="compact-tbl study-results">
+<thead><tr><th scope="col">System</th><th scope="col">PRS23 error</th><th scope="col">PRS23</th><th scope="col">RELPRS</th><th scope="col">PAIRWISE</th><th scope="col">L1</th><th scope="col">KEPPAIR</th></tr></thead>
+<tbody>
+<tr><th scope="row">Disk 50 + outer binary</th><td class="num">0.0016</td><td class="num">52.2</td><td class="num">140.9</td><td class="num">138.4</td><td class="num">140.6</td><td class="num">151.8</td></tr>
+<tr><th scope="row">Disk 200 + outer binary</th><td class="num">0.0005</td><td class="num">641.4</td><td class="num">1842.3</td><td class="num">1780.8</td><td class="num">1803.6</td><td class="num">2020.4</td></tr>
+<tr><th scope="row">Disk 200 + fast binary</th><td class="num">0.00036</td><td class="num">691.1</td><td class="num">1770.9</td><td class="num">1697.6</td><td class="num">1718.5</td><td class="num">1961.0</td></tr>
+<tr><th scope="row">4 planets + 2,000 tracers + binary</th><td class="num">0.023</td><td class="num">958.1</td><td class="num">2281.9</td><td class="num">2250.2</td><td class="num">2268.7</td><td class="num">2455.0</td></tr>
+</tbody></table></div>
+  <p>At $\varepsilon=10^{-9}$ PRS23 missed in all four cases. Each pair method stayed within $10^{-8}$ of all four tight references. Their spread ($1.5\times10^{-9}$ to $8.4\times10^{-9}$) exceeded the strict $10^{-9}$ target in every case, so small differences are unresolved. The binary largely set the step count. RELPRS took 1.4–4.3% longer than PAIRWISE.</p>
+  <p><strong>Two experimental controls.</strong> Removing the first Cauchy–Schwarz screen deletes 15 non-comment lines. All 133 matched comparisons retained identical recorded endpoints, energy diagnostics, step and force counts. KEPPAIR_E10 uses a free-fall and flyby rule fixed at $10^{-10}$. It took 9–16% longer than PAIRWISE on the mixed systems and 31–43% longer than PRS23 on the $10^{-9}$ disks. Its faster times on the $10^{-11}$ disks and Plummer models use different tolerances without matched accuracy. Neither control ships in PR 2.</p>
+  <p><strong>Timing limits.</strong> One single-threaded process at a time, Apple clang 16, instrumented builds of <code>a54221f</code>, seven interleaved repetitions per configuration and method. All 665 trials reached the target without stalls or floor hits. Median CPU time divided by wall time was 0.9992. We kept all 33 trials below 0.95. In the softened 200-body Plummer model, removing the first screen reduced wall time by 2.16% but raised CPU time by 1.62%. The host was not reserved. Small differences are sensitive to scheduling, and dedicated x86-64 GCC timing is pending.</p>
+  <p><a href="validation/mixed_timing/report.md">Setup and timing protocol</a> · <a href="validation/mixed_timing/summary.csv">All configurations</a> · <a href="validation/mixed_timing/times.csv">Individual timings</a> · <a href="validation/mixed_timing/lock.csv">Reference spread</a></p>
+
+  <h3 id="step-cost">4.5 Why RELPRS takes more steps than PAIRWISE</h3>
+  <p>
+    <code>PAIRWISE</code> differs from <code>RELPRS</code> in two ways. It uses the derivatives of each pair's <em>mutual</em> gravity instead of its total relative motion. It also lengthens a pair's time by $S^{1/7}$, where $S=\max(1,\|\mathbf a\|r_s^2/\mu)$. We varied these choices one at a time while keeping PAIRWISE’s single-particle check (P1) in the experimental combinations. PRS23 and RELPRS are separate controls. The last row is PAIRWISE as submitted.
+  </p>
+  <div class="tbl-wrap">
+    <table class="compact-tbl">
       <thead>
-        <tr>
-          <th>Test Case</th>
-          <th>GLOBAL (2015)</th>
-          <th>PRS23 (2024 default)</th>
-          <th>PAIRWISE (PR 2, <code>e7a07da</code>)</th>
-        </tr>
+        <tr><th style="white-space:normal;">Median steps, <em>N</em> = 200, $\varepsilon = 10^{-9}$</th><th class="num" style="white-space:normal;">Disk, 5 earlier starts</th><th class="num" style="white-space:normal;">Disk, 20 new</th><th class="num" style="white-space:normal;">Plummer, 5 earlier</th><th class="num" style="white-space:normal;">Plummer, 20 new</th></tr>
       </thead>
       <tbody>
-        <tr>
-          <td>Didymos-like binary ($a = 2.38$ km, $e = 0.5$; 20 shifts, 20 orbits)&Dagger;</td>
-          <td><span class="bad">20/20 stalls</span>, <code>&mdash;</code> (49,999 steps)</td>
-          <td>0/20 stalls, <span class="bad"><code>med=7.12e-1</code>, <code>max=2.79</code></span> (112.5 steps)</td>
-          <td><span class="good">0/20 stalls, <code>med=4.83e-6</code>, <code>max=2.98e-5</code></span> (1,024 steps)</td>
-        </tr>
-        <tr>
-          <td>$10^{-14}\,M_\odot$ icy binary (20 shifts, 20 orbits)</td>
-          <td><span class="bad">20/20 stalls</span>, <code>&mdash;</code> (49,999 steps)</td>
-          <td>0/20 stalls, <span class="bad"><code>med=3.91e-2</code>, <code>max=1.42e-1</code></span> (157.9 steps)</td>
-          <td><span class="good">0/20 stalls, <code>med=4.89e-8</code>, <code>max=1.87e-7</code></span> (1,016.5 steps)</td>
-        </tr>
-        <tr>
-          <td>$a_{\mathrm{ext}} = 0.5$ circular (20 shifts, 10 orbits)</td>
-          <td>0/20 stalls, <code>max=3.69e-12</code> (332 steps)</td>
-          <td><span class="bad">20/20 stalls</span>, <code>&mdash;</code> (49,999 steps)</td>
-          <td><span class="good">0/20 stalls, <code>max=2.64e-12</code></span> (559 steps)</td>
-        </tr>
-        <tr>
-          <td>Static 2-center force saddle&sect;</td>
-          <td><code>5.00e-15</code> (16 steps)</td>
-          <td><code>4.72e-15</code> (281 steps w/ <code>min_dt=1e-13</code>)</td>
-          <td><span class="good"><code>5.00e-15</code> (16 steps)</span></td>
-        </tr>
-        <tr>
-          <td>Softened core ($a_{\mathrm{ext}}=0$; $A/b = 0.1, 0.05, 10^{-3}, 10^{-5}$)</td>
-          <td><code>0..5.64e-13</code> (365–497 steps)</td>
-          <td><code>2.7e-16..5.86e-13</code> (4,304–4,305 steps)</td>
-          <td><span class="good"><code>0..5.43e-13</code> (440–444 steps)</span></td>
-        </tr>
-        <tr>
-          <td>Softened core ($a_{\mathrm{ext}}=10^3$; same $A/b$)</td>
-          <td><code>0..2.27e-7</code> (42–207 steps)</td>
-          <td><span class="bad"><code>1.59e-3..1.92</code></span> (19–23 steps)</td>
-          <td><span class="good"><code>0..2.27e-9</code> (207–208 steps)</span></td>
-        </tr>
-        <tr>
-          <td>Unit rescaling ($10^{-12}, 1, 10^{12}, 10^{\pm 80}$)</td>
-          <td><code>&le; 2.14e-15</code> (37 steps)</td>
-          <td><code>&le; 1.93e-15</code> (37 steps)</td>
-          <td><span class="good"><code>&le; 3.00e-15</code> (37 steps across all 5)</span></td>
-        </tr>
+        <tr><td><code>PRS23</code> (2024 default)</td><td class="num">177</td><td class="num">187</td><td class="num">87</td><td class="num">77</td></tr>
+        <tr><td><code>RELPRS</code> (no P1)</td><td class="num">234</td><td class="num">235</td><td class="num">221</td><td class="num">212.5</td></tr>
+        <tr><td><strong>P1 alone, no pair estimate</strong></td><td class="num">177</td><td class="num">186.5</td><td class="num">87</td><td class="num">76.5</td></tr>
+        <tr><td>P1 + total relative motion</td><td class="num">237</td><td class="num">240.5</td><td class="num">221</td><td class="num">212.5</td></tr>
+        <tr><td>P1 + total relative motion + stretch</td><td class="num">180</td><td class="num">186.5</td><td class="num">192</td><td class="num">178</td></tr>
+        <tr><td>P1 + mutual gravity</td><td class="num">220</td><td class="num">226</td><td class="num">87</td><td class="num">76.5</td></tr>
+        <tr><td><strong>P1 + mutual gravity + stretch = <code>PAIRWISE</code></strong></td><td class="num">184</td><td class="num">186.5</td><td class="num">87</td><td class="num">76.5</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <ul>
+    <li><strong>Disk: the cost is weak pairs.</strong> The star dominates the relative acceleration of close neighbours, whose pull on each other is slight. Stretching the time of such weak pairs removes all the extra steps on the new starts, whichever derivatives are used. Changing only the derivatives removes about a quarter.</li>
+    <li><strong>Plummer sphere: the cost is the choice of derivatives.</strong> Using mutual gravity removes all the extra steps, and the stretch then adds nothing. The stretch alone removes about 0.3 of them.</li>
+    <li><strong>These tests do not show that the pair estimate is needed.</strong> P1 alone takes the same number of steps as <code>PAIRWISE</code> in 42 of 50 starts, and differs by at most 7 steps in the rest. The case for pairs rests on the triples of <a href="#fresh-seed">§4.2</a>, not on these systems.</li>
+  </ul>
+  <p class="caption">
+    Two short, unsoftened test systems at one $N$ and one tolerance. These are step counts, not accuracy or wall-clock time. How the extra steps divide between the causes depends on which change is made first. All 500 runs finished without retries or <code>min_dt</code> floor hits.
+    Data, two further variants and code: <a href="validation/step_cost/README.md"><code>validation/step_cost/</code></a>.
+  </p>
+
+  <h3 id="weak-torque">4.6 Repeated weak encounters and orbital tilt</h3>
+  <p>
+    The stretch saves steps by treating weak pairs loosely. That is a good trade if a weak pull stays unimportant. But the resulting errors could build up over many orbits. We tested this with a unit star and two equal small masses on perpendicular circular orbits of radius 1 ($G = 1$), offset in phase by 0.04 so that they pass closely twice per orbit. With $\mathbf{x}_1$ and $\mathbf{x}_2$ measured from the star, the first body's specific angular momentum changes as
+  </p>
+  $$\frac{d}{dt}\left(\mathbf{x}_1\times\dot{\mathbf{x}}_1\right) = G m_2\,(\mathbf{x}_1\times\mathbf{x}_2)\left(\frac{1}{|\mathbf{x}_2-\mathbf{x}_1|^3}-\frac{1}{|\mathbf{x}_2|^3}\right).$$
+  <p>
+    The first orbit starts in the $xy$ plane and the second in the $xz$ plane. We call the change in the first body’s $y$ component of specific angular momentum about the star the <em>transfer</em>. We measure $\Delta h_y = \hat{\mathbf y}\cdot[\mathbf{x}_1\times\dot{\mathbf{x}}_1]_0^T$, rotating the axis with the initial conditions. This component starts at zero and tracks a tilt of the orbit. The signed error is $(\Delta h_y - \Delta h_{y,\mathrm{ref}})/\Delta h_{y,\mathrm{ref}}$.
+  </p>
+  <p>
+    In the circular approximation, part of the projected torque reverses sign during each pass and cancels. The rest has the same sign at every pass here, so it accumulates. Long steps can misjudge that contribution even when the total angular momentum of all three bodies in the inertial frame barely changes.
+  </p>
+  <div class="tbl-wrap">
+    <table class="compact-tbl">
+      <thead>
+        <tr><th>PAIRWISE</th><th class="num" style="white-space:normal;">Reference transfer</th><th class="num" style="white-space:normal;">Signed error</th><th class="num" style="white-space:normal;">Range of 8 variants</th><th class="num" style="white-space:normal;">Absolute error</th><th class="num" style="white-space:normal;">Drift in total</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>1 orbit</td><td class="num">$-7.99\times10^{-11}$</td><td class="num">&minus;3.6%</td><td class="num">&minus;8.2% to +0.2%</td><td class="num">$2.9\times10^{-12}$</td><td class="num">$6.4\times10^{-17}$</td></tr>
+        <tr><td>8 orbits</td><td class="num">$-6.39\times10^{-10}$</td><td class="num">&minus;2.9%</td><td class="num">&minus;4.5% to &minus;1.3%</td><td class="num">$1.8\times10^{-11}$</td><td class="num">$1.9\times10^{-16}$</td></tr>
+        <tr><td>64 orbits</td><td class="num">$-5.11\times10^{-9}$</td><td class="num">&minus;3.1%</td><td class="num">&minus;3.7% to &minus;2.8%</td><td class="num">$1.6\times10^{-10}$</td><td class="num">$4.3\times10^{-16}$</td></tr>
       </tbody>
     </table>
   </div>
   <p class="caption">
-    Where all 20 runs hit the 50,000-step safety cap before the target epoch, accuracy is reported as <code>&mdash;</code> rather than quoting premature-epoch differences.
-    &Dagger;Uses Didymos–Dimorphos masses and heliocentric orbit, but 2&times; the nominal separation (1.19 km) and $e = 0.5$; §4.7 covers the nominal separation. Each shift varies the inner true anomaly and the first step together, so these are not 20 independent systems.
-    &sect;An inertial force saddle between two fixed centers, not the rotating $L_1$ problem.
-    Errors are relative position errors for the binaries, and $|\Delta x|$ divided by the oscillation amplitude for the softened cores.
-    <strong>Step floor:</strong> in a <code>79cf263</code> rerun that counts steps at <code>min_dt</code>, <code>PRS23</code> reached the floor in the $a_{\mathrm{ext}} = 0.5$ runs (all stalled), the saddle (53 of 281 steps) and the softened cores with $a_{\mathrm{ext}} = 0$ (161&ndash;162 of about 4,304 steps). Those runs finish only with the help of the chosen floor, so their step counts depend on it. <code>GLOBAL</code> and <code>PAIRWISE</code> had no floor hits in this table. In the known double-zero failure ($a = j = 0$), <code>PRS23</code> and <code>PAIRWISE</code> both reach the floor and stall.
+    Medians over measured integrations with <code>PAIRWISE</code> (<code>79cf263</code>) of <em>one</em> synthetic system, in eight numerical variants (rotated coordinates and a different first step), at $\varepsilon = 10^{-9}$ and nominal weakness $S_0 = 10^7$ at closest approach. Negative errors mean too little transfer. The first body's own specific angular momentum is 1 in these units; the drift is relative to the total. <a href="index.html#weak-torque">Figure on the overview page</a>.
+  </p>
+  <p><strong>RELPRS was not tested. All three modes in the comparison made percent-level errors.</strong> At this mass scale the median absolute transfer error was 1.27% for PRS23, 1.86% for GLOBAL and 3.08% for PAIRWISE. At the other three masses PAIRWISE did better than PRS23. <a href="#matched-modes">Compare four mass scales and crossing phases →</a></p>
+  <ul>
+    <li><strong>Step placement explains it, after the fact.</strong> For PAIRWISE at all four mass scales, we summed the analytic torque, on unperturbed circles, at the step times the integrator had recorded. This replay is not an integration. It matches the measured error at 64 orbits to within 0.001 percentage points, but it needs the recorded steps, so it cannot predict the error.</li>
+  </ul>
+  <p>
+    <strong>Slightly different periods.</strong> To avoid relying on exact repetition, the second orbit was made slightly larger or smaller. Two phase offsets (0.025, 0.08), four nominal strengths and two signs give 16 physical configurations, each run in three numerical variants for 32 orbits.
+  </p>
+  <div class="tbl-wrap">
+    <table class="compact-tbl">
+      <thead>
+        <tr><th>Setting</th><th class="num" style="white-space:normal;">Mean force calls</th><th class="num" style="white-space:normal;">Median absolute error</th><th class="num" style="white-space:normal;">Worst absolute error</th><th class="num" style="white-space:normal;">Runs with a resolved error</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong><code>PAIRWISE</code></strong>: $S^{1/7}$, $\eta = 0.175$</td><td class="num">34,359</td><td class="num">$8.8\times10^{-13}$</td><td class="num">$1.6\times10^{-9}$</td><td class="num">45 of 48</td></tr>
+        <tr><td><em>Experimental</em>: $S^{1/15}$, $\eta = 0.26$</td><td class="num">35,409</td><td class="num">below limit</td><td class="num">$1.0\times10^{-15}$</td><td class="num">0 of 48</td></tr>
+        <tr><td><em>Experimental</em>: no stretch, $\eta = 0.547$</td><td class="num">44,085</td><td class="num">below limit</td><td class="num">below limit</td><td class="num">0 of 48</td></tr>
+        <tr><td><em>Experimental</em>: $S^{1/7}$, $\eta = 0.075$</td><td class="num">60,832</td><td class="num">below limit</td><td class="num">below limit</td><td class="num">0 of 48</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="caption">
+    $\eta = (5040\,\varepsilon)^{1/7}$ scales every step, including the single-particle check. An error counts as resolved if it exceeds both $10^{-15}$ and ten times the difference between two tight reference integrations, which is at most $3.6\times10^{-16}$ here. &ldquo;Below limit&rdquo; means under $10^{-15}$; such values cannot be ranked. Force calls are evaluations of the whole system, including retries, not wall-clock time.
+  </p>
+  <ul>
+    <li><strong><code>PAIRWISE</code> missed by more than 1% in 16 runs, from 6 of the 16 configurations.</strong> All had the smaller offset, and the errors went both ways. The largest was 14% too much transfer.</li>
+    <li><strong>The first experimental setting changes two things:</strong> the stretch and the tolerance ($\varepsilon \approx 1.6\times10^{-8}$). In the equal-period test at $S_0 = 10^7$, changing only the stretch raised the force calls by 42%. After seeing these results we also tried $S^{1/7}$ at $\eta = 0.16$. It used 8% more calls than PAIRWISE and still missed by up to 16%.</li>
+    <li><strong>This is not a proposed default.</strong> The settings were compared on synthetic systems chosen to expose weak encounters. They do not establish a best exponent or show how errors behave in large systems. On the 2,000 triples of §4.2 and §4.8, the first experimental setting used 23% fewer force calls but exceeded the $10^{-4}$ error threshold on 10, against 8 for <code>PAIRWISE</code>: it cleared 2 misses and added 4. Changing only the stretch gave 7 misses at the same cost, clearing 3 and adding 2. These counts are too small to rank the rules.</li>
+    <li><strong>Whether it matters depends on the question.</strong> The largest miss is $1.6\times10^{-9}$ of a body's own angular momentum. The <a href="#matched-modes">matched comparison</a> covers equal periods only.</li>
+  </ul>
+  <p class="caption">
+    References are IAS15 with no stretch at $\eta = 0.055$, checked at $\eta = 0.088$. No run stalled, reached the <code>min_dt</code> floor or hit the corrector's iteration limit. The study also tried a geometric step cap, which has not been reviewed and is left out.
+    Raw runs, all settings and code: <a href="validation/weak_torque/README.md"><code>validation/weak_torque/</code></a>.
   </p>
 
-  <h3 id="original-ensemble">4.4 Original Ensemble of 1,000 Synthetic Triples (<code>seed = 2026122801</code>, <code>79cf263</code>)</h3>
+  <h4 id="matched-modes">Which rules miss the transfer?</h4>
+  <p>RELPRS was not tested. Each cell gives the median absolute fractional error in $\Delta h_y$, expressed as a percentage, after 64 orbits. Each row uses the same eight numerical variants across modes, varying the coordinate rotation and first step. Increasing $S_0$ reduces both small masses at fixed geometry. All 96 runs completed at $\varepsilon=10^{-9}$ with relative drift in total angular momentum below $1.2\times10^{-15}$.</p>
+  <div class="tbl-wrap"><table class="compact-tbl" aria-label="Median absolute transfer error after 64 orbits">
+    <thead><tr><th scope="col">$S_0$</th><th scope="col">GLOBAL</th><th scope="col">PRS23</th><th scope="col">PAIRWISE</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">$10^5$</th><td>0.000401%</td><td>1.30%</td><td>0.00000108%</td></tr>
+      <tr><th scope="row">$10^6$</th><td>1.32%</td><td>1.29%</td><td>0.000123%</td></tr>
+      <tr><th scope="row">$10^7$</th><td>1.86%</td><td>1.27%</td><td>3.08%</td></tr>
+      <tr><th scope="row">$10^8$</th><td>0.984%</td><td>1.27%</td><td>0.851%</td></tr>
+    </tbody>
+  </table></div>
+  <p>PRS23 took 2,454 steps in all 32 runs. Its mean step spanning a crossing barely changed with mass. PAIRWISE allowed longer steps as the interaction weakened. At $S_0=10^7$ it underestimated the transfer in all eight variants. The 128 nominal crossings tended to fall at the same fraction of a step, so a sampling error could repeat with the same sign. Median phase concentration was 0.943 for PAIRWISE, 0.015 for PRS23 and 0.928 for GLOBAL, whose largest individual miss was about −8.5%.</p>
+  <p><strong>Clustering alone is insufficient.</strong> At $10^6$ PAIRWISE had even higher concentration (0.996), but its typical crossing step was about six times shorter than at $10^7$. Concentration is the magnitude of the mean unit phasor for the fractional positions of nominal crossings within accepted steps, from 0 for complete cancellation to 1 for identical positions. <a href="validation/weak_torque/matched_modes/results.csv">Matched data</a> · <a href="validation/weak_torque/README.md">Method</a></p>
+
+  <h3 id="long-binaries">4.7 300-orbit binary analogues and precision replay</h3>
+  <p>We ran four synthetic Didymos analogues for 300 binary periods, with 20 starting phases each. RELPRS was not tested. At the nominal separation of 1.19 km we combined inner eccentricities 0 and 0.03 with outer perihelion and aphelion. The first step was $0.01P(0.85+0.30i/19)$ for phase index $i=0,\ldots,19$ and inner period $P$. The limits were 50,000 steps, 120 seconds and a minimum step of $10^{-13}P$. We compared final separations with order-30 double-double Taylor references. All 1,200 runs, including the first-step repeats, reached the target without a floor hit.</p>
+  <p>The relative error in the binary separation vector exceeded $10^{-4}$ in <strong>47 of 80</strong> starts with <code>PAIRWISE</code>, <strong>59</strong> with only the stretch changed to $S^{1/15}$, and <strong>55</strong> with that stretch and $\eta=0.26$. PAIRWISE and the stretch-only variant took the same number of accepted steps on every start.</p>
+  <p><strong>PAIRWISE had the lowest median error at every initial step size tested.</strong> We repeated all 80 starts with the initial step multiplied by 0.99, 1.01, 0.8 and 1.2. At 0.8 PAIRWISE had 58 misses, the stretch-only variant 50 and the retuned variant 54. PAIRWISE had the fewest at the other three multipliers.</p>
+  <p><strong>Were the steps too long?</strong> For eight starts selected after examining the errors, we replayed all three accepted step sequences with a tightly converged Gauss–Radau solver in double-double arithmetic and Jacobi coordinates. All 24 relative errors fell below $10^{-12}$. Those schedules could resolve the motion in this calculation. The replay also changed the coordinates, convergence and final time adjustment, so it cannot isolate a single cause. <a href="validation/weak_torque/README.md#binary-analogues">Selection, data and replay code →</a></p>
+
+  <h3 id="original-ensemble">4.8 Original ensemble of 1,000 triples</h3>
   <p>
-    Each triple is integrated for $10\,P_{\mathrm{bin}}$ at $\varepsilon = 10^{-9}$ (see §4.5 for other tolerances) and compared with a high-order Taylor-series reference, whose results at different orders agree to $2.5\times 10^{-19}$ or better. These references replace the earlier fixed-step IAS15 ones (<code>/200</code>), which were off by more than $10^{-4}$ in cases 57, 69, 75 and 553.
+    In the original ensemble (seed 2026122801), each triple is integrated for $10\,P_{\mathrm{bin}}$ at $\varepsilon = 10^{-9}$ (see §4.9 for other tolerances) and compared with a high-order Taylor-series reference, whose results at different orders agree to $2.5\times 10^{-19}$ or better. These references replace the earlier fixed-step IAS15 ones (<code>/200</code>), which were off by more than $10^{-4}$ in cases 57, 69, 75 and 553.
     Masses, mass ratios and semimajor axes are log-uniform, and inner and outer phases are uniform in <em>true</em> anomaly (they are passed as <code>f</code> to <code>reb_particle_from_orbit</code>), so this is a stress test, not a population estimate.
-    The seed was new when <code>PAIRWISE</code> was frozen, but it has since informed later analysis and should not be treated as an unseen holdout.
+    We used this sample to choose the pull-ratio bins, so it is no longer an unseen holdout. The <a href="#fresh-seed">comparison in §4.2</a> also gives the RELPRS result on this sample, two misses in 1,000 completed runs.
   </p>
   <div class="tbl-wrap">
     <table class="compact-tbl">
@@ -793,7 +926,7 @@
     <strong>Case 75 stayed bound.</strong> Tides raise its eccentricity to 0.9993, which defeated the old fixed-step reference; against the converged reference, <code>PAIRWISE</code>'s error is 7.9e-9.
   </p>
 
-  <h3 id="eps-sweep">4.5 Tolerance Dependence on the Same 1,000 Triples</h3>
+  <h3 id="eps-sweep">4.9 Tolerance dependence on 1,000 triples</h3>
   <p>
     <code>GLOBAL</code>'s stalls depend strongly on $\varepsilon$, so the $\varepsilon = 10^{-9}$ comparison above is not the best it can do.
     Repeating the same 1,000 triples at nine tolerances (<code>79cf263</code>) gives the number of runs that stall or exceed $10^{-4}$ against the converged references, with stalls in parentheses:
@@ -945,10 +1078,142 @@
     </table>
   </div>
   <p class="caption">
-    <code>GLOBAL</code> does best at $\varepsilon = 10^{-5}$ (36 of 1,000: 7 stalls + 29 completed runs with error $&gt; 10^{-4}$). <code>PRS23</code> improves steadily with tighter tolerance but still misses 24 at $10^{-12}$. <code>PAIRWISE</code> has the fewest failures at every tolerance tested, with a best of 1 at $10^{-11}$, and never stalls. These are nine settings on one sample, and equal $\varepsilon$ does not mean equal cost. No error quantiles are mixed into this table because stalled runs stop before $t = 10\,P_{\mathrm{bin}}$ (<code>validation/diagnostics/triples_1000_converged/triples_1000_converged_summary.csv</code> gives error statistics over completed runs only). Here <code>steps/orb</code> is the all-run median of <code>steps_done / 10</code>: <code>5000</code> is the 50,000-step cap over 10 orbits (stalled runs stop before completing 10 orbits; at $10^{-8}$, the 470 capped runs lift <code>GLOBAL</code>'s all-run median to <code>170</code> vs. <code>63.6</code> on its 530 completed runs).
+    <code>GLOBAL</code> does best at $\varepsilon = 10^{-5}$ (36 of 1,000: 7 stalls + 29 completed runs with error $&gt; 10^{-4}$). <code>PRS23</code> improves steadily with tighter tolerance but still misses 24 at $10^{-12}$. <code>PAIRWISE</code> has the fewest failures of the three plotted rules at every tolerance tested, with a best of 1 at $10^{-11}$, and never stalls. These are nine settings on one sample, and equal $\varepsilon$ does not mean equal cost. No error quantiles are mixed into this table because stalled runs stop before $t = 10\,P_{\mathrm{bin}}$ (<code>validation/diagnostics/triples_1000_converged/triples_1000_converged_summary.csv</code> gives error statistics over completed runs only). Here <code>steps/orb</code> is the all-run median of <code>steps_done / 10</code>: <code>5000</code> is the 50,000-step cap over 10 orbits (stalled runs stop before completing 10 orbits; at $10^{-8}$, the 470 capped runs lift <code>GLOBAL</code>'s all-run median to <code>170</code> vs. <code>63.6</code> on its 530 completed runs).
+  </p>
+  <p class="caption">The <a href="validation/prior_work/summary.csv">separate comparison of rules</a> also tested RELPRS at all nine tolerances. In order from $10^{-4}$ through $10^{-12}$, it had 61, 14, 9, 4, 2, 2, 3, 4 and 2 misses on the original ensemble, with no stalls. On the fresh ensemble at $10^{-7}$, RELPRS had eight misses and PAIRWISE nine (<a href="#simpler-rules">§4.3</a>).</p>
+
+  <h3 id="global-recovery">4.10 Retrying stalled GLOBAL runs</h3>
+  <p>
+    This separate study asks whether <code>GLOBAL</code>'s stalls at $\varepsilon = 10^{-9}$ are accidents of the exact starting point. It reuses seed <code>2026122801</code> on <code>79cf263</code>, the original ensemble of §4.8. On that sample, <code>GLOBAL</code> hits the 50,000-step cap within 10 inner periods $P$ on 752 of 1,000 triples. All 1,000 were rerun in 16 variants, with the 248 baseline completions as controls. The <a href="index.html#global-recovery">heatmap on the overview page</a> shows every outcome.
+  </p>
+  <div class="tbl-wrap">
+    <table class="compact-tbl">
+      <thead><tr><th>Heatmap columns</th><th>Change</th><th style="white-space:normal;">What it preserves</th></tr></thead>
+      <tbody>
+        <tr><td><code>dt-</code>, <code>dt+</code>, <code>dt70</code>, <code>dt130</code></td><td>First step $0.01P$ multiplied by $1 \mp 10^{-6}$, 0.7 or 1.3</td><td>The exact FP64 initial state</td></tr>
+        <tr><td><code>rotA</code>, <code>rotB</code>, <code>bigA</code>, <code>bigB</code></td><td>Rotation about two axes, by $10^{-6}$ rad, then 0.9 and 1.7 rad</td><td>The ideal physics; coordinates are rounded</td></tr>
+        <tr><td><code>fin-</code>, <code>fin+</code>, <code>axis-</code>, <code>axis+</code></td><td>Inner true anomaly by $\mp 10^{-6}$ rad; inner semimajor axis by a fraction $\mp 10^{-6}$</td><td>Neither; the system itself changes slightly</td></tr>
+        <tr><td><code>ecc-</code>, <code>ecc+</code>, <code>out-</code>, <code>out+</code></td><td>Inner eccentricity by $\mp 10^{-6}$ (absolute); outer true anomaly by $\mp 10^{-6}$ rad</td><td>Neither; the system itself changes slightly</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="tbl-wrap">
+    <table class="compact-tbl">
+      <thead><tr><th style="white-space:normal;">Of the 752 capped triples, finished in at least one of</th><th class="num">Count</th></tr></thead>
+      <tbody>
+        <tr><td>the 4 first-step variants (identical input)</td><td class="num">6</td></tr>
+        <tr><td>those plus the 4 rotations</td><td class="num">12</td></tr>
+        <tr><td>all 16 variants, including changed systems</td><td class="num">13</td></tr>
+        <tr><td><em>Separately:</em> the unchanged run with a 200,000-step cap</td><td class="num">26</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <ul>
+    <li><strong>Small changes rarely help.</strong> 739 of the 752 hit the cap in all 16 variants. The counts above combine several attempts per triple, and only the first row concerns the identical input.</li>
+    <li><strong>They can also hurt.</strong> 27 of the 248 controls hit the cap in at least one variant. Overall, 221 triples finished all 16 variants and 40 had mixed outcomes.</li>
+    <li><strong>A cap means the step budget ran out.</strong> All 726 triples still capped at 200,000 steps had advanced beyond where they stood at 50,000. The data do not show that the step size goes to zero, and they do not establish <code>b6</code> roundoff as the cause.</li>
+    <li><strong>Runs that finished were accurate.</strong> Finishing and meeting the error threshold are separate tests. Every completed ten-period run here passed both.</li>
+    <li><strong>A rescue may not last.</strong> For each of the 13 rescued triples, the first successful variant was restarted for 100 periods with a 500,000-step cap. Two finished. This follow-up covers a selected group and measures completion only, not accuracy.</li>
+    <li><strong>This is not the retry policy of §4.3.</strong> That one starts at $\varepsilon = 10^{-6}$, loosens the tolerance after each stall, and counts force evaluations. This study holds $\varepsilon$ at $10^{-9}$ and counts steps. The two sets of numbers should not be combined.</li>
+  </ul>
+  <p class="caption" style="margin-top:0;">
+    Errors are relative differences in the inner separation at the same epoch. Each completed run with a changed initial state was compared with its own new Taylor-series reference; none was unresolved. Seven attempts on triple <code>291</code> hit the wall-clock limit and were repeated; every repeat reached its step cap, and only the repeats are counted.
+    Data and arm definitions: <a href="validation/global_recovery/README.md"><code>validation/global_recovery/</code></a> (<a href="validation/global_recovery/heatmap_1000x16.svg">full-size heatmap</a>, <a href="validation/global_recovery/outcomes_16_variants.csv" download>16,000 outcomes</a>, <a href="validation/global_recovery/baseline_and_high_cap.csv" download>baseline and higher-cap runs</a>, <a href="validation/global_recovery/followup_100_periods.csv" download>100-period follow-up</a>).
   </p>
 
-  <h3 id="original-benchmarks">4.6 Pham, Rein &amp; Spiegel (2024)-style Benchmarks (Figs. 4–7)</h3>
+  <h3 id="binding">4.11 Binding energy checks</h3>
+  <p>
+    A large position error can come from phase drift alone, so we computed the relative two-body energy $E_{\mathrm{rel}} = \tfrac{1}{2}v_{\mathrm{rel}}^2 - \mu/r$ in separate diagnostic runs. $E_{\mathrm{rel}} \ge 0$ means the pair is instantaneously unbound. For capped runs it refers to the state when they stopped.
+  </p>
+  <div class="tbl-wrap">
+    <table class="compact-tbl">
+      <thead>
+        <tr><th>Case ($\varepsilon = 10^{-9}$)</th><th>GLOBAL</th><th>PRS23</th><th>PAIRWISE</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Uniform field, $e = 0$, 10 orbits: unbound</td><td>0/42</td><td class="bad">22/42, from $a_{\mathrm{ext}} = 562$</td><td>0/42</td></tr>
+        <tr><td>Uniform field, $e = 0.7$, 10 orbits: unbound</td><td>0/42 (24 capped)</td><td class="bad">21/42, from $a_{\mathrm{ext}} = 562$</td><td>0/42</td></tr>
+        <tr><td>Original ensemble, 1,000 triples, 10 orbits: unbound</td><td>0/248 completed</td><td class="bad">3/1,000 (375, 566, 822)</td><td>0/1,000</td></tr>
+        <tr><td>Didymos-2× (synthetic, $e = 0.5$), 20 orbits</td><td>20/20 capped</td><td>0/20 unbound; max error 2.79</td><td>0/20 unbound; max error 2.1e-5</td></tr>
+        <tr><td>Icy binary, 20 orbits</td><td>20/20 capped</td><td>0/20 unbound; max error 0.14</td><td>0/20 unbound; max error 1.8e-7</td></tr>
+        <tr><td>Didymos-nominal (synthetic, $e = 0$), 1.19 km, perihelion, 300 orbits</td><td>20/20 capped</td><td>0/20 unbound; max error 5.8e-3</td><td>0/20 unbound; max error 2.7e-4</td></tr>
+        <tr><td>Didymos-nominal (synthetic, $e = 0.03$), 1.19 km, perihelion, 10 orbits</td><td>20/20 capped</td><td>0/20 unbound; <span class="bad">error &gt; 0.1 in 5/20</span></td><td>0/20 unbound; max error 2.8e-6</td></tr>
+        <tr><td>Didymos-nominal (synthetic, $e = 0.03$), 1.19 km, perihelion, 300 orbits</td><td>20/20 capped</td><td>0/20 unbound; <span class="bad">error &gt; 0.1 in 20/20</span></td><td>0/20 unbound; max error 3.1e-4</td></tr>
+        <tr><td>Didymos-nominal (synthetic, $e = 0.03$), 1.19 km, aphelion, 300 orbits</td><td>20/20 capped</td><td>0/20 unbound; max error 3.0e-3</td><td>0/20 unbound; max error 7.2e-4</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="caption">
+    <code>PRS23</code> is still bound at $a_{\mathrm{ext}} = 316$ ($e = 0$) and $1{,}000$ ($e = 0.7$), although both position errors exceed 1. All 1,000 triple references stay bound. The small differences from §4.12 come from converged references. No run here reached the <code>min_dt</code> floor.
+  </p>
+
+  <h3 id="core-suite">4.12 Physical stress tests</h3>
+  <p>These measurements come from <a href="validation/core_torture_pr2.csv">the stress-test CSV</a>.</p>
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Test Case</th>
+          <th>GLOBAL (2015)</th>
+          <th>PRS23 (2024 default)</th>
+          <th>PAIRWISE (PR 2, <code>e7a07da</code>)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Didymos-2× (synthetic, $e = 0.5$), $a = 2.38$ km, 20 shifts, 20 orbits&Dagger;</td>
+          <td><span class="bad">20/20 stalls</span>, <code>&mdash;</code> (49,999 steps)</td>
+          <td>0/20 stalls, <span class="bad"><code>med=7.12e-1</code>, <code>max=2.79</code></span> (112.5 steps)</td>
+          <td><span class="good">0/20 stalls, <code>med=4.83e-6</code>, <code>max=2.98e-5</code></span> (1,024 steps)</td>
+        </tr>
+        <tr>
+          <td>$10^{-14}\,M_\odot$ icy binary (20 shifts, 20 orbits)</td>
+          <td><span class="bad">20/20 stalls</span>, <code>&mdash;</code> (49,999 steps)</td>
+          <td>0/20 stalls, <span class="bad"><code>med=3.91e-2</code>, <code>max=1.42e-1</code></span> (157.9 steps)</td>
+          <td><span class="good">0/20 stalls, <code>med=4.89e-8</code>, <code>max=1.87e-7</code></span> (1,016.5 steps)</td>
+        </tr>
+        <tr>
+          <td>$a_{\mathrm{ext}} = 0.5$ circular (20 shifts, 10 orbits)</td>
+          <td>0/20 stalls, <code>max=3.69e-12</code> (332 steps)</td>
+          <td><span class="bad">20/20 stalls</span>, <code>&mdash;</code> (49,999 steps)</td>
+          <td><span class="good">0/20 stalls, <code>max=2.64e-12</code></span> (559 steps)</td>
+        </tr>
+        <tr>
+          <td>Static 2-center force saddle&sect;</td>
+          <td><code>5.00e-15</code> (16 steps)</td>
+          <td><code>4.72e-15</code> (281 steps w/ <code>min_dt=1e-13</code>)</td>
+          <td><span class="good"><code>5.00e-15</code> (16 steps)</span></td>
+        </tr>
+        <tr>
+          <td>Softened core ($a_{\mathrm{ext}}=0$; $A/b = 0.1, 0.05, 10^{-3}, 10^{-5}$)</td>
+          <td><code>0..5.64e-13</code> (365–497 steps)</td>
+          <td><code>2.7e-16..5.86e-13</code> (4,304–4,305 steps)</td>
+          <td><span class="good"><code>0..5.43e-13</code> (440–444 steps)</span></td>
+        </tr>
+        <tr>
+          <td>Softened core ($a_{\mathrm{ext}}=10^3$; same $A/b$)</td>
+          <td><code>0..2.27e-7</code> (42–207 steps)</td>
+          <td><span class="bad"><code>1.59e-3..1.92</code></span> (19–23 steps)</td>
+          <td><span class="good"><code>0..2.27e-9</code> (207–208 steps)</span></td>
+        </tr>
+        <tr>
+          <td>Unit rescaling ($10^{-12}, 1, 10^{12}, 10^{\pm 80}$)</td>
+          <td><code>&le; 2.14e-15</code> (37 steps)</td>
+          <td><code>&le; 1.93e-15</code> (37 steps)</td>
+          <td><span class="good"><code>&le; 3.00e-15</code> (37 steps across all 5)</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="caption">
+    Where all 20 runs hit the 50,000-step safety cap before the target epoch, accuracy is reported as <code>&mdash;</code> rather than quoting premature-epoch differences.
+    &Dagger;Uses Didymos–Dimorphos masses and heliocentric orbit, but 2&times; the nominal separation (1.19 km) and $e = 0.5$; §4.11 covers the nominal separation. Each shift varies the inner true anomaly and the first step together, so these are not 20 independent systems.
+    &sect;An inertial force saddle between two fixed centers, not the rotating $L_1$ problem.
+    Errors are relative position errors for the binaries, and $|\Delta x|$ divided by the oscillation amplitude for the softened cores.
+    <strong>Step floor:</strong> in a <code>79cf263</code> rerun that counts steps at <code>min_dt</code>, <code>PRS23</code> reached the floor in the $a_{\mathrm{ext}} = 0.5$ runs (all stalled), the saddle (53 of 281 steps) and the softened cores with $a_{\mathrm{ext}} = 0$ (161&ndash;162 of about 4,304 steps). Those runs finish only with the help of the chosen floor, so their step counts depend on it. <code>GLOBAL</code> and <code>PAIRWISE</code> had no floor hits in this table. In the known double-zero failure ($a = j = 0$), <code>PRS23</code> and <code>PAIRWISE</code> both reach the floor and stall.
+  </p>
+
+  <h3 id="original-benchmarks">4.13 Pham, Rein &amp; Spiegel (2024)-style benchmarks, Figs. 4–7</h3>
   <p>These are comparisons in the style of <a href="https://arxiv.org/html/2401.02849v1#S4">the paper’s tests</a>. Our <a href="validation/run_prs24_pr2.py">Plot 4 driver</a> targets 100 initial Jupiter periods at 120 logarithmically spaced tolerances from $10^{-10}$ to $10^{-3}$ inclusive. It allows the final step to pass the target. Plot 5 covers $10^7$ rad (about 1.59 Myr), roughly one sixtieth of the paper’s $10^8$ years. Plot 6 extends from the paper’s smallest $1-e=10^{-3}$ down to $10^{-4}$, where PAIRWISE has its worst cell. Plot 7 uses one cluster per separation. The paper used 300 realizations across its separation study.</p>
   <ul>
     <li><strong>Plot 4 (Outer Solar System error vs. $\varepsilon$, 120 points):</strong> <code>GLOBAL</code> <code>med=8.72e-16, max=6.66e-12</code>; <code>PRS23</code> <code>med=1.56e-15, max=1.76e-10</code>; <code>PAIRWISE</code> <code>med=1.37e-15, max=1.76e-10</code> (0 stalls).</li>
@@ -986,322 +1251,84 @@
       At each separation all modes use the same initial cluster and integration interval.</li>
   </ul>
 
-  <h3 id="binding">4.7 Do the Binaries Stay Bound? (<code>79cf263</code>)</h3>
-  <p>
-    A large position error can come from phase drift alone, so we computed the relative two-body energy $E_{\mathrm{rel}} = \tfrac{1}{2}v_{\mathrm{rel}}^2 - \mu/r$ in separate diagnostic runs. $E_{\mathrm{rel}} \ge 0$ means the pair is instantaneously unbound. For capped runs it refers to the state when they stopped.
-  </p>
-  <div class="tbl-wrap">
-    <table class="compact-tbl">
-      <thead>
-        <tr><th>Case ($\varepsilon = 10^{-9}$)</th><th>GLOBAL</th><th>PRS23</th><th>PAIRWISE</th></tr>
-      </thead>
-      <tbody>
-        <tr><td>Uniform field, $e = 0$, 10 orbits: unbound</td><td>0/42</td><td class="bad">22/42, from $a_{\mathrm{ext}} = 562$</td><td>0/42</td></tr>
-        <tr><td>Uniform field, $e = 0.7$, 10 orbits: unbound</td><td>0/42 (24 capped)</td><td class="bad">21/42, from $a_{\mathrm{ext}} = 562$</td><td>0/42</td></tr>
-        <tr><td>1,000 triples, 10 orbits: unbound</td><td>0/248 completed</td><td class="bad">3/1,000 (375, 566, 822)</td><td>0/1,000</td></tr>
-        <tr><td>Didymos-like, $e = 0.5$, 20 orbits</td><td>20/20 capped</td><td>0/20 unbound; max error 2.79</td><td>0/20 unbound; max error 2.1e-5</td></tr>
-        <tr><td>Icy binary, 20 orbits</td><td>20/20 capped</td><td>0/20 unbound; max error 0.14</td><td>0/20 unbound; max error 1.8e-7</td></tr>
-        <tr><td>Didymos at 1.19 km, $e = 0$, perihelion, 300 orbits</td><td>20/20 capped</td><td>0/20 unbound; max error 5.8e-3</td><td>0/20 unbound; max error 2.7e-4</td></tr>
-        <tr><td>Didymos at 1.19 km, $e = 0.03$, perihelion, 10 orbits</td><td>20/20 capped</td><td>0/20 unbound; <span class="bad">error &gt; 0.1 in 5/20</span></td><td>0/20 unbound; max error 2.8e-6</td></tr>
-        <tr><td>Didymos at 1.19 km, $e = 0.03$, perihelion, 300 orbits</td><td>20/20 capped</td><td>0/20 unbound; <span class="bad">error &gt; 0.1 in 20/20</span></td><td>0/20 unbound; max error 3.1e-4</td></tr>
-        <tr><td>Didymos at 1.19 km, $e = 0.03$, aphelion, 300 orbits</td><td>20/20 capped</td><td>0/20 unbound; max error 3.0e-3</td><td>0/20 unbound; max error 7.2e-4</td></tr>
-      </tbody>
-    </table>
-  </div>
-  <p class="caption">
-    <code>PRS23</code> is still bound at $a_{\mathrm{ext}} = 316$ ($e = 0$) and $1{,}000$ ($e = 0.7$), although both position errors exceed 1. All 1,000 triple references stay bound. The small differences from §4.3 come from converged references. No run here reached the <code>min_dt</code> floor.
-  </p>
-
-  <h3 id="fresh-seed">4.8 Fresh Ensemble of 1,000 Triples by External Pull (<code>79cf263</code>)</h3>
-  <p>
-    The pull ratio is $(M_\star/R^2)/(m_{\mathrm{bin}}/r^2)$ with semi-major axes $R$ and $r$. Its bins were chosen after seeing seed <code>2026122801</code>, so we repeated the test once on a new seed, <code>2026122901</code>, fixed before it was generated. All 1,000 references converged (largest difference between two Taylor orders $1.3\times10^{-18}$). All three modes finished. Misses are errors above $10^{-4}$ at $\varepsilon = 10^{-9}$.
-  </p>
-  <div class="tbl-wrap">
-    <table class="compact-tbl study-results">
-      <thead><tr><th>Pull ratio</th><th class="num">PRS23 misses, new seed</th><th class="num">RELPRS misses, new seed</th><th class="num">PAIRWISE misses, new seed</th><th class="num">PRS23 misses, old seed</th><th class="num">RELPRS misses, old seed</th><th class="num">PAIRWISE misses, old seed</th></tr></thead>
-      <tbody>
-        <tr><td>Below 10</td><td class="num">5 / 776</td><td class="num">2 / 776</td><td class="num">2 / 776</td><td class="num">5 / 795</td><td class="num">2 / 795</td><td class="num">3 / 795</td></tr>
-        <tr><td>10 to 100</td><td class="num bad">28 / 134</td><td class="num">1 / 134</td><td class="num good">1 / 134</td><td class="num bad">36 / 119</td><td class="num">0 / 119</td><td class="num good">1 / 119</td></tr>
-        <tr><td>100 to 1,000</td><td class="num bad">61 / 70</td><td class="num">0 / 70</td><td class="num good">0 / 70</td><td class="num bad">59 / 67</td><td class="num">0 / 67</td><td class="num good">0 / 67</td></tr>
-        <tr><td>Above 1,000</td><td class="num bad">19 / 20</td><td class="num">1 / 20</td><td class="num good">1 / 20</td><td class="num bad">18 / 19</td><td class="num">0 / 19</td><td class="num good">0 / 19</td></tr>
-      </tbody>
-    </table>
-  </div>
-  <p class="caption">
-    The counts in §§4.8–4.9 use the earlier RELPRS prototype on <code>79cf263</code>. The endpoint implementation at <code>a54221f</code> matched its step counts on the fresh ensemble (seed 2026122901) in 999/1,000 inertial runs (one extra step on 671) and all 1,000 boosted runs. Total force counts agreed within 0.01%. Arithmetic order differs, so the final states need not match bitwise.
-  </p>
-  <p class="caption">
-    Three of <code>PAIRWISE</code>'s four misses on the new seed (<code>68</code>, <code>540</code>, <code>547</code>) fall to $2\times10^{-7}$ or below in a frame moving with the binary, so they are coordinate roundoff. The fourth (<code>671</code>, error 0.019) falls only to 0.0011, still a miss. Its pericenter shrinks to $8\times10^{-9}$ AU, and all three pairwise rules below miss it at every tolerance checked ($10^{-5}$ to $10^{-12}$), in both frames. That suggests roundoff sensitivity but does not prove it.
-  </p>
-
-  <h3 id="simpler-rules">4.9 Do Simpler Published Rules Work as Well? (<code>79cf263</code>)</h3>
-  <p>
-    We put three alternatives into the same IAS15 code: <code>RELPRS</code>, which is <code>PRS23</code> applied to each pair's total relative acceleration, jerk and snap, taking the minimum (our reading of the suggestion in Pham, Rein &amp; Spiegel 2024, not code from that paper); a pair free-fall plus flyby timescale (after Boekholt et al. 2022); and the tidal-tensor timescale (Grudi&cacute; &amp; Hopkins 2020). Each is scaled to give <code>PRS23</code>'s step on an isolated circular orbit. These are our implementations, not the authors' codes. <code>PAIRWISE</code> differs from <code>RELPRS</code> in estimating each pair's mutual gravitational timescale and in keeping a single-particle check.
-  </p>
-  <div class="tbl-wrap">
-    <table class="compact-tbl">
-      <thead>
-        <tr><th>Misses in 1,000 completed runs (fresh seed) and total force evaluations</th><th class="num">$10^{-7}$</th><th class="num">evals</th><th class="num">$10^{-9}$</th><th class="num">evals</th><th class="num">$10^{-11}$</th><th class="num">evals</th></tr>
-      </thead>
-      <tbody>
-        <tr><td><code>PRS23</code> (default)</td><td class="num">193</td><td class="num">8.5M</td><td class="num">113</td><td class="num">12.5M</td><td class="num">51</td><td class="num">20.2M</td></tr>
-        <tr><td><code>PRS23</code> on each pair's relative motion (<code>RELPRS</code>)</td><td class="num">8</td><td class="num">9.6M</td><td class="num">4</td><td class="num">15.0M</td><td class="num">4</td><td class="num">25.9M</td></tr>
-        <tr><td>Pair free-fall + flyby</td><td class="num">35</td><td class="num">7.7M</td><td class="num">15</td><td class="num">11.8M</td><td class="num">4</td><td class="num">18.8M</td></tr>
-        <tr><td>Tidal tensor</td><td class="num">41</td><td class="num">7.3M</td><td class="num">21</td><td class="num">11.1M</td><td class="num">6</td><td class="num">17.6M</td></tr>
-        <tr><td><code>PAIRWISE</code></td><td class="num">9</td><td class="num">9.6M</td><td class="num">4</td><td class="num">15.0M</td><td class="num">4</td><td class="num">25.9M</td></tr>
-      </tbody>
-    </table>
-  </div>
-  <div class="tbl-wrap">
-    <table class="compact-tbl">
-      <thead><tr><th>Median steps, 5 random starts, $\varepsilon = 10^{-9}$</th><th class="num">PRS23</th><th class="num">RELPRS</th><th class="num">Free-fall + flyby</th><th class="num">Tidal</th><th class="num">PAIRWISE</th></tr></thead>
-      <tbody>
-        <tr><td>Disk, <em>N</em> = 200</td><td class="num">177</td><td class="num">234</td><td class="num">172</td><td class="num">172</td><td class="num">184</td></tr>
-        <tr><td>Plummer sphere, <em>N</em> = 200</td><td class="num">87</td><td class="num">221</td><td class="num">49</td><td class="num">22</td><td class="num">87</td></tr>
-      </tbody>
-    </table>
-  </div>
+  <h3 id="test-suites">4.14 Automated test suites</h3>
   <ul>
-    <li><strong>Why change the pair check?</strong> Even far apart, two bodies can have substantial relative acceleration, jerk and snap from other sources. Separation alone cannot bound the RELPRS timescale away from zero. Near cancellation of the total accelerations can drive it to zero at finite relative jerk. PAIRWISE uses the positive scale $\mu/r_s^2$ for massive pairs at finite nonzero softened separation, skips pairs of two massless particles and stretches the timestep for weak interactions. The separate single-body check uses $0.25$ times the squared Aarseth timescale as a guard at ordinary acceleration zeros.</li>
-    <li><strong>Screening and elapsed time.</strong> The scan remains $O(N^2)$, but $r_s^2 \ge 10\,\tau_{\min}^2 v^2 + \tau_{\min}^4 a^2$ permits early rejection (also require $3r_s^3 \ge \tau_{\min}^2\mu$ with softening, <a href="#derivation-prefilter">§3.1</a>). In the <a href="#mixed-timing">current 15-system M2 comparison</a> (<code>a54221f</code>), median wall-time overhead relative to PRS23 was +1.77% for PAIRWISE (−1.56% to +6.02%) and +24.07% for RELPRS. See <a href="#timing">§4.2</a> for the earlier build. Few-body hierarchies offer few pairs to screen. Free-fall plus flyby also reached four misses at the tighter tolerance of $10^{-11}$.</li>
-    <li><strong>All three alternatives greatly reduce the failures.</strong> At $\varepsilon = 10^{-9}$ on the new seed, <code>PRS23</code> fails on 113 of 1,000 triples; <code>RELPRS</code>, free-fall + flyby and tidal fail on 4, 15 and 21. The remedy does not depend on <code>PAIRWISE</code>'s particular form.</li>
-    <li><strong>On the triples, the 2024 suggestion ties <code>PAIRWISE</code> at $\varepsilon = 10^{-9}$</strong>, with 4 misses each and 15.04M against 15.03M force evaluations. Only two misses are shared: <code>RELPRS</code> misses <code>540</code>, <code>542</code>, <code>671</code> and <code>819</code>; <code>PAIRWISE</code> misses <code>68</code>, <code>540</code>, <code>547</code> and <code>671</code>.</li>
-    <li><strong>With 200 bodies, the 2024 suggestion took 1.3 to 2.5 times as many steps as <code>PAIRWISE</code></strong> in these two systems. <a href="#step-cost">§4.11</a> separates two causes. This is a count of steps in two different kinds of system. It does not show a trend with $N$, a wall-clock saving or better accuracy. No rule stalled.</li>
-    <li><strong><code>GLOBAL</code> with retries is accurate but slower.</strong> Its stalls are visible, so a user can rerun at a looser tolerance. Starting at $10^{-6}$ and loosening tenfold after each stall, every triple finishes, with 7 misses on the new seed and 9 on the old one, for 112M and 94M force evaluations (all attempts counted, 50,000-step cap). <code>PAIRWISE</code> at $10^{-9}$ has 4 misses on each, for about 15M. Retrying at a <em>fixed</em> tolerance is a different policy, tested in <a href="#global-recovery">§4.10</a>.</li>
-    <li><strong>The free-fall and tidal rules take fewer steps, and miss more triples at a given cost.</strong> They need a tighter tolerance to match <code>PAIRWISE</code>. They are also much simpler, and they respond only to gravity.</li>
+    <li><strong>C oracle &amp; sanity suite (<code>test_pr2_oracle.c</code>):</strong> <strong>5/5 sections PASS</strong> — minimum agrees with unfiltered pairwise evaluation at $10^{-13}$ relative tolerance in 200/200 clusters, with 0/100,000 near-boundary disagreements (including general $N = 4$, $v_{\mathrm{end}} \ne 0$, $b &gt; 0$, $\Delta t \ne 1$, equal-mass and $1:10^{-7}$ softened-cap checks), subnormal/overflow/OOM, PC guards, full-plane <code>will_remove_particle</code>, <code>TREE</code>/<code>COMPENSATED</code>/<code>CUSTOM</code>/<code>N_var</code>, $10^{\pm 80}$ rescaling, <code>MERCURIUS</code>/<code>TRACE</code>, and bitwise <code>Simulationarchive</code> restart. The original test logs are not archived.</li>
+    <li><strong>Benchmarked PR 2 (<code>a54221f</code>).</strong> The recorded Python unittest run passed 923/924 tests. Only <code>test_horizons</code> errored (SSL). The archived <code>test_pr2_oracle</code> passed all five sections.</li>
+    <li><strong>Earlier full REBOUND Python <code>unittest</code> suite:</strong> <code>1b36f3f</code>: <strong>913/914 PASS</strong>; <code>79cf263</code> (<code>PRS23</code> default): <strong>917/918 PASS</strong>; <code>79cf263</code> (temporary default-flip to <code>PAIRWISE</code>): <strong>917/918 PASS</strong>. Sole error in all three runs is <code>test_horizons.py::test_earth</code> (local pyenv Python 3.9 built without SSL).</li>
   </ul>
-  <p class="caption">
-    The $N$-body runs are short (30 time units for the disk, 0.3 for the sphere), and at this tolerance energy error was at most $3\times10^{-10}$ in both. For direct timing on different inputs, see <a href="#mixed-timing">§4.14</a>.
-    Plan, code and data: <a href="https://github.com/dsspiegel/ias15-freefall/tree/main/validation/prior_work"><code>validation/prior_work/</code></a>.
-  </p>
-
-  <h3 id="global-recovery">4.10 Can a Small Change Rescue a Stalled <code>GLOBAL</code> Run?</h3>
-  <p>
-    This separate study asks whether <code>GLOBAL</code>'s stalls at $\varepsilon = 10^{-9}$ are accidents of the exact starting point. It reuses seed <code>2026122801</code> on <code>79cf263</code>, the diagnostic set of §4.4, not the fresh seed of §4.8 and §4.9. There, <code>GLOBAL</code> hits the 50,000-step cap within 10 inner periods $P$ on 752 of 1,000 triples. All 1,000 were rerun in 16 variants, with the 248 baseline completions as controls. The <a href="index.html#global-recovery">heatmap on the overview page</a> shows every outcome.
-  </p>
-  <div class="tbl-wrap">
-    <table class="compact-tbl">
-      <thead><tr><th>Heatmap columns</th><th>Change</th><th style="white-space:normal;">What it preserves</th></tr></thead>
-      <tbody>
-        <tr><td><code>dt-</code>, <code>dt+</code>, <code>dt70</code>, <code>dt130</code></td><td>First step $0.01P$ multiplied by $1 \mp 10^{-6}$, 0.7 or 1.3</td><td>The exact FP64 initial state</td></tr>
-        <tr><td><code>rotA</code>, <code>rotB</code>, <code>bigA</code>, <code>bigB</code></td><td>Rotation about two axes, by $10^{-6}$ rad, then 0.9 and 1.7 rad</td><td>The ideal physics; coordinates are rounded</td></tr>
-        <tr><td><code>fin-</code>, <code>fin+</code>, <code>axis-</code>, <code>axis+</code></td><td>Inner true anomaly by $\mp 10^{-6}$ rad; inner semimajor axis by a fraction $\mp 10^{-6}$</td><td>Neither; the system itself changes slightly</td></tr>
-        <tr><td><code>ecc-</code>, <code>ecc+</code>, <code>out-</code>, <code>out+</code></td><td>Inner eccentricity by $\mp 10^{-6}$ (absolute); outer true anomaly by $\mp 10^{-6}$ rad</td><td>Neither; the system itself changes slightly</td></tr>
-      </tbody>
-    </table>
-  </div>
-  <div class="tbl-wrap">
-    <table class="compact-tbl">
-      <thead><tr><th style="white-space:normal;">Of the 752 capped triples, finished in at least one of</th><th class="num">Count</th></tr></thead>
-      <tbody>
-        <tr><td>the 4 first-step variants (identical input)</td><td class="num">6</td></tr>
-        <tr><td>those plus the 4 rotations</td><td class="num">12</td></tr>
-        <tr><td>all 16 variants, including changed systems</td><td class="num">13</td></tr>
-        <tr><td><em>Separately:</em> the unchanged run with a 200,000-step cap</td><td class="num">26</td></tr>
-      </tbody>
-    </table>
-  </div>
-  <ul>
-    <li><strong>Small changes rarely help.</strong> 739 of the 752 hit the cap in all 16 variants. The counts above combine several attempts per triple, and only the first row concerns the identical input.</li>
-    <li><strong>They can also hurt.</strong> 27 of the 248 controls hit the cap in at least one variant. Overall, 221 triples finished all 16 variants and 40 had mixed outcomes.</li>
-    <li><strong>A cap means the step budget ran out.</strong> All 726 triples still capped at 200,000 steps had advanced beyond where they stood at 50,000. The data do not show that the step size goes to zero, and they do not establish <code>b6</code> roundoff as the cause.</li>
-    <li><strong>Runs that finished were accurate.</strong> Finishing and meeting the error threshold are separate tests. Every completed ten-period run here passed both.</li>
-    <li><strong>A rescue may not last.</strong> For each of the 13 rescued triples, the first successful variant was restarted for 100 periods with a 500,000-step cap. Two finished. This follow-up covers a selected group and measures completion only, not accuracy.</li>
-    <li><strong>This is not the retry policy of §4.9.</strong> That one starts at $\varepsilon = 10^{-6}$, loosens the tolerance after each stall, and counts force evaluations. This study holds $\varepsilon$ at $10^{-9}$ and counts steps. The two sets of numbers should not be combined.</li>
-  </ul>
-  <p class="caption" style="margin-top:0;">
-    Errors are relative differences in the inner separation at the same epoch. Each completed run with a changed initial state was compared with its own new Taylor-series reference; none was unresolved. Seven attempts on triple <code>291</code> hit the wall-clock limit and were repeated; every repeat reached its step cap, and only the repeats are counted.
-    Data and arm definitions: <a href="validation/global_recovery/README.md"><code>validation/global_recovery/</code></a> (<a href="validation/global_recovery/heatmap_1000x16.svg">full-size heatmap</a>, <a href="validation/global_recovery/outcomes_16_variants.csv" download>16,000 outcomes</a>, <a href="validation/global_recovery/baseline_and_high_cap.csv" download>baseline and higher-cap runs</a>, <a href="validation/global_recovery/followup_100_periods.csv" download>100-period follow-up</a>).
-  </p>
-
-  <h3 id="step-cost">4.11 Why Did the Direct Relative Rule Take More Steps? (<code>79cf263</code>)</h3>
-  <p>
-    <code>PAIRWISE</code> differs from <code>RELPRS</code> in two ways. It uses the derivatives of each pair's <em>mutual</em> gravity instead of its total relative motion. It also lengthens a pair's time by $S^{1/7}$, where $S=\max(1,\|\mathbf a\|r_s^2/\mu)$. We switched these on one at a time, keeping <code>PAIRWISE</code>'s single-particle check (P1) in every version. <code>PRS23</code> is in REBOUND and the last row is frozen PAIRWISE. Here RELPRS is the earlier prototype. The other combinations are experimental.
-  </p>
-  <div class="tbl-wrap">
-    <table class="compact-tbl">
-      <thead>
-        <tr><th style="white-space:normal;">Median steps, <em>N</em> = 200, $\varepsilon = 10^{-9}$</th><th class="num" style="white-space:normal;">Disk, 5 earlier starts</th><th class="num" style="white-space:normal;">Disk, 20 new</th><th class="num" style="white-space:normal;">Plummer, 5 earlier</th><th class="num" style="white-space:normal;">Plummer, 20 new</th></tr>
-      </thead>
-      <tbody>
-        <tr><td><code>PRS23</code> (2024 default)</td><td class="num">177</td><td class="num">187</td><td class="num">87</td><td class="num">77</td></tr>
-        <tr><td><code>RELPRS</code> (no P1)</td><td class="num">234</td><td class="num">235</td><td class="num">221</td><td class="num">212.5</td></tr>
-        <tr><td><strong>P1 alone, no pair estimate</strong></td><td class="num">177</td><td class="num">186.5</td><td class="num">87</td><td class="num">76.5</td></tr>
-        <tr><td>P1 + total relative motion</td><td class="num">237</td><td class="num">240.5</td><td class="num">221</td><td class="num">212.5</td></tr>
-        <tr><td>P1 + total relative motion + stretch</td><td class="num">180</td><td class="num">186.5</td><td class="num">192</td><td class="num">178</td></tr>
-        <tr><td>P1 + mutual gravity</td><td class="num">220</td><td class="num">226</td><td class="num">87</td><td class="num">76.5</td></tr>
-        <tr><td><strong>P1 + mutual gravity + stretch = frozen <code>PAIRWISE</code></strong></td><td class="num">184</td><td class="num">186.5</td><td class="num">87</td><td class="num">76.5</td></tr>
-      </tbody>
-    </table>
-  </div>
-  <ul>
-    <li><strong>Disk: the cost is weak pairs.</strong> The star dominates the relative acceleration of close neighbours, whose pull on each other is slight. Stretching the time of such weak pairs removes all the extra steps on the new starts, whichever derivatives are used. Changing only the derivatives removes about a quarter.</li>
-    <li><strong>Plummer sphere: the cost is the choice of derivatives.</strong> Using mutual gravity removes all the extra steps, and the stretch then adds nothing. The stretch alone removes about 0.3 of them.</li>
-    <li><strong>These tests do not show that the pair estimate is needed.</strong> P1 alone takes the same number of steps as <code>PAIRWISE</code> in 42 of 50 starts, and differs by at most 7 steps in the rest. The case for pairs rests on the triples of <a href="#fresh-seed">§4.8</a>, not on these systems.</li>
-  </ul>
-  <p class="caption">
-    Two short, unsoftened test systems at one $N$ and one tolerance. These are step counts, not accuracy or wall-clock time. How the extra steps divide between the causes depends on which change is made first. All 500 runs finished without retries or <code>min_dt</code> floor hits.
-    Data, two further variants and code: <a href="validation/step_cost/README.md"><code>validation/step_cost/</code></a>.
-  </p>
-
-  <h3 id="weak-torque">4.12 Can Conserved Angular Momentum Hide a Wrong Transfer?</h3>
-  <p>
-    The stretch saves steps by treating weak pairs loosely. That is a good trade if a weak pull stays unimportant. But the resulting errors could build up over many orbits. We tested this with a unit star and two equal small masses on perpendicular circular orbits of radius 1 ($G = 1$), offset in phase by 0.04 so that they pass closely twice per orbit. With $\mathbf{x}_1$ and $\mathbf{x}_2$ measured from the star, the first body's specific angular momentum changes as
-  </p>
-  $$\frac{d}{dt}\left(\mathbf{x}_1\times\dot{\mathbf{x}}_1\right) = G m_2\,(\mathbf{x}_1\times\mathbf{x}_2)\left(\frac{1}{|\mathbf{x}_2-\mathbf{x}_1|^3}-\frac{1}{|\mathbf{x}_2|^3}\right).$$
-  <p>
-    The first orbit starts in the $xy$ plane and the second in the $xz$ plane. We call the change in the first body’s $y$ component of specific angular momentum about the star the <em>transfer</em>. We measure $\Delta h_y = \hat{\mathbf y}\cdot[\mathbf{x}_1\times\dot{\mathbf{x}}_1]_0^T$, rotating the axis with the initial conditions. This component starts at zero and tracks a tilt of the orbit. The signed error is $(\Delta h_y - \Delta h_{y,\mathrm{ref}})/\Delta h_{y,\mathrm{ref}}$.
-  </p>
-  <p>
-    In the circular approximation, part of the projected torque reverses sign during each pass and cancels. The rest has the same sign at every pass here, so it accumulates. Long steps can misjudge that contribution even when the total angular momentum of all three bodies in the inertial frame barely changes.
-  </p>
-  <div class="tbl-wrap">
-    <table class="compact-tbl">
-      <thead>
-        <tr><th>Frozen rule</th><th class="num" style="white-space:normal;">Reference transfer</th><th class="num" style="white-space:normal;">Signed error</th><th class="num" style="white-space:normal;">Range of 8 variants</th><th class="num" style="white-space:normal;">Absolute error</th><th class="num" style="white-space:normal;">Drift in total</th></tr>
-      </thead>
-      <tbody>
-        <tr><td>1 orbit</td><td class="num">$-7.99\times10^{-11}$</td><td class="num">&minus;3.6%</td><td class="num">&minus;8.2% to +0.2%</td><td class="num">$2.9\times10^{-12}$</td><td class="num">$6.4\times10^{-17}$</td></tr>
-        <tr><td>8 orbits</td><td class="num">$-6.39\times10^{-10}$</td><td class="num">&minus;2.9%</td><td class="num">&minus;4.5% to &minus;1.3%</td><td class="num">$1.8\times10^{-11}$</td><td class="num">$1.9\times10^{-16}$</td></tr>
-        <tr><td>64 orbits</td><td class="num">$-5.11\times10^{-9}$</td><td class="num">&minus;3.1%</td><td class="num">&minus;3.7% to &minus;2.8%</td><td class="num">$1.6\times10^{-10}$</td><td class="num">$4.3\times10^{-16}$</td></tr>
-      </tbody>
-    </table>
-  </div>
-  <p class="caption">
-    Medians over measured integrations with frozen <code>PAIRWISE</code> (<code>79cf263</code>) of <em>one</em> synthetic system, in eight numerical variants (rotated coordinates and a different first step), at $\varepsilon = 10^{-9}$ and nominal weakness $S_0 = 10^7$ at closest approach. Negative errors mean too little transfer. The first body's own specific angular momentum is 1 in these units; the drift is relative to the total. <a href="index.html#weak-torque">Figure on the overview page</a>.
-  </p>
-  <p><strong>All three modes made percent-level errors.</strong> At this mass scale the median absolute transfer error was 1.27% for PRS23, 1.86% for GLOBAL and 3.08% for PAIRWISE. At the other three masses PAIRWISE did better than PRS23. <a href="#matched-modes">Compare four mass scales and crossing phases →</a></p>
-  <ul>
-    <li><strong>Step placement explains it, after the fact.</strong> For frozen PAIRWISE at all four mass scales, we summed the analytic torque, on unperturbed circles, at the step times the integrator had recorded. This replay is not an integration. It matches the measured error at 64 orbits to within 0.001 percentage points, but it needs the recorded steps, so it cannot predict the error.</li>
-  </ul>
-  <p>
-    <strong>Slightly different periods.</strong> To avoid relying on exact repetition, the second orbit was made slightly larger or smaller. Two phase offsets (0.025, 0.08), four nominal strengths and two signs give 16 physical configurations, each run in three numerical variants for 32 orbits.
-  </p>
-  <div class="tbl-wrap">
-    <table class="compact-tbl">
-      <thead>
-        <tr><th>Setting</th><th class="num" style="white-space:normal;">Mean force calls</th><th class="num" style="white-space:normal;">Median absolute error</th><th class="num" style="white-space:normal;">Worst absolute error</th><th class="num" style="white-space:normal;">Runs with a resolved error</th></tr>
-      </thead>
-      <tbody>
-        <tr><td><strong>Frozen <code>PAIRWISE</code></strong>: $S^{1/7}$, $\eta = 0.175$</td><td class="num">34,359</td><td class="num">$8.8\times10^{-13}$</td><td class="num">$1.6\times10^{-9}$</td><td class="num">45 of 48</td></tr>
-        <tr><td><em>Experimental</em>: $S^{1/15}$, $\eta = 0.26$</td><td class="num">35,409</td><td class="num">below limit</td><td class="num">$1.0\times10^{-15}$</td><td class="num">0 of 48</td></tr>
-        <tr><td><em>Experimental</em>: no stretch, $\eta = 0.547$</td><td class="num">44,085</td><td class="num">below limit</td><td class="num">below limit</td><td class="num">0 of 48</td></tr>
-        <tr><td><em>Experimental</em>: $S^{1/7}$, $\eta = 0.075$</td><td class="num">60,832</td><td class="num">below limit</td><td class="num">below limit</td><td class="num">0 of 48</td></tr>
-      </tbody>
-    </table>
-  </div>
-  <p class="caption">
-    $\eta = (5040\,\varepsilon)^{1/7}$ scales every step, including the single-particle check. An error counts as resolved if it exceeds both $10^{-15}$ and ten times the difference between two tight reference integrations, which is at most $3.6\times10^{-16}$ here. &ldquo;Below limit&rdquo; means under $10^{-15}$; such values cannot be ranked. Force calls are evaluations of the whole system, including retries, not wall-clock time.
-  </p>
-  <ul>
-    <li><strong>Frozen <code>PAIRWISE</code> missed by more than 1% in 16 runs, from 6 of the 16 configurations.</strong> All had the smaller offset, and the errors went both ways. The largest was 14% too much transfer.</li>
-    <li><strong>The first experimental setting changes two things:</strong> the stretch and the tolerance ($\varepsilon \approx 1.6\times10^{-8}$). In the equal-period test at $S_0 = 10^7$, changing only the stretch raised the force calls by 42%. After seeing these results we also tried $S^{1/7}$ at $\eta = 0.16$. It used 8% more calls than the frozen rule and still missed by up to 16%.</li>
-    <li><strong>This is not a proposed default.</strong> The settings were compared on synthetic systems chosen to expose weak encounters. They do not establish a best exponent or show how errors behave in large systems. On the 2,000 triples of §4.4 and §4.8, the first experimental setting used 23% fewer force calls but exceeded the $10^{-4}$ error threshold on 10, against 8 for frozen <code>PAIRWISE</code>: it cleared 2 misses and added 4. Changing only the stretch gave 7 misses at the same cost, clearing 3 and adding 2. These counts are too small to rank the rules.</li>
-    <li id="long-binaries"><strong>The frozen rule gave the lowest median error at every initial step size tested.</strong> We ran four synthetic Didymos analogues for 300 binary periods, with 20 starting phases each. The relative error in the binary separation vector exceeded $10^{-4}$ in <strong>47 of 80</strong> starts with frozen <code>PAIRWISE</code>, <strong>59</strong> with only the stretch changed to $S^{1/15}$, and <strong>55</strong> with that stretch and $\eta=0.26$. The first two settings took the same number of accepted steps on every start.</li>
-    <li><strong>The threshold counts were more sensitive to the initial step.</strong> We repeated all 80 starts with the initial step multiplied by 0.99, 1.01, 0.8 and 1.2. At 0.8 the frozen rule had the most exceedances (58, versus 50 and 54 in the same order as above). It had the fewest at the other three multipliers.</li>
-    <li><strong>Were the steps too long?</strong> For eight starts selected after examining the errors, we replayed all three accepted step sequences with a tightly converged Gauss–Radau solver in double-double arithmetic and Jacobi coordinates. All 24 relative errors fell below $10^{-12}$. Those schedules could resolve the motion in this calculation. The replay also changed the coordinates, convergence and final time adjustment, so it cannot isolate a single cause. <a href="validation/weak_torque/README.md#binary-analogues">Selection, data and replay code →</a></li>
-    <li><strong>Whether it matters depends on the question.</strong> The largest miss is $1.6\times10^{-9}$ of a body's own angular momentum. The <a href="#matched-modes">matched comparison</a> covers equal periods only.</li>
-  </ul>
-  <p class="caption">
-    References are IAS15 with no stretch at $\eta = 0.055$, checked at $\eta = 0.088$. No run stalled, reached the <code>min_dt</code> floor or hit the corrector's iteration limit. The study also tried a geometric step cap, which has not been reviewed and is left out.
-    Raw runs, all settings and code: <a href="validation/weak_torque/README.md"><code>validation/weak_torque/</code></a>.
-  </p>
-
-  <h4 id="matched-modes">Which rules miss the transfer?</h4>
-  <p>Each cell gives the median absolute fractional error in $\Delta h_y$, expressed as a percentage, after 64 orbits. Each row uses the same eight numerical variants across modes, varying the coordinate rotation and first step. Increasing $S_0$ reduces both small masses at fixed geometry. All 96 runs completed at $\varepsilon=10^{-9}$ with relative drift in total angular momentum below $1.2\times10^{-15}$. RELPRS was not included.</p>
-  <div class="tbl-wrap"><table class="compact-tbl" aria-label="Median absolute transfer error after 64 orbits">
-    <thead><tr><th scope="col">$S_0$</th><th scope="col">GLOBAL</th><th scope="col">PRS23</th><th scope="col">PAIRWISE</th></tr></thead>
-    <tbody>
-      <tr><th scope="row">$10^5$</th><td>0.000401%</td><td>1.30%</td><td>0.00000108%</td></tr>
-      <tr><th scope="row">$10^6$</th><td>1.32%</td><td>1.29%</td><td>0.000123%</td></tr>
-      <tr><th scope="row">$10^7$</th><td>1.86%</td><td>1.27%</td><td>3.08%</td></tr>
-      <tr><th scope="row">$10^8$</th><td>0.984%</td><td>1.27%</td><td>0.851%</td></tr>
-    </tbody>
-  </table></div>
-  <p>PRS23 took 2,454 steps in all 32 runs. Its mean step spanning a crossing barely changed with mass. PAIRWISE allowed longer steps as the interaction weakened. At $S_0=10^7$ it underestimated the transfer in all eight variants. The 128 nominal crossings tended to fall at the same fraction of a step, so a sampling error could repeat with the same sign. Median phase concentration was 0.943 for PAIRWISE, 0.015 for PRS23 and 0.928 for GLOBAL, whose largest individual miss was about −8.5%.</p>
-  <p><strong>Clustering alone is insufficient.</strong> At $10^6$ PAIRWISE had even higher concentration (0.996), but its typical crossing step was about six times shorter than at $10^7$. Concentration is the magnitude of the mean unit phasor for the fractional positions of nominal crossings within accepted steps, from 0 for complete cancellation to 1 for identical positions. <a href="validation/weak_torque/matched_modes/results.csv">Matched data</a> · <a href="validation/weak_torque/README.md">Method</a></p>
-
-  <h3 id="real-systems">4.13 Which Solar System binaries need shorter steps?</h3>
-  <p><strong>Both pairwise modes passed all 280 primary runs.</strong> The default missed on the four systems with the largest peak solar pull relative to mutual gravity. GLOBAL exhausted its budget at every phase of nine systems.</p>
-  <p>These are Newtonian point-mass models of observed systems using published JPL and literature parameters, not ephemeris predictions. We chose orientations and phases, adopted some mass splits from assumed densities and used a representative orbit for Dactyl. We omitted oblateness, tides, spin coupling, radiation and relativity. See the <a href="validation/real_systems/SOURCES.md">sources and assumptions</a>.</p>
-  <p>Each row covers 20 starting phases equally spaced in true anomaly at outer perihelion, integrated for 20 published inner periods at $\varepsilon=10^{-9}$ on <code>a54221f</code>. Peak pull uses solar gravity at perihelion divided by mutual acceleration at inner apoapsis, unlike the semimajor-axis ratios in §4.8. A miss means the final relative position differs by more than $10^{-4}$ of the reference separation. For Sylvia we use 20 Romulus periods and the larger error of its two moons.</p>
-<div class="tbl-wrap"><table class="compact-tbl study-results">
-<thead><tr><th scope="col">System</th><th scope="col">Peak pull</th><th scope="col">GLOBAL capped</th><th scope="col">PRS23 misses</th><th scope="col">PRS23 unbound</th><th scope="col">Misses without warning¹</th></tr></thead>
-<tbody>
-<tr><th scope="row">66391 Moshup–Squannit (1999 KW4)</th><td class="num">5.79e+03</td><td class="num">20</td><td class="num">20</td><td class="num">18</td><td class="num">18</td></tr>
-<tr><th scope="row">2001 QW322</th><td class="num">495</td><td class="num">0</td><td class="num">20</td><td class="num">0</td><td class="num">0</td></tr>
-<tr><th scope="row">65803 Didymos–Dimorphos (post-DART)</th><td class="num">229</td><td class="num">20</td><td class="num">19</td><td class="num">0</td><td class="num">0</td></tr>
-<tr><th scope="row">1998 WW31</th><td class="num">33.2</td><td class="num">20</td><td class="num">3</td><td class="num">0</td><td class="num">0</td></tr>
-<tr><th scope="row">88611 Teharonhiawako–Sawiskera</th><td class="num">23.8</td><td class="num">20</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
-<tr><th scope="row">243 Ida–Dactyl</th><td class="num">4.76</td><td class="num">20</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
-<tr><th scope="row">Earth–Moon</th><td class="num">2.5</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
-<tr><th scope="row">Jupiter–Pasiphae</th><td class="num">2.1</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
-<tr><th scope="row">617 Patroclus–Menoetius</th><td class="num">1.49</td><td class="num">20</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
-<tr><th scope="row">87 Sylvia–Romulus–Remus</th><td class="num">1.11</td><td class="num">20</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
-<tr><th scope="row">66652 Borasisi–Pabu</th><td class="num">0.716</td><td class="num">20</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
-<tr><th scope="row">Neptune–Nereid</th><td class="num">0.091</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
-<tr><th scope="row">Pluto–Charon</th><td class="num">0.00265</td><td class="num">20</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
-<tr><th scope="row">Jupiter–Europa</th><td class="num">0.000876</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
-</tbody></table></div>
-  <p class="caption">¹ PRS23 misses with fewer than ten unconverged predictor–corrector loops, the warning threshold. Unbound means nonnegative final two-body energy relative to the primary, while the reference stays bound. Capped runs have no error score. The other ten systems, including Earth–Moon, passed under PRS23 (maximum about $7.6\times10^{-6}$).</p>
-  <ul>
-    <li><strong>Longer integrations.</strong> At 300 orbits PRS23 missed all 20 starts each for Moshup, Didymos and 1998 WW31, and none for Earth–Moon or Patroclus. The pair modes had 26 misses in 200 runs, all on Moshup and Didymos (11 RELPRS, 15 PAIRWISE, maximum $4.9\times10^{-4}$). Double-double replay of those same accepted steps brought all 26 below $1.1\times10^{-11}$. The step sequences resolved the motion. The original double-precision errors are consistent with accumulated roundoff.</li>
-    <li><strong>Aphelion.</strong> All 20 PRS23 starts each on Moshup and Didymos passed over 20 orbits. Nearly circular Moshup ($e=0.0004$) stayed below $2\times10^{-5}$ even with a pull ratio near 197 at its inner semimajor axis. Pull alone cannot predict failure.</li>
-    <li><strong>Eight planets added.</strong> In five starts per system PRS23 missed all five on both Moshup and Didymos, leaving Moshup falsely unbound in all five. On 2001 QW322, all four modes reached the 50,000-step cap while advancing. A separate million-step budget let all finish accurately, including PRS23. Resolving Mercury forces much shorter steps over this long interval.</li>
-  </ul>
-  <p><strong>All 435 initial conditions.</strong> The original caps were 50,000 steps for 20 orbits and 200,000 for 300, plus 120 seconds. No floor or wall limit was reached. GLOBAL hit the step cap 315 times and passed the other 120 runs. Each other mode completed 430. Of 132 PRS23 misses, 39 gave no warning. Neither pair mode produced warnings or false unbindings. Every completed 20-orbit pair run was within $1.5\times10^{-5}$. Higher-cap retries are separate.</p>
-  <p>All 435 references converged by double-double Taylor order comparison. Tight IAS15 runs disagreed too much on Sylvia and the 11-body cases, so we used an N-body Taylor solver for those 35 and a Jacobi solver for the other 400. <a href="validation/real_systems/report.md">Methods and phase summaries</a> · <a href="validation/real_systems/data/runs.csv">All runs</a> · <a href="validation/real_systems/data/replay.csv">Replays</a></p>
-
-  <h3 id="mixed-timing">4.14 When do the pair checks save wall time?</h3>
-  <p><strong>On one Apple M2, the largest differences appeared without a tight binary.</strong> For each of 15 baseline systems we divided each mode’s median elapsed time by the PRS23 median. The median of those 15 overheads was +24.07% for RELPRS, +1.77% for PAIRWISE (range −1.56% to +6.02%) and +3.63% for PAIRWISE_L1, which omits the first rejection test.</p>
-  <p>RELPRS took 14.5–31.0% longer than PRS23 on disks of 50–500 bodies and on four planets with 2,000 tracers. In softened Plummer models RELPRS took 1.89–5.03 times as long as PAIRWISE. In the 5- and 10-body disks RELPRS was about 4% and 2% faster than PAIRWISE, respectively. These tests have no matched trajectory references.</p>
-  <p><strong>Four synthetic mixed systems.</strong> Both original outer binaries passed under PRS23. We adjusted those two binaries in pilot runs to expose misses before timing. We kept the other two setups unchanged. Disk counts exclude the two added binary members. The table gives PRS23’s final binary separation-vector error relative to the tight reference and median elapsed milliseconds for each method.</p>
-<div class="tbl-wrap"><table class="compact-tbl study-results">
-<thead><tr><th scope="col">System</th><th scope="col">PRS23 error</th><th scope="col">PRS23</th><th scope="col">RELPRS</th><th scope="col">PAIRWISE</th><th scope="col">L1</th><th scope="col">KEPPAIR</th></tr></thead>
-<tbody>
-<tr><th scope="row">Disk 50 + outer binary</th><td class="num">0.0016</td><td class="num">52.2</td><td class="num">140.9</td><td class="num">138.4</td><td class="num">140.6</td><td class="num">151.8</td></tr>
-<tr><th scope="row">Disk 200 + outer binary</th><td class="num">0.0005</td><td class="num">641.4</td><td class="num">1842.3</td><td class="num">1780.8</td><td class="num">1803.6</td><td class="num">2020.4</td></tr>
-<tr><th scope="row">Disk 200 + fast binary</th><td class="num">0.00036</td><td class="num">691.1</td><td class="num">1770.9</td><td class="num">1697.6</td><td class="num">1718.5</td><td class="num">1961.0</td></tr>
-<tr><th scope="row">4 planets + 2,000 tracers + binary</th><td class="num">0.023</td><td class="num">958.1</td><td class="num">2281.9</td><td class="num">2250.2</td><td class="num">2268.7</td><td class="num">2455.0</td></tr>
-</tbody></table></div>
-  <p>At $\varepsilon=10^{-9}$ PRS23 missed in all four cases. Each pair method stayed within $10^{-8}$ of all four tight references. Their spread ($1.5\times10^{-9}$ to $8.4\times10^{-9}$) exceeded the strict $10^{-9}$ target in every case, so small differences are unresolved. The binary largely set the step count. RELPRS took 1.4–4.3% longer than PAIRWISE.</p>
-  <p><strong>Two experimental controls.</strong> Removing the first Cauchy–Schwarz screen deletes 15 non-comment lines. All 133 matched comparisons retained identical recorded endpoints, energy diagnostics, step and force counts. KEPPAIR_E10 uses a free-fall and flyby rule fixed at $10^{-10}$. It took 9–16% longer than PAIRWISE on the mixed systems and 31–43% longer than PRS23 on the $10^{-9}$ disks. Its faster times on the $10^{-11}$ disks and Plummer models use different tolerances without matched accuracy. Neither control ships in PR 2.</p>
-  <p><strong>Timing limits.</strong> One single-threaded process at a time, Apple clang 16, instrumented builds of <code>a54221f</code>, seven interleaved repetitions per configuration and method. All 665 trials reached the target without stalls or floor hits. Median CPU time divided by wall time was 0.9992. We kept all 33 trials below 0.95. In the softened 200-body Plummer model, removing the first screen reduced wall time by 2.16% but raised CPU time by 1.62%. The host was not reserved. Small differences are sensitive to scheduling, and dedicated x86-64 GCC timing is pending.</p>
-  <p><a href="validation/mixed_timing/report.md">Setup and timing protocol</a> · <a href="validation/mixed_timing/summary.csv">All configurations</a> · <a href="validation/mixed_timing/times.csv">Individual timings</a> · <a href="validation/mixed_timing/lock.csv">Reference spread</a></p>
 
   <!-- SECTION 5 -->
-  <h2 id="limitations">5. Known Limitations &amp; Open Questions</h2>
+  <h2 id="limitations">5. Known limitations and open questions</h2>
   <ol>
     <li><strong>RELPRS.</strong> The unscreened loop is $O(N^2)$ when all bodies are active. It checks pairs with at least one active body and at least one massive body. Weak neighbours and near-cancelling relative accelerations can force short steps. A common acceleration cancels in every difference, so the pair criterion cannot resolve rapid changes in that shared acceleration itself.</li>
     <li><strong>Direct Newtonian gravity only (<code>BASIC</code> / <code>COMPENSATED</code>, $G &gt; 0$):</strong> <code>PAIRWISE</code> skips the pairwise loop under <code>REB_GRAVITY_NONE</code>, <code>REB_GRAVITY_TREE</code>, <code>REB_GRAVITY_CUSTOM</code> (including <code>MERCURIUS</code> democratic-heliocentric encounters), or repulsive $G \le 0$, falling back to $\max(\tau_{\mathrm{PRS23}}^2,0.25\,\tau_{\mathrm{A85}}^2)$.</li>
-    <li><strong>Non-gravitational / external-only forces (PR 3 parked):</strong> Fast non-gravitational oscillators (e.g., springs under <code>REB_GRAVITY_NONE</code>, or <code>ASSIST</code> ephemeris flybys) are outside the scope of <code>PAIRWISE</code>, and the frozen suite has no data for them; the higher-derivative $\tau_{\mathrm{FF}}$ backstop explored in an unpublished archival prototype remains parked as a possible separate follow-up.</li>
+    <li><strong>Non-gravitational / external-only forces (PR 3 parked):</strong> Fast non-gravitational oscillators (e.g., springs under <code>REB_GRAVITY_NONE</code>, or <code>ASSIST</code> ephemeris flybys) are outside the scope of <code>PAIRWISE</code>, and the archived suite has no data for them; the higher-derivative $\tau_{\mathrm{FF}}$ backstop explored in an unpublished archival prototype remains parked as a possible separate follow-up.</li>
     <li><strong>Unmonitored impulsive flybys (<code>assist_ast_ast</code>):</strong> On a synthetic flyby of a Ceres-mass body (prescribed circular path, $10^{-4}\text{ AU}$ offset imposed; not an <code>ASSIST</code> ephemeris run), both <code>PRS23</code> and <code>PAIRWISE</code> take 13 steps ($1.67\times 10^{-4}\text{ AU}$ error), whereas <code>GLOBAL</code> takes 7,314 steps ($3.59\times 10^{-14}\text{ AU}$).</li>
     <li><strong>Simultaneous acceleration and jerk double zero ($A = 1.0$, $a(t) = 1 + \cos(\omega t + \phi)$):</strong> Both <code>PRS23</code> and <code>PAIRWISE</code> stall at 19,999 steps when $a = j = 0$ simultaneously, whereas <code>GLOBAL</code> finishes in 113 steps ($2.45\times 10^{-16}$ error).</li>
-    <li><strong>Not strict global free-fall invariance:</strong> <code>PAIRWISE</code> improves physical conditioning for bound gravitational subsystems in stronger external fields, but finite-precision absolute coordinates, predictor–corrector normalization, and the single-particle baseline remain frame-dependent—so FP64 coordinate cancellation still limits accuracy at extreme $a_{\mathrm{ext}}$. It causes all 4 <code>PAIRWISE</code> failures in §4.4.</li>
+    <li><strong>Not strict global free-fall invariance:</strong> <code>PAIRWISE</code> improves physical conditioning for bound gravitational subsystems in stronger external fields, but finite-precision absolute coordinates, predictor–corrector normalization, and the single-particle baseline remain frame-dependent—so FP64 coordinate cancellation still limits accuracy at extreme $a_{\mathrm{ext}}$. It causes all 4 <code>PAIRWISE</code> failures in §4.8.</li>
     <li><strong>x86-64 GCC timing is preliminary:</strong> All wall-clock timings above were measured on Apple M2 ARM64 clang; a preliminary run on a shared cloud Xeon (GCC 13; not reproduced here; dedicated x86-64 timing pending) saw per-step overheads of about $+8\%$ for 5 planets, $+5\%$ for 10 planets and for 4 planets with ~2,000 test particles, and $0$ to $+3\%$ for 50–600 bodies.</li>
     <li><strong>Timing scope.</strong> The earlier 200-body tests isolate step counts. The <a href="#mixed-timing">direct timings</a> use one machine, short integrations and deliberately selected outer binaries. The 15 baseline tests lack matched trajectory references.</li>
-    <li><strong>Repeated weak encounters:</strong> In synthetic three-body tests, <code>PAIRWISE</code> misjudged a small accumulated angular momentum transfer by a median of 3% in one system and by up to 14% in others. Neither the total angular momentum nor a completed run gives any warning (<a href="#weak-torque">§4.12</a>). In the equal-period matched test at four mass scales, <code>PRS23</code> and <code>GLOBAL</code> also made percent-level errors (median 1.27% and 1.86% at $S_0 = 10^7$, vs. 3.08% for <code>PAIRWISE</code>, which had lower error than <code>PRS23</code> at the other three scales; <code>RELPRS</code> was not tested; <a href="#matched-modes">matched table</a>).</li>
-    <li><strong>One unexplained miss on the fresh seed:</strong> On triple <code>671</code> at $\varepsilon = 10^{-9}$, <code>PAIRWISE</code>'s relative position error is 0.019. In a frame moving with the binary it falls to 0.0011, still above the $10^{-4}$ threshold, so the miss persists. Its cause is unproven (<a href="#fresh-seed">§4.8</a>).</li>
+    <li><strong>Repeated weak encounters:</strong> In synthetic three-body tests, <code>PAIRWISE</code> misjudged a small accumulated angular momentum transfer by a median of 3% in one system and by up to 14% in others. Neither the total angular momentum nor a completed run gives any warning (<a href="#weak-torque">§4.6</a>). In the equal-period matched test at four mass scales, <code>PRS23</code> and <code>GLOBAL</code> also made percent-level errors (median 1.27% and 1.86% at $S_0 = 10^7$, vs. 3.08% for <code>PAIRWISE</code>, which had lower error than <code>PRS23</code> at the other three scales; <code>RELPRS</code> was not tested; <a href="#matched-modes">matched table</a>).</li>
+    <li><strong>One unexplained miss on the fresh seed:</strong> On triple <code>671</code> at $\varepsilon = 10^{-9}$, <code>PAIRWISE</code>'s relative position error is 0.019. In a frame moving with the binary it falls to 0.0011, still above the $10^{-4}$ threshold, so the miss persists. Its cause is unproven (<a href="#fresh-seed">§4.2</a>).</li>
   </ol>
 
-  <h3>Open Questions for Hanno &amp; Dang</h3>
+  <h3>Questions for the REBOUND maintainers</h3>
   <ul>
-    <li>Do the physical motivation and the opt-in <code>RELPRS</code> and <code>PAIRWISE</code> modes fit REBOUND’s design?</li>
-    <li>Should REBOUND offer both modes, one of them or a different design? RELPRS is simple for few-body runs. PAIRWISE was often cheaper for larger disks, clusters and swarms. <a href="#mixed-timing">The timings</a> also show where this matters little.</li>
+    <li>Should REBOUND offer both modes, one of them or a different design? RELPRS needs less code. PAIRWISE was often cheaper for larger disks, clusters and swarms. <a href="#mixed-timing">The timings</a> also show where this matters little.</li>
     <li>Do non-gravitational / <code>ASSIST</code> / <code>REB_GRAVITY_TREE</code> workloads warrant a separate follow-up later, or is direct gravity the right scope?</li>
     <li>If the finding holds up under your review, would you be interested in a short methods note (e.g., RNAAS / OJA / MNRAS Letters)?</li>
   </ul>
 
   <!-- SECTION 6 -->
-  <h2 id="authorship">6. AI Disclosure</h2>
+  <h2 id="authorship">6. AI disclosure</h2>
     <p>
       <strong>This is heavily AI-assisted work, directed by Dave Spiegel. AI agents working mainly through Antigravity, Claude Code, and Codex produced the derivations, code, experiments, analysis, figures and text.</strong>
       No person has independently reproduced the results, and agreement among AI tools is not independent confirmation.
     </p>
 
+  <h2 id="timing">Appendix A. Earlier direct-gravity timings (Apple M2, <code>e7a07da</code>)</h2>
+  <p>For the current patch, see <a href="#mixed-timing">§4.4, including RELPRS and all seven repetitions</a>. The historical measurements below used a different build and protocol. Baseline timings lack matched accuracy checks.</p>
+  <div class="tbl-wrap">
+    <table class="compact-tbl">
+      <thead>
+        <tr>
+          <th>System (<code>eps</code> / <code>soft</code>)</th>
+          <th class="num">PRS23 ms</th>
+          <th class="num">PAIRWISE ms</th>
+          <th class="num">Wall %</th>
+          <th class="num">Per-step %</th>
+          <th class="num">Steps (PRS / PW)</th>
+          <th class="num">dE/E (PW)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><code>disk_N5_e9</code> (<code>1e-9</code>, 0)</td><td class="num">272.15</td><td class="num">288.33</td><td class="num">+5.95%</td><td class="num">+5.95%</td><td class="num">47301 / 47301</td><td class="num">9.25e-16</td></tr>
+        <tr><td><code>disk_N10_e9</code> (<code>1e-9</code>, 0)</td><td class="num">291.12</td><td class="num">303.63</td><td class="num">+4.30%</td><td class="num">+4.30%</td><td class="num">23662 / 23662</td><td class="num">1.44e-15</td></tr>
+        <tr><td><code>disk_N50_e9</code> (<code>1e-9</code>, 0)</td><td class="num">322.09</td><td class="num">338.03</td><td class="num">+4.95%</td><td class="num">+6.16%</td><td class="num">2452 / 2424</td><td class="num">5.63e-15</td></tr>
+        <tr><td><code>disk_N200_e9</code> (<code>1e-9</code>, 0)</td><td class="num">409.30</td><td class="num">414.56</td><td class="num good">+1.28%</td><td class="num">+1.28%</td><td class="num">233 / 233</td><td class="num">1.34e-14</td></tr>
+        <tr><td><code>disk_N500_e9</code> (<code>1e-9</code>, 0)</td><td class="num">652.44</td><td class="num">660.38</td><td class="num good">+1.22%</td><td class="num">+1.22%</td><td class="num">61 / 61</td><td class="num">1.03e-14</td></tr>
+        <tr><td><code>disk_N50_e11</code> (<code>1e-11</code>, 0)</td><td class="num">296.99</td><td class="num">312.23</td><td class="num">+5.13%</td><td class="num">+6.54%</td><td class="num">2350 / 2319</td><td class="num">8.34e-16</td></tr>
+        <tr><td><code>disk_N200_e11</code> (<code>1e-11</code>, 0)</td><td class="num">387.78</td><td class="num">395.58</td><td class="num good">+2.01%</td><td class="num">+2.01%</td><td class="num">227 / 227</td><td class="num">1.78e-14</td></tr>
+        <tr><td><code>disk_N500_e11</code> (<code>1e-11</code>, 0)</td><td class="num">608.46</td><td class="num">625.53</td><td class="num good">+2.80%</td><td class="num">+2.80%</td><td class="num">58 / 58</td><td class="num">4.17e-14</td></tr>
+        <tr><td><code>plum_unsoft_N50</code> (<code>1e-9</code>, 0)</td><td class="num">198.79</td><td class="num">204.57</td><td class="num">+2.91%</td><td class="num">+2.37%</td><td class="num">1538 / 1546</td><td class="num">5.64e-14</td></tr>
+        <tr><td><code>plum_unsoft_N200</code> (<code>1e-9</code>, 0)</td><td class="num">2566.04</td><td class="num">2614.82</td><td class="num good">+1.90%</td><td class="num">+1.90%</td><td class="num">1702 / 1702</td><td class="num">2.79e-10</td></tr>
+        <tr><td><code>plum_unsoft_N500</code> (<code>1e-9</code>, 0)</td><td class="num">2644.94</td><td class="num">2787.74</td><td class="num">+5.40%</td><td class="num">+5.40%</td><td class="num">289 / 289</td><td class="num">2.49e-12</td></tr>
+        <tr><td><code>plum_soft_N50</code> (<code>1e-9</code>, 0.05)</td><td class="num">231.87</td><td class="num">235.52</td><td class="num">+1.57%</td><td class="num">+3.22%</td><td class="num">1817 / 1788</td><td class="num">1.80e-15</td></tr>
+        <tr><td><code>plum_soft_N200</code> (<code>1e-9</code>, 0.05)</td><td class="num">770.66</td><td class="num">713.24</td><td class="num good">-7.45%</td><td class="num">+4.19%</td><td class="num">519 / 461</td><td class="num">3.39e-15</td></tr>
+        <tr><td><code>plum_soft_N500</code> (<code>1e-9</code>, 0.05)</td><td class="num">681.07</td><td class="num">678.96</td><td class="num good">-0.31%</td><td class="num">+2.75%</td><td class="num">67 / 65</td><td class="num">1.11e-14</td></tr>
+        <tr><td><code>4p_2000tp</code> (<code>1e-9</code>, 0, $N=2005$)</td><td class="num">405.14</td><td class="num">428.81</td><td class="num">+5.84%</td><td class="num good">+0.75%</td><td class="num">178 / 187</td><td class="num">3.56e-16</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="caption">
+    Median of 7 interleaved warmed runs (<code>vanilla_overhead_pr2.csv</code>). Wall-clock overhead ranges from $-7.45\%$ to $+5.95\%$. 11 of 15 systems are below $+5\%$;
+    the remaining 4 sit at $+5.13\%..+5.95\%$ (on <code>4p_2000tp</code>, per-step cost is $+0.75\%$ and $+5.06\%$ comes from 187 vs. 178 steps). Step counts and energies come from the first repetition, and the seven individual timings were not saved. The "Plummer" models use truncated radii and assigned azimuthal velocities, not a sampled equilibrium.
+  </p>
+
   <footer class="memo-footer">
-    <span>Technical Note · <code>ias15-freefall</code> (patches <code>1b36f3f</code>, <code>03e0f9a</code>)</span>
-    <span><a href="index.html">Interactive Overview</a> · <a href="patches/pr1_hygiene.patch">PR 1 Patch</a> · <a href="patches/pr2_pairwise.patch">PR 2 Patch</a></span>
+    <span>Technical note · <code>ias15-freefall</code> (patches <code>1b36f3f</code>, <code>03e0f9a</code>)</span>
+    <span><a href="index.html">Interactive overview</a> · <a href="patches/pr1_hygiene.patch">PR 1 patch</a> · <a href="patches/pr2_pairwise.patch">PR 2 patch</a></span>
   </footer>
 
 </main>
