@@ -454,10 +454,10 @@ index c3994e4..fd1af50 100644
  if __name__ == "__main__":
      unittest.main()
 diff --git a/src/integrator_ias15.c b/src/integrator_ias15.c
-index 8039059..c6308c6 100644
+index 8039059..19a0198 100644
 --- a/src/integrator_ias15.c
 +++ b/src/integrator_ias15.c
-@@ -101,13 +101,30 @@ const struct reb_binarydata_field_descriptor reb_integrator_ias15_field_descript
+@@ -101,13 +101,31 @@ const struct reb_binarydata_field_descriptor reb_integrator_ias15_field_descript
      { "This flag determines how the adaptive timestep is chosen. The previous name "
          "of this flag was `epsilon_global`. The default is PRS23 which corresponds to "
          "the timestep criterion described in [Pham et al. (2024)]. This default "
@@ -470,18 +470,19 @@ index 8039059..c6308c6 100644
          "where the maximum is taken over all particles and the timestep criterion of "
          "[Rein & Spiegel (2015)] is used. This was the default until January 2024. "
 -        "If set to AARSETH85, then the criterion of [Aarseth (1985)]) is used.",
-+        "If set to AARSETH85, then the criterion of [Aarseth (1985)]) is used. "
++        "If set to AARSETH85, then the criterion of [Aarseth (1985)] is used. "
 +        "\n\n"
 +        "Two opt-in modes resolve bound subsystems embedded in stronger external fields. "
 +        "If set to RELPRS, the PRS23 criterion is applied to the relative acceleration, jerk, and "
 +        "snap of each particle pair, as suggested in Section 5 of [Pham et al. (2024)]. This is the "
-+        "simpler of the two and suits few-body hierarchies. It evaluates all pairs which "
-+        "include an active particle, without distance screening or relaxing the criterion for "
-+        "weakly interacting pairs. It can therefore take extra steps because of weak neighbors or "
-+        "nearly canceling relative accelerations. It does not see an acceleration common to all "
++        "simpler of the two and suits few-body hierarchies. It evaluates all pairs that "
++        "include an active particle and at least one massive particle, without distance screening "
++        "or relaxing the criterion for weakly interacting pairs. It can therefore take extra steps "
++        "because of weak neighbors or nearly canceling relative accelerations. It does not see an acceleration common to all "
 +        "particles, so it will not resolve rapid changes in one. PRS23 is used if no pair includes "
 +        "an active particle and a particle with mass. "
-+        "If set to PAIRWISE, IAS15 combines a per-particle criterion, max(PRS23, 0.25*AARSETH85), "
++        "If set to PAIRWISE, IAS15 combines a per-particle criterion, "
++        "`max(tau_PRS23^2, 0.25*tau_AARSETH85^2)` (i.e. `0.5*tau_AARSETH85` in timestep units), "
 +        "which avoids tiny timesteps when an acceleration crosses zero, with a distance-screened "
 +        "criterion for the mutual gravity of each pair (BASIC and COMPENSATED gravity with G > 0 "
 +        "only). It is designed for larger direct-gravity systems containing bound binaries, such as "
@@ -490,7 +491,7 @@ index 8039059..c6308c6 100644
          REB_UINT,         "adaptive_mode",       offsetof(struct reb_integrator_ias15_state, adaptive_mode), 0, 0, REB_GENERATE_ENUM_DESCRIPTORS(REB_IAS15_ADAPTIVEMODE)},
      { "", REB_UINT64,       "iterations_max_exceeded", offsetof(struct reb_integrator_ias15_state, iterations_max_exceeded), 0, 0, 0},
      { "", REB_POINTER,      "at",                  offsetof(struct reb_integrator_ias15_state, at), offsetof(struct reb_integrator_ias15_state, N_allocated), sizeof(double), 0},
-@@ -149,12 +166,16 @@ void reb_integrator_ias15_free(void* p){
+@@ -149,12 +167,16 @@ void reb_integrator_ias15_free(void* p){
      free(ias15->csx);
      free(ias15->csv);
      free(ias15->csa0);
@@ -508,7 +509,7 @@ index 8039059..c6308c6 100644
      const size_t N_old = r->N;
      const size_t N3_old = 3 * N_old;
      if (ias15->N_allocated == 0) return;
-@@ -172,6 +193,9 @@ void reb_integrator_ias15_will_remove_particle(struct reb_simulation* r, size_t
+@@ -172,6 +194,9 @@ void reb_integrator_ias15_will_remove_particle(struct reb_simulation* r, size_t
          for (size_t a = 0; a < 4; a++){
              if (dp_arrs[a]) memset(dp_arrs[a], 0, 21 * sizeof(double));
          }
@@ -518,7 +519,7 @@ index 8039059..c6308c6 100644
          ias15->N_allocated = 0;
          return;
      }
-@@ -338,9 +362,405 @@ static inline double ias15_gravity_cs_k(
+@@ -338,9 +363,405 @@ static inline double ias15_gravity_cs_k(
      return ((const double*)gravity_cs)[3*map[k/3] + (k%3)];
  }
  
@@ -926,7 +927,7 @@ index 8039059..c6308c6 100644
  static int reb_integrator_ias15_step_try(struct reb_simulation* r, struct reb_integrator_ias15_state* ias15) {
      reb_integrator_ias15_alloc(r, ias15);
  
-@@ -706,6 +1126,18 @@ static int reb_integrator_ias15_step_try(struct reb_simulation* r, struct reb_in
+@@ -706,6 +1127,18 @@ static int reb_integrator_ias15_step_try(struct reb_simulation* r, struct reb_in
          // ias15->adaptive_mode==REB_IAS15_ADAPTIVEMODE_PRS23
          //   Here, the acceleration, jerk and snap are used to estimate the new timestep. 
          //   The method is described in detail in Pham, Rein, Spiegel 2023
@@ -945,7 +946,7 @@ index 8039059..c6308c6 100644
          if (ias15->adaptive_mode==REB_IAS15_ADAPTIVEMODE_INDIVIDUAL || ias15->adaptive_mode==REB_IAS15_ADAPTIVEMODE_GLOBAL){ // Old adaptive timestepping methods
              double integrator_error = 0.0; // Try to estimate integrator error based on last polynomial
              if (ias15->adaptive_mode==REB_IAS15_ADAPTIVEMODE_GLOBAL){
-@@ -745,7 +1177,14 @@ static int reb_integrator_ias15_step_try(struct reb_simulation* r, struct reb_in
+@@ -745,7 +1178,14 @@ static int reb_integrator_ias15_step_try(struct reb_simulation* r, struct reb_in
              }else{  // In the rare case that the error estimate doesn't give a finite number (e.g. when all forces accidentally cancel up to machine precision).
                  dt_new = dt_done/safety_factor; // by default, increase timestep a little
              };
@@ -961,7 +962,7 @@ index 8039059..c6308c6 100644
              double min_timescale2 = INFINITY;  // note factor of dt_done**2 not included
              const int is_a85 = (ias15->adaptive_mode == REB_IAS15_ADAPTIVEMODE_AARSETH85);
              for(size_t i=0;i<N;i++){
-@@ -773,10 +1212,10 @@ static int reb_integrator_ias15_step_try(struct reb_simulation* r, struct reb_in
+@@ -773,10 +1213,10 @@ static int reb_integrator_ias15_step_try(struct reb_simulation* r, struct reb_in
                      continue;
                  }
                  double timescale2 = 0;
@@ -975,7 +976,7 @@ index 8039059..c6308c6 100644
                  }
  
                  if (isnormal(timescale2) && timescale2<min_timescale2){
-@@ -789,40 +1228,90 @@ static int reb_integrator_ias15_step_try(struct reb_simulation* r, struct reb_in
+@@ -789,40 +1229,92 @@ static int reb_integrator_ias15_step_try(struct reb_simulation* r, struct reb_in
              }else{
                  dt_new = dt_done/safety_factor; // by default, increase timestep a little
              }
@@ -995,8 +996,10 @@ index 8039059..c6308c6 100644
 +            double min_timescale2 = INFINITY;
 +
 +            // Pass 1: O(N) single-particle PRS23 with 0.25*A85 zero-acceleration crossing rescue.
-+            // On any Keplerian orbit, tau_A85^2 / tau_PRS23^2 <= 49/18 (attained at e = 1/9 apocenter),
-+            // so scaling tau_A85^2 by 0.25 <= 18/49 never loosens PRS23 while rescuing y2 -> 0 crossings.
++            // Analytically proved at Keplerian apsides and radial trajectories (and checked numerically
++            // across orbital phases and eccentricities), tau_A85^2 / tau_PRS23^2 <= 49/18 (attained at
++            // e = 1/9 apocenter), so scaling tau_A85^2 by 0.25 <= 18/49 keeps the floor below PRS23 on
++            // Keplerian orbits while rescuing y2 -> 0 crossings.
 +            // Lazy y5 evaluation: since 0.25*A85 <= 0.25*(sqrt(y2)*sqrt(y4) + y3) / y4, crackle y5
 +            // and sqrt(y3), sqrt(y5) are only computed when that upper bound could exceed PRS23.
 +            for (size_t i = 0; i < N; i++){
@@ -1040,7 +1043,7 @@ index 8039059..c6308c6 100644
 +                }
 +            }
 +
-+            // Pass 2: Preallocated SoA exact-filtered PAIRWISE mutual-gravity criterion.
++            // Pass 2: Preallocated SoA conservatively screened PAIRWISE mutual-gravity criterion.
 +            if (use_pairwise){
 +                double pair_ts2 = reb_integrator_ias15_pair_timescale2(r, ias15, N, map, x0, v0, a0, csx, csv, b, dt_done, min_timescale2);
 +                if (isnormal(pair_ts2) && pair_ts2 < min_timescale2){
@@ -1094,7 +1097,7 @@ index 8039059..c6308c6 100644
              r->dt = dt_new;
              if (r->dt_last_done!=0.){       // Do not predict next e/b values if this is the first time step.
                  double ratio = r->dt/r->dt_last_done;
-@@ -961,8 +1450,8 @@ static void copybuffers(const struct reb_dpconst7 _a, const struct reb_dpconst7
+@@ -961,8 +1453,8 @@ static void copybuffers(const struct reb_dpconst7 _a, const struct reb_dpconst7
  void reb_integrator_ias15_step(struct reb_simulation* r, void* state){
      r->gravity_ignore_terms = REB_GRAVITY_IGNORE_TERMS_NONE;
      if (r->N){
@@ -1106,7 +1109,7 @@ index 8039059..c6308c6 100644
          r->t += r->dt;
          r->dt_last_done = r->dt;
 diff --git a/src/integrator_ias15.h b/src/integrator_ias15.h
-index fce0e15..449f351 100644
+index fce0e15..caf9cb4 100644
 --- a/src/integrator_ias15.h
 +++ b/src/integrator_ias15.h
 @@ -31,7 +31,9 @@ struct reb_integrator_ias15_state {
@@ -1115,16 +1118,17 @@ index fce0e15..449f351 100644
      X(Y, 2, PRS23)          /* Pham, Rein & Spiegel (2023) timestep criterion (default since 01/2024)   */ \
 -    X(Y, 3, AARSETH85)       /* Aarseth (1985) timestep criterion                                        */
 +    X(Y, 3, AARSETH85)      /* Aarseth (1985) timestep criterion                                        */ \
-+    X(Y, 4, PAIRWISE)       /* Mutual-gravity pairwise PRS23 + 0.25*A85 zero-crossing rescue (opt-in)   */ \
++    X(Y, 4, PAIRWISE)       /* Mutual-gravity pairwise PRS23 + 0.25*tau_A85^2 crossing rescue (opt-in)  */ \
 +    X(Y, 5, RELPRS)         /* PRS23 on pairwise relative accelerations (Pham et al. 2024, Section 5)   */
      enum {
          REB_GENERATE_ENUM(REB_IAS15_ADAPTIVEMODE)
      } adaptive_mode;                    // Determines how the timestep is chosen
-@@ -51,6 +53,11 @@ struct reb_integrator_ias15_state {
+@@ -51,6 +53,12 @@ struct reb_integrator_ias15_state {
      double* REB_RESTRICT e;
      double* REB_RESTRICT br;              // Used for resetting the b coefficients if a timestep gets rejected
      double* REB_RESTRICT er;              // Same for e coefficients
-+    // Non-serialized scratch storage for PAIRWISE and RELPRS criteria (appended to preserve struct ABI)
++    // Non-serialized scratch storage for PAIRWISE and RELPRS criteria (appended to preserve
++    // existing field offsets and Simulationarchive layout)
 +    size_t pair_buf_N;
 +    double* REB_RESTRICT pair_buf;
 +    size_t last_pair_i;

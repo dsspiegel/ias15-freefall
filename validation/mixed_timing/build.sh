@@ -10,7 +10,7 @@ SHA=a54221fdcbacf741433a2ed78d83d36089788f6e
 sha=$SHA
 mkdir -p build logs data
 git -C "$REBOUND_ROOT" archive b162b14 | tar xf - -C build
-for p in pr1_hygiene pr2_pairwise; do patch -s -d build -p1 < "../../patches/$p.patch"; done
+for p in pr1_hygiene pr2_pairwise_a54221f; do patch -s -d build -p1 < "../../patches/$p.patch"; done
 A=a2bf3d7e658f69082398b5bf258bd4dcdba73e4b77bce34978a1a72a57a295f3
 B=$(shasum -a 256 build/src/integrator_ias15.c | cut -d' ' -f1)
 test "$A" = "$B"

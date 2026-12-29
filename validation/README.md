@@ -7,18 +7,21 @@ REBOUND commits:
 - `b162b14`: upstream `main`.
 - `1b36f3f`: plus `patches/pr1_hygiene.patch`.
 - `79cf263`: PR 1 plus the archived `patches/pr2_pairwise_79cf263.patch`. Use this for historical reruns.
-- `a54221f`: PR 1 plus current `patches/pr2_pairwise.patch`. Use one PR 2 patch per clean tree. The default stays PRS23. PAIRWISE (4) and hoisted RELPRS (5) are opt-in. Source +536/−40 and tests +363/−54 vs PR 1, net +89 source lines over `79cf263` including guidance.
+- `a54221f`: PR 1 plus `patches/pr2_pairwise_a54221f.patch`, archived for exact Session 13 source reproduction.
+- `03e0f9a`: PR 1 plus current `patches/pr2_pairwise.patch`. Use one PR 2 patch per clean tree. The default stays PRS23. PAIRWISE (4) and hoisted RELPRS (5) are opt-in. Source +540/−40 and tests +363/−54 vs PR 1, net +93 source lines over `79cf263` including guidance.
 - `e7a07da`: an earlier PR 2 commit. It differs from `79cf263` only in how compensated-summation buffers are reset when they grow. It is not published here, but the results marked `e7a07da` were measured on it.
 
-## Current results (`a54221f`)
+## Measured results (`a54221f`)
+
+The change from `a54221f` to `03e0f9a` touches only comments and the mode-selection docstring. The recorded comparison found byte-identical machine code in `integrator_ias15.o`, so the earlier benchmarks and unit-test results carry over. The 15 IAS15 validation tests passed on `03e0f9a`. The full suite was run on `a54221f`.
 
 - [Real systems](real_systems/report.md) covers 435 initial conditions, 14 catalog hierarchies and four modes. Antigravity compiled the catalog. Claude Code ran and analyzed the models. Use `data/runs.csv` for the primary caps. Higher-cap results, boosted checks and step replay are separate.
 - [Mixed timing](mixed_timing/report.md) covers 665 serial trials, 15 baseline and four mixed systems. Codex ran and analyzed them. `times.csv` contains all repetitions, `scored.csv` adds errors, `lock.csv` identifies pilot choices and reference spreads. The single-screen and fixed-tolerance free-fall modes are experiment-only.
-- Recorded checks passed 923/924 Python unit tests (Horizons SSL error) and 5/5 oracle sections. PRS23 and PAIRWISE data matched `79cf263` bit for bit on the 1,000 Seed B triples in both frames, the acceleration sweep and core torture suite. The RELPRS prototype in `prior_work/` predates endpoint hoisting. Step counts matched in 999 inertial and 1,000 boosted runs out of 1,000 each. The comparison logs are not archived.
+- Recorded checks passed 923/924 Python unit tests (Horizons SSL error) and 5/5 oracle sections. PRS23 and PAIRWISE data matched `79cf263` bit for bit on the 1,000 triples in the fresh ensemble (seed 2026122901) in both frames, the acceleration sweep and core torture suite. The RELPRS prototype in `prior_work/` predates endpoint hoisting. Step counts matched in 999 inertial and 1,000 boosted runs out of 1,000 each. The comparison logs are not archived.
 
 ### Reproduction on the measured platform
 
-Use a disposable copy of the site tree on macOS with Apple clang and export `REBOUND_ROOT` as the absolute path to a REBOUND clone containing `b162b14`. Both archived build scripts now reconstruct the tree with the two public patches and verify the measured IAS15 C file hash before instrumentation. Relative paths assume the validation layout. The reports describe the original experiment directories.
+Use a disposable copy of the site tree on macOS with Apple clang and export `REBOUND_ROOT` as the absolute path to a REBOUND clone containing `b162b14`. Both archived build scripts now reconstruct the tree with PR 1 and the archived `pr2_pairwise_a54221f.patch` and verify the measured IAS15 C file hash before instrumentation. Relative paths assume the validation layout. The reports describe the original experiment directories.
 
 For each study, copy its source files into a **new sibling directory** under `validation/`, preserving executable permissions. For real systems copy the Python and shell scripts, `catalog.json`, `SOURCES.md`, `report_body.md` and `src/`. Install GMP in /opt/homebrew and use Python with NumPy and mpmath. The reference includes `diagnostics/src/reference.cpp`. For timing copy the Python and shell scripts, `bench.c` and `kep.inc` only. The script regenerates `setup.h` from `bench_overhead_pr2.c`. Run `bash reproduce.sh` inside the fresh directory for each study separately. Keep other workers idle during timing. Avoid running inside the saved archive because the drivers resume or refuse existing outputs.
 
@@ -58,6 +61,12 @@ For each study, copy its source files into a **new sibling directory** under `va
 - `step_cost/` and `weak_torque/` recorded 0 floor hits.
 - Plot 7 recorded 0 floor hits. No floor data exist for the historical timings or Plots 4 and 5.
 
+## Historical corrections
+
+- Case 75 remained bound. Tides raised its eccentricity to 0.9993, defeating the original fixed-step reference. The converged result supersedes the disruption interpretation.
+- The clock-seeded, wall-limited Plot 7 compared different epochs. Its results, including the old GLOBAL error of 1.83e+25, are withdrawn. The archived test uses fixed seeds and the same target epoch.
+- The softened-core cap limits the candidate before the stretch. The final squared timescale can exceed the cap.
+
 ## Not archived
 
 - Individual runs behind the 20-start rows of the core suite (only medians, maxima and means are saved).
@@ -74,7 +83,7 @@ Every initial condition is either fixed in the code or drawn from a fixed seed:
 |---|---|
 | `a_ext` sweep, core suite, Plots 4, 5 and 6 | none needed: fixed initial conditions (Plot 5's 32 realizations use fixed phase offsets) |
 | 1,000 triples (drivers in this directory, `diagnostics/`, `global_recovery/`) | `2026122801` |
-| Fresh-seed triples (`prior_work/`, seed B) | `2026122901` |
+| Fresh-seed triples (`prior_work/`) | `2026122901` |
 | `step_cost/` | `2026122950 + 1000*kind + 17*200 + start`, starts 0–24 |
 | `weak_torque/` | none: fixed initial conditions; the "seed" column is a variant number |
 | Plot 7 | `20240700 + j` for separation `j`, so each separation gets its own cluster |

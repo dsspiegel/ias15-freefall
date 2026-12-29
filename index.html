@@ -1481,18 +1481,19 @@
         <strong>Normalization:</strong> the axis uses the mutual relative acceleration <em>a</em><sub>bin</sub> = <em>Gm</em><sub>tot</sub>/<em>r</em><sup>2</sup> at the quoted separation.
         The ratio on the lighter component is &rho; = (1 + <em>q</em>) <em>a</em><sub>ext</sub>/<em>a</em><sub>bin</sub> with <em>q</em> = <em>m</em><sub>light</sub>/<em>m</em><sub>heavy</sub>: about the same for <em>q</em> &ll; 1, and twice as large for equal masses.
         <strong>Inflation estimates</strong> &approx; (2&rho;)<sup>1/2</sup> assume a circular mutual orbit and &rho; &gg; 1, and are local in orbital phase. They are predictions of the timescale formula, not accepted IAS15 steps.
-        This axis also does not say where coordinate roundoff matters; that depends on the origin, duration and length scales.
+        Coordinate roundoff also depends on the origin, duration and length scales.
+        The ruler uses nominal binary separations and includes pre-DART Didymos at both the outer semimajor axis and perihelion. <a class="text-link" href="note.html#real-systems">§4.13</a> uses outer perihelion and inner apoapsis for peak ratios, with post-DART Didymos.
       </p>
     </div>
 
     <!-- COLLAPSIBLE NOTATION & EQUATIONS -->
     <details class="notation">
-      <summary><span>Unified Notation &amp; Key Equations (PRS23, 0.25&middot;A85, PAIRWISE Pre-Filter)</span></summary>
+      <summary><span>Unified Notation &amp; Key Equations (PRS23, 0.25 τ<sub>A85</sub>², PAIRWISE Pre-Filter)</span></summary>
       <div class="not-body">
         <p style="margin-top:0.6rem;">
           <strong>Naming note:</strong> <code>PRS23</code> is REBOUND's <code>adaptive_mode</code> name for the Pham, Rein &amp; Spiegel (2024) criterion;
           <code>A85</code> is Aarseth (1985). For each particle, <strong>y</strong><sup>(<em>n</em>)</sup> denotes the <em>n</em>-th time derivative of position.
-          Full step-by-step derivations appear in the <a class="text-link" href="note.html#derivations">Technical Note</a>.
+          For softening <em>b</em>, <em>r</em><sub>s</sub> = √(<em>r</em>² + <em>b</em>²), <em>q</em><sub>s</sub> = <em>r</em>/<em>r</em><sub>s</sub>, and τ<sub>min</sub>² is the current minimum squared timescale. Full step-by-step derivations appear in the <a class="text-link" href="note.html#derivations">Technical Note</a>.
         </p>
         <div class="eq-row">
           <div class="eq-card">
@@ -1502,17 +1503,17 @@
           <div class="eq-card">
             <span class="eq-lbl">Zero-Accel Floor (PR 2 · 18/49 Keplerian Bound)</span>
             &tau;<sub>1</sub><sup>2</sup> = max(&tau;<sub>PRS23</sub><sup>2</sup>, 0.25 &middot; &tau;<sub>A85</sub><sup>2</sup>)<br>
-            <span style="font-size:0.8rem;color:var(--ink-muted);font-family:var(--font-sans);">0.25 is below the 18/49 apocenter ratio at e = 1/9, while keeping a finite floor at ‖y<sup>(2)</sup>‖ = 0 when jerk is nonzero and snap or crackle does not also vanish.</span>
+            <span style="font-size:0.8rem;color:var(--ink-muted);font-family:var(--font-sans);">In time units the floor is 0.5 τ<sub>A85</sub>. At e = 1/9 apocenter, 0.25 &lt; 18/49 = τ<sub>PRS23</sub>² / τ<sub>A85</sub>². This keeps a finite floor at ‖y<sup>(2)</sup>‖ = 0 when jerk is nonzero and snap or crackle does not also vanish.</span>
           </div>
           <div class="eq-card">
             <span class="eq-lbl">Conservative Pairwise Screen (PR 2, <em>r</em><sub>s</sub> &gt; 0)</span>
-            Skip pair if &nbsp; <em>r</em><sub>s</sub><sup>2</sup> &ge; 10 <em>m</em> <em>v</em><sup>2</sup> + <em>m</em><sup>2</sup> <em>a</em><sup>2</sup><br>
-            <span style="font-size:0.8rem;color:var(--ink-muted);font-family:var(--font-sans);">With 3<em>r</em><sub>s</sub><sup>3</sup> &ge; <em>m</em>&mu; softened-core cap check and 3&times;10<sup>&minus;12</sup> FP64 margin.</span>
+            Skip pair if &nbsp; <em>r</em><sub>s</sub><sup>2</sup> &ge; 10 τ<sub>min</sub>² <em>v</em><sup>2</sup> + τ<sub>min</sub>⁴ <em>a</em><sup>2</sup><br>
+            <span style="font-size:0.8rem;color:var(--ink-muted);font-family:var(--font-sans);">For <em>b</em> &gt; 0 also require 3<em>r</em><sub>s</sub><sup>3</sup> &ge; τ<sub>min</sub>² &mu;. The FP64 implementation uses a 3&times;10<sup>&minus;12</sup> margin.</span>
           </div>
           <div class="eq-card">
-            <span class="eq-lbl">Pair Timescale, Cap &amp; Stretch Order (PR 2, 79cf263)</span>
-            &tau;<sub>pair</sub><sup>2</sup> = <em>S</em> &middot; min(<em>B</em>, <em>C</em>)<br>
-            <span style="font-size:0.8rem;color:var(--ink-muted);font-family:var(--font-sans);"><em>B</em>: raw pair timescale squared. <em>C</em> = 3<em>r</em><sub>s</sub><sup>3</sup>/&mu; if softened, else &infin;. <em>S</em> = max(1, |<b>a</b>|<em>r</em><sub>s</sub><sup>2</sup>/&mu;)<sup>2/7</sup>. The stretch is applied <em>after</em> the cap, so the result can exceed <em>C</em>.</span>
+            <span class="eq-lbl">Pair Timescale, Cap &amp; Stretch Order (PR 2, 03e0f9a)</span>
+            &tau;<sub>pair</sub><sup>2</sup> = <em>S</em><sup>2/7</sup> &middot; min(<em>B</em>, <em>C</em>)<br>
+            <span style="font-size:0.8rem;color:var(--ink-muted);font-family:var(--font-sans);"><em>B</em>: raw pair timescale squared. <em>C</em> = 3<em>r</em><sub>s</sub><sup>3</sup>/&mu; if softened, else &infin;. <em>S</em> = max(1, |<b>a</b>|<em>r</em><sub>s</sub><sup>2</sup>/&mu;). The stretch is applied <em>after</em> the cap, so the result can exceed <em>C</em>.</span>
           </div>
         </div>
       </div>
@@ -1590,7 +1591,7 @@
       </p>
       <p class="ev-note">
         <strong>Sample and correction.</strong> The triples are a stress test, not a population: inner and outer phases are drawn uniformly in <em>true</em> anomaly, and this seed has informed later analysis, so it is no longer an unseen holdout.
-        An earlier version called case <code>75</code> a tidal disruption. That was wrong. The binary stays bound; tides raise its eccentricity to 0.9993, which defeated the old fixed-step reference.
+        Case <code>75</code> stays bound. Tides raise its eccentricity to 0.9993, which defeated the old fixed-step reference.
         Against the converged reference, <code>PAIRWISE</code>'s error there is 7.9&times;10<sup>&minus;9</sup>.
       </p>
     </div>
@@ -1727,7 +1728,7 @@
       </svg>
     </figure>
 
-    <!-- GLOBAL RECOVERY HEATMAP (original SVG, session 6) -->
+    <!-- GLOBAL RECOVERY HEATMAP (original SVG) -->
     <figure class="eps-chart-card" id="global-recovery">
       <h3>Can a small change rescue a stalled GLOBAL run?</h3>
       <p>
@@ -1793,9 +1794,9 @@
         </button>
 
         <button type="button" class="dag-node node-pr2" data-node="pr2" aria-pressed="true">
-          <span class="node-tag tag-pr2">PR 2 · a54221f</span>
+          <span class="node-tag tag-pr2">PR 2 · 03e0f9a</span>
           <span class="node-title">PAIRWISE + RELPRS</span>
-          <span class="node-sub">+496 net LOC in <code>src/</code>; two opt-in modes</span>
+          <span class="node-sub">+500 net LOC in <code>src/</code>; two opt-in modes</span>
         </button>
       </div>
 
@@ -1820,7 +1821,7 @@
         </p>
         <ul class="pr1-bug-grid">
           <li><strong>Force-free <code>0/0 = NaN</code> spin:</strong> Force-free runs (<em>a</em> = 0 everywhere) evaluate <code>0/0 = NaN</code> in the predictor–corrector check, burning all 12 iterations every step and incrementing <code>iterations_max_exceeded</code> <span class="fix-arrow">&rarr;</span> explicit <code>has_nonfinite</code>/<code>has_nonzero</code> flags exit in 1 iteration without masking genuine <code>NaN</code>/<code>Inf</code>.</li>
-          <li><strong>Missing <code>will_remove_particle</code>:</strong> Stock IAS15 has no removal callback; when <code>sim.remove(i)</code> shifts particles left and lowers <em>N</em>, the next step indexes the 7-plane predictor buffers (<code>b/e/br/er</code>) at the new stride <code>3*N</code> against old-stride data and leaves <code>csx/csv</code> on the wrong particles <span class="fix-arrow">&rarr;</span> add <code>will_remove_particle</code> forward-plane compaction.</li>
+          <li><strong>Missing <code>will_remove_particle</code>:</strong> Stock IAS15 has no removal callback; when <code>sim.remove(i)</code> shifts particles left and lowers <em>N</em>, the next step indexes the 7-plane predictor buffers (<code>b/e/br/er</code>) at the new stride <code>3*N</code> against old-stride data and leaves <code>csx/csv</code> on the wrong particles <span class="fix-arrow">&rarr;</span> add <code>will_remove_particle</code> forward-plane compaction, with invalidation on allocation mismatch and cleanup after the last removal.</li>
           <li><strong><code>REB_GRAVITY_COMPENSATED</code> indexing:</strong> Reads <code>gravity_cs[k]</code> linearly without applying <code>r-&gt;map</code> and can over-read past <code>3*N</code> when <code>N_var &gt; 0</code> <span class="fix-arrow">&rarr;</span> route reads through bounds-checked <code>ias15_gravity_cs_k</code>.</li>
           <li><strong>Unused <code>y5</code> &amp; 10<sup>&plusmn;80</sup> scaling:</strong> Stock <code>PRS23</code> computes unused crackle <code>y5</code> every step, and <code>sqrt(y4*y2)</code> / <code>sqrt(y3*y5)</code> overflow or underflow under 10<sup>&plusmn;80</sup> unit rescalings <span class="fix-arrow">&rarr;</span> skip <code>y5</code> in <code>PRS23</code> and split to <code>sqrt(a)*sqrt(b)</code>.</li>
         </ul>
@@ -1838,9 +1839,9 @@
     <div class="sec-kicker">Benchmarks · Frozen revision e7a07da</div>
     <h2>Where each rule worked and where it struggled</h2>
     <p class="sec-intro">
-      Entries below reflect the frozen commit <code>e7a07da</code> (Apple M2 ARM64 clang, full REBOUND
+      The matrix focuses on PAIRWISE. The <a class="text-link" href="#timing-summary">summary</a> and <a class="text-link" href="note.html#real-systems">§§4.13–4.14</a> compare both opt-in modes. Entries below reflect the frozen commit <code>e7a07da</code> (Apple M2 ARM64 clang, full REBOUND
       <code>unittest</code> 917/918 pass on both <code>PRS23</code> and temporary <code>PAIRWISE</code> default flip; sole error is
-      <code>test_horizons.py</code> due to missing local SSL; test logs are not archived) unless a row says otherwise. Select any row to inspect exact measurements and caveats. The new PR 2 (<code>a54221f</code>) passed 923/924 unit tests (Horizons SSL error) and 5/5 oracle checks. <a class="text-link" href="note.html#implementation">Version checks →</a>
+      <code>test_horizons.py</code> due to missing local SSL; test logs are not archived) unless a row says otherwise. Select any row to inspect exact measurements and caveats. The measured PR 2 (<code>a54221f</code>) passed 923/924 unit tests (Horizons SSL error) and 5/5 oracle checks. The published patch (<code>03e0f9a</code>) changes only comments and a docstring, with identical compiled machine code. <a class="text-link" href="note.html#implementation">Version checks →</a>
     </p>
 
     <div class="matrix-legend">
@@ -1880,12 +1881,12 @@
     <div class="scope-strip">
       <div>
         <div class="scope-kicker">In Scope · Opt-In Direct-Gravity Patches</div>
-        <h3>Two Stacked PRs (<code>1b36f3f</code> + <code>a54221f</code>)</h3>
+        <h3>Two Stacked PRs (<code>1b36f3f</code> + <code>03e0f9a</code>)</h3>
         <p>
           <strong>PR 1</strong> (+87 net LOC in <code>src/</code>) fixes latent IAS15 hygiene issues (NaN-safe 0/0 PC guard,
           <code>will_remove_particle</code> stride repack, <code>COMPENSATED</code>
-          map guard, <code>10<sup>&plusmn;80</sup></code> scaling). <strong>PR 2</strong> (+496 net LOC in <code>src/</code>) adds RELPRS (5) for relative motion and PAIRWISE (4) for mutual gravity. PAIRWISE uses Pass 1 <code>max(PRS23, 0.25&middot;A85)</code> (lazy <code>y5</code>) and
-          Pass 2 conservative-screened <code>16*N</code> SoA pairwise evaluation plus a softened-core cap <code>3 r<sub>s</sub><sup>3</sup> / &mu;</code> applied before the <sup>2/7</sup> stretch.
+          map guard, <code>10<sup>&plusmn;80</sup></code> scaling). <strong>PR 2</strong> (+500 net LOC in <code>src/</code>) adds RELPRS (5) for relative motion and PAIRWISE (4) for mutual gravity. PAIRWISE uses Pass 1 <code>max(τ<sub>PRS23</sub>², 0.25 τ<sub>A85</sub>²)</code> (lazy <code>y5</code>) and
+          Pass 2 conservative-screened <code>16*N</code> SoA pairwise evaluation plus a softened-core cap <code>3 r<sub>s</sub><sup>3</sup> / &mu;</code> applied before the <em>S</em><sup>2/7</sup> stretch.
         </p>
       </div>
       <ul class="scope-goals">
@@ -1928,7 +1929,7 @@
         <p>
           Rescues ‖<strong>y</strong><sup>(2)</sup>‖ = 0 stalls, but loosens <code>PRS23</code> near eccentric apocenters
           (<em>e</em> = 1/9), where &tau;<sub>A85</sub><sup>2</sup> / &tau;<sub>PRS23</sub><sup>2</sup> reaches its Keplerian peak of
-          49/18 &approx; 2.722. Scaling to <code>0.25&middot;A85</code> (&lt; 18/49 &approx; 0.367) preserves the zero-crossing floor without over-stepping.
+          49/18 &approx; 2.722. Since 0.25 &lt; 18/49, the scaled floor leaves PRS23 unchanged there.
         </p>
       </div>
     </div>
@@ -1974,8 +1975,8 @@
         <div class="res-k">Technical Memo · KaTeX + Print-Ready</div>
         <h3>Technical Note &amp; Derivations</h3>
         <p>
-          Step-by-step proofs of the conservative pairwise rejection bound (<em>r</em><sub>s</sub><sup>2</sup> &ge; 10<em>m</em><em>v</em><sup>2</sup> + <em>m</em><sup>2</sup><em>a</em><sup>2</sup>, <em>r</em><sub>s</sub> &gt; 0)
-          and the Keplerian 49/18 bound for <code>0.25&middot;A85</code>, full 15-system overhead and 1,000-triple tables, Plot 6 extreme-corner diagnosis, and known limitations.
+          Step-by-step proofs of the conservative pairwise rejection bound (<em>r</em><sub>s</sub><sup>2</sup> &ge; 10 τ<sub>min</sub>² <em>v</em><sup>2</sup> + τ<sub>min</sub>⁴<em>a</em><sup>2</sup>, <em>r</em><sub>s</sub> &gt; 0)
+          and the Keplerian 49/18 bound for <code>0.25 τ<sub>A85</sub>²</code>, full 15-system overhead and 1,000-triple tables, Plot 6 extreme-corner diagnosis, and known limitations.
         </p>
         <div class="res-cta">Open note.html →</div>
       </a>
@@ -1991,11 +1992,11 @@
       </a>
 
       <a class="resource-card" href="patches/pr2_pairwise.patch" style="--res-accent: var(--amber);">
-        <div class="res-k">PR 2 · 1b36f3f..a54221f</div>
-        <h3><code>pr2_pairwise.patch</code> (1,134 lines)</h3>
+        <div class="res-k">PR 2 · 1b36f3f..03e0f9a</div>
+        <h3><code>pr2_pairwise.patch</code> (1,138 lines)</h3>
         <p>
-          <code>src/integrator_ias15.c</code> (+528/&minus;39), <code>src/integrator_ias15.h</code> (+8/&minus;1), and tests (+363/&minus;54).
-          Opt-in RELPRS and PAIRWISE, lazy-<code>y5</code> <code>0.25&middot;A85</code> floor, two-level SoA screen, softened-core cap, and OOM error handling.
+          <code>src/integrator_ias15.c</code> (+531/&minus;39), <code>src/integrator_ias15.h</code> (+9/&minus;1), and tests (+363/&minus;54).
+          Opt-in RELPRS and PAIRWISE, lazy-<code>y5</code> <code>0.25 τ<sub>A85</sub>²</code> floor, two-level SoA screen, softened-core cap, and OOM error handling.
         </p>
         <div class="res-cta">Inspect PR 2 patch →</div>
       </a>
@@ -2005,9 +2006,9 @@
     <div class="question-grid">
       <div class="question-card">
         <div class="question-num">Question 1 · Framing &amp; API</div>
-        <h3>Does the physical-conditioning framing and opt-in <code>REB_IAS15_ADAPTIVEMODE_PAIRWISE</code> API fit REBOUND's conventions?</h3>
+        <h3>Do the physical motivation and the opt-in <code>RELPRS</code> and <code>PAIRWISE</code> modes fit REBOUND’s design?</h3>
         <p>
-          Keeping <code>PRS23</code> as the default avoids unexpected behavior changes while making the direct-gravity criterion available for hierarchical systems.
+          Keeping <code>PRS23</code> as the default avoids unexpected behavior changes while letting users choose either pair criterion for hierarchical systems.
         </p>
       </div>
 
@@ -2166,7 +2167,7 @@ function createAnimLoop(canvas, stepFn) {
 //     - stalled_flag = 1 when run hit the 50,000-step safety cap (49,999 completed steps)
 //   Source file: validation/aext_sweep_pr2.csv
 //     - Generated by bench_aext_sweep_pr2.c against REBOUND commit e7a07da
-//       (stacked on 89237d0 over main b162b14, v5.2.5).
+//       (REBOUND base b162b14, v5.2.5).
 //     - Contains GLOBAL, PRS23, PAIRWISE (42 points each for e = 0.0 and e = 0.7) and
 //       FIXED_DT_INV_PC (fixed dt = P/200 comparison run, 2,000 steps, 52 points each on a fifth-decade
 //       a_ext grid; the adaptive modes use a quarter-decade grid, so most points do not coincide).
@@ -2697,13 +2698,8 @@ const NODES = {
     badge: 'PR 1 · 1b36f3f (+87 net LOC in src/)',
     badgeClass: 'tag-pr1',
     title: 'PR 1: IAS15 Bug Fixes & Hygiene',
-    summary: 'Four small, unrelated edge-case bugs turned up while auditing <code>src/integrator_ias15.c</code>, so we split them into a standalone PR 1 (+87 net <code>src/</code> LOC) to keep PR 2 focused. Mergeable independently of PR 2.',
-    bullets: [
-      '<strong>Force-free <code>0/0 = NaN</code> spin:</strong> Force-free runs (<em>a</em> = 0 everywhere) evaluate <code>0/0 = NaN</code> in the predictor–corrector check, burning all 12 iterations every step and incrementing <code>iterations_max_exceeded</code> &rarr; explicit <code>has_nonfinite</code>/<code>has_nonzero</code> flags exit in 1 iteration without masking genuine <code>NaN</code>/<code>Inf</code>.',
-      '<strong>Missing <code>will_remove_particle</code>:</strong> Stock IAS15 has no removal callback; when <code>sim.remove(i)</code> shifts particles left and lowers <em>N</em>, the next step indexes the 7-plane predictor buffers (<code>b/e/br/er</code>) at the new stride <code>3*N</code> against old-stride data and leaves <code>csx/csv</code> on the wrong particles &rarr; add <code>will_remove_particle</code> forward-plane compaction (with <code>N_allocated != N3_old</code> invalidation and <code>N_old == 1</code> cleanup).',
-      '<strong><code>REB_GRAVITY_COMPENSATED</code> indexing:</strong> Reads <code>gravity_cs[k]</code> linearly without applying <code>r-&gt;map</code> and can over-read past <code>3*N</code> when <code>N_var &gt; 0</code> &rarr; route reads through bounds-checked <code>ias15_gravity_cs_k</code>.',
-      '<strong>Unused <code>y5</code> &amp; 10<sup>&plusmn;80</sup> scaling:</strong> Stock <code>PRS23</code> computes unused crackle <code>y5</code> every step, and <code>sqrt(y4*y2)</code> / <code>sqrt(y3*y5)</code> overflow or underflow under <code>10<sup>&plusmn;80</sup></code> unit rescalings &rarr; skip <code>y5</code> in <code>PRS23</code> and split to <code>sqrt(a)*sqrt(b)</code>.'
-    ],
+    summary: 'PR 1 can be reviewed independently. See the <a class="text-link" href="#pr1Summary">four fixes above</a>.',
+    bullets: [],
     meta: [
       ['Commit', '<code>1b36f3f</code> on <code>b162b14</code>'],
       ['Diff Size', '<code>src/integrator_ias15.c</code> +103/&minus;16; tests +146'],
@@ -2712,19 +2708,19 @@ const NODES = {
     ]
   },
   pr2: {
-    badge: 'PR 2 · a54221f (+496 net LOC in src/)',
+    badge: 'PR 2 · 03e0f9a (+500 net LOC in src/)',
     badgeClass: 'tag-pr2',
     title: 'PR 2: Opt-in PAIRWISE and RELPRS',
     summary: 'Adds RELPRS (enum 5, <code>relprs</code>), computing endpoint acceleration, jerk and snap once per body before taking pair differences. Also adds <code>REB_IAS15_ADAPTIVEMODE_PAIRWISE</code> (enum <code>4</code>) for direct Newtonian gravity (<code>BASIC</code>/<code>COMPENSATED</code>, <code>G &gt; 0</code>). Leaves <code>PRS23</code> as the default and preserves existing field offsets and the <code>Simulationarchive</code> schema.',
     bullets: [
-      '<strong>PAIRWISE pass 1 (<em>O</em>(<em>N</em>), lazy <code>y5</code>):</strong> Evaluates <code>max(PRS23, 0.25&middot;A85)</code>, computing <code>y5</code> only when the upper bound <code>0.25*(sqrt(y2)*sqrt(y4)+y3)/y4</code> could exceed <code>PRS23</code>. The factor 0.25 is below the <code>18/49</code> Keplerian ratio at <em>e</em> = 1/9 apocenter and keeps ordinary ‖<strong>y</strong><sup>(2)</sup>‖ = 0 crossings finite.',
-      '<strong>PAIRWISE pass 2 (two-level conservative SoA screen):</strong> Preallocated <code>16*N</code> buffer with hoisted bounds, Level-1 <code>sqrt</code>-free Cauchy–Schwarz <code>r2_fast</code> + <code>cbrt</code> softened-cap screen, and Level-2 conservative rejection inequality <em>r</em><sub>s</sub><sup>2</sup> &ge; 10<em>m</em><em>v</em><sup>2</sup> + <em>m</em><sup>2</sup><em>a</em><sup>2</sup> (<code>3&times;10<sup>&minus;12</sup></code> FP64 margin; the final minimum agrees with unfiltered evaluation in all 200 clusters and has 0/100,000 disagreements near the boundary, at 10<sup>&minus;13</sup> relative tolerance; individual skips are not instrumented).',
-      '<strong>Softened-core cap &amp; safety:</strong> The pair candidate is &tau;<sup>2</sup> = <em>S</em>&middot;min(<em>B</em>, <em>C</em>) with <em>C</em> = 3<em>r</em><sub>s</sub><sup>3</sup>/&mu; and <em>S</em> = max(1, |<strong>a</strong>|<em>r</em><sub>s</sub><sup>2</sup>/&mu;)<sup>2/7</sup>, so the stretch acts after the cap (<a class="text-link" href="note.html#derivation-prefilter">§3.1</a>). It uses relative endpoint differences, and propagates OOM/overflow cleanly via <code>reb_simulation_error</code>.',
+      '<strong>PAIRWISE pass 1 (<em>O</em>(<em>N</em>), lazy <code>y5</code>):</strong> Evaluates <code>max(τ<sub>PRS23</sub>², 0.25 τ<sub>A85</sub>²)</code>, computing <code>y5</code> only when the upper bound <code>0.25*(sqrt(y2)*sqrt(y4)+y3)/y4</code> could exceed τ<sub>PRS23</sub>². At <em>e</em> = 1/9 apocenter, 0.25 &lt; 18/49 = τ<sub>PRS23</sub>² / τ<sub>A85</sub>². The 0.5 τ<sub>A85</sub> floor keeps ordinary ‖<strong>y</strong><sup>(2)</sup>‖ = 0 crossings finite.',
+      '<strong>PAIRWISE pass 2 (two-level conservative SoA screen):</strong> Preallocated <code>16*N</code> buffer with hoisted bounds, Level-1 <code>sqrt</code>-free Cauchy–Schwarz <code>r2_fast</code> + <code>cbrt</code> softened-cap screen, and Level-2 conservative rejection inequality <em>r</em><sub>s</sub><sup>2</sup> &ge; 10 τ<sub>min</sub>² <em>v</em><sup>2</sup> + τ<sub>min</sub>⁴<em>a</em><sup>2</sup> and, for softening <em>b</em> &gt; 0, 3<em>r</em><sub>s</sub>³ &ge; τ<sub>min</sub>² &mu; (<code>3&times;10<sup>&minus;12</sup></code> FP64 margin; the final minimum agrees with unfiltered evaluation in all 200 clusters and has 0/100,000 disagreements near the boundary, at 10<sup>&minus;13</sup> relative tolerance; individual skips are not instrumented).',
+      '<strong>Softened-core cap &amp; safety:</strong> The pair candidate is &tau;<sub>pair</sub><sup>2</sup> = <em>S</em><sup>2/7</sup>&middot;min(<em>B</em>, <em>C</em>) with <em>C</em> = 3<em>r</em><sub>s</sub><sup>3</sup>/&mu; if softened (otherwise &infin;) and <em>S</em> = max(1, |<strong>a</strong>|<em>r</em><sub>s</sub><sup>2</sup>/&mu;), so the stretch acts after the cap (<a class="text-link" href="note.html#derivation-prefilter">§3.1</a>). It uses relative endpoint differences, and propagates OOM/overflow cleanly via <code>reb_simulation_error</code>.',
       '<strong>PAIRWISE scope:</strong> Skips the pair loop under <code>REB_GRAVITY_NONE</code>, <code>TREE</code>, <code>CUSTOM</code> (incl. <code>MERCURIUS</code>), or <code>G &le; 0</code>.'
     ],
     meta: [
-      ['Commit', '<code>a54221f</code> on <code>1b36f3f</code>'],
-      ['Diff Size', '<code>src/</code> +536/&minus;40, tests +363/&minus;54'],
+      ['Commit', '<code>03e0f9a</code> on <code>1b36f3f</code>'],
+      ['Diff Size', '<code>src/</code> +540/&minus;40, tests +363/&minus;54'],
       ['Median overhead (M2)', '15 systems vs PRS23 · PAIRWISE +1.77%, RELPRS +24.07%'],
       ['Patch &amp; Proofs', '<a class="text-link" href="patches/pr2_pairwise.patch">pr2_pairwise.patch</a> · <a class="text-link" href="note.html#derivations">note.html</a>']
     ],
@@ -2753,7 +2749,7 @@ function renderInspector(key) {
     <div>
       <h3><span class="node-tag ${d.badgeClass}">${d.badge}</span> ${d.title}</h3>
       <p>${d.summary}</p>
-      <ul>${d.bullets.map(b => `<li>${b}</li>`).join('')}</ul>
+      ${d.bullets.length ? `<ul>${d.bullets.map(b => `<li>${b}</li>`).join('')}</ul>` : ''}
     </div>
     <div class="meta-panel">
       ${d.meta.map(([k, v]) => `<div class="meta-row"><div class="meta-k">${k}</div><div class="meta-v">${v}</div></div>`).join('')}
@@ -2771,7 +2767,7 @@ function renderPr2Demo() {
       <span class="microdemo-title">PR 2 Synthetic &amp; Analytical Inequality Checks (not REBOUND integrations) · <a class="text-link" style="font-size:0.83rem;font-weight:600;" href="note.html#derivations">Full derivations in note.html →</a></span>
       <div class="seg-group" role="group" aria-label="PR 2 inequality check selector">
         <button type="button" class="seg-btn" data-pr2tab="prefilter" aria-pressed="${activePr2Tab === 'prefilter'}">Pre-Filter Check (synthetic 2D N = 60)</button>
-        <button type="button" class="seg-btn" data-pr2tab="zero" aria-pressed="${activePr2Tab === 'zero'}">Analytical 0.25·A85 &amp; e = 1/9 Bound</button>
+        <button type="button" class="seg-btn" data-pr2tab="zero" aria-pressed="${activePr2Tab === 'zero'}">Analytical 0.25·τ_A85² &amp; e = 1/9 Bound</button>
       </div>
     </div>
     <div id="pr2DemoBody"></div>
@@ -2800,7 +2796,7 @@ function mountPrefilterDemo() {
     </div>
     <canvas id="pfCanvas" class="microdemo-canvas" role="img" aria-label="Synthetic 2D N=60 test of the conservative pairwise rejection inequality against unfiltered pairwise evaluation (illustrative browser check, not a REBOUND integration)."></canvas>
     <div class="microdemo-cap">
-      <span><strong>Synthetic 2D check (not a REBOUND integration):</strong> Particles follow toy 2D motion solely to generate test states for <em>r</em><sub>s</sub><sup>2</sup> &ge; 10<em>m</em><em>v</em><sup>2</sup> + <em>m</em><sup>2</sup><em>a</em><sup>2</sup>. Faint grey = fixed background sample, not the skipped set · Purple = pairs that survive the screen · Teal = minimum pair. It omits the production cap, stretch, Level-1 screen and FP64 margins, and checks agreement at 10<sup>&minus;12</sup> relative tolerance.</span>
+      <span><strong>Synthetic 2D check (not a REBOUND integration):</strong> Particles follow toy 2D motion solely to generate test states for <em>r</em><sub>s</sub><sup>2</sup> &ge; 10 τ<sub>min</sub>² <em>v</em><sup>2</sup> + τ<sub>min</sub>⁴<em>a</em><sup>2</sup>. Faint grey = fixed background sample, not the skipped set · Purple = pairs that survive the screen · Teal = minimum pair. It omits the production cap, stretch, Level-1 screen and FP64 margins, and checks agreement at 10<sup>&minus;12</sup> relative tolerance.</span>
       <span><a class="text-link" href="note.html#derivation-prefilter">Derivation (§3.1) →</a></span>
     </div>
   `;
@@ -2979,7 +2975,7 @@ function mountZeroCrossingDemo() {
     </div>
     <canvas id="zeroCanvas" class="microdemo-canvas" role="img" aria-label="Analytical two-body Keplerian plot of predicted timescales tau_PRS23 and sqrt(0.25)*tau_A85 across true anomaly (not a REBOUND integration). The e = 0 button also switches on a uniform external acceleration equal to the internal one (rho = 1)."></canvas>
     <div class="microdemo-cap">
-      <span><strong>Analytical two-body check (not a REBOUND integration):</strong> Red = predicted &tau;<sub>PRS23</sub> · Dashed purple = &radic;0.25&middot;&tau;<sub>A85</sub> · Teal = max(&tau;<sub>PRS23</sub>, &radic;0.25&middot;&tau;<sub>A85</sub>) · At <em>e</em> = 1/9 apocenter, &tau;<sub>A85</sub><sup>2</sup>/&tau;<sub>PRS23</sub><sup>2</sup> = 49/18 (inverse 18/49 &approx; 0.367 &gt; 0.25). The <em>e</em> = 0 button also adds a uniform field with &rho; = 1. Acceleration, jerk and snap are analytic; crackle is a central difference of snap with step 10<sup>&minus;4</sup>. Curves use 181 samples, and values below the plotted range are clipped to its lower edge.</span>
+      <span><strong>Analytical two-body check (not a REBOUND integration):</strong> Red = predicted &tau;<sub>PRS23</sub> · Dashed purple = 0.5&middot;&tau;<sub>A85</sub> · Teal = max(&tau;<sub>PRS23</sub>, 0.5&middot;&tau;<sub>A85</sub>) · At <em>e</em> = 1/9 apocenter, &tau;<sub>A85</sub><sup>2</sup>/&tau;<sub>PRS23</sub><sup>2</sup> = 49/18 (inverse 18/49 &approx; 0.367 &gt; 0.25). The <em>e</em> = 0 button also adds a uniform field with &rho; = 1. Acceleration, jerk and snap are analytic; crackle is a central difference of snap with step 10<sup>&minus;4</sup>. Curves use 181 samples, and values below the plotted range are clipped to its lower edge.</span>
       <span><a class="text-link" href="note.html#derivation-a85">Derivation (§3.2) →</a></span>
     </div>
   `;
@@ -3095,11 +3091,11 @@ function mountZeroCrossingDemo() {
     ctx.font = '600 10px -apple-system, sans-serif';
     ctx.textAlign = 'left';
     ctx.fillText(ecc === 0
-      ? 'Uniform field ρ = 1: at ν = 0, PRS23 → 0 while √0.25·A85 stays finite'
-      : 'Teal dashed = max(PRS23, √0.25·A85) equals PRS23 at all 181 samples', pL + 8, pT + 14);
+      ? 'Uniform field ρ = 1: at ν = 0, PRS23 → 0 while 0.5 τ_A85 stays finite'
+      : 'Teal dashed = max(PRS23, 0.5 τ_A85) equals PRS23 at all 181 samples', pL + 8, pT + 14);
 
     readout.textContent = ecc === 0
-      ? 'ρ = 1: predicted τ_PRS23 → 0 at ν = 0; 0.25·A85 stays finite'
+      ? 'ρ = 1: predicted τ_PRS23 → 0 at ν = 0; 0.5 τ_A85 stays finite'
       : `e = ${ecc.toFixed(3)}: sampled min(τ_PRS23² / τ_A85²) = ${minRatio2.toFixed(3)}, above 0.25`;
   }
 
@@ -3122,11 +3118,11 @@ dagNodes.forEach(n => n.addEventListener('click', () => renderInspector(n.datase
 const REGIMES = [
   {
     name: 'Vanilla direct N-body overhead',
-    sub: '15 systems: disks N = 5–500, Plummer (unsoft/soft), 4p+2000tp',
+    sub: 'Apple M2 · 15 systems · RELPRS +24.07% median vs PRS23 (a54221f)',
     g: ['Not timed', 'pill-limit'],
     p: ['Baseline (default)', 'pill-verified'],
-    pr2: ['−7.45%..+5.95% (11/15 < +5%)', 'pill-verified'],
-    detail: '<strong>Frozen Apple M2 ARM64 timings (median of 7 interleaved reps, <code>e7a07da</code>):</strong> the full range is <strong>&minus;7.45%..+5.95%</strong>, and 11 of 15 systems are below +5%: <strong>+1.22%..+2.80%</strong> on <em>N</em> = 200–500 smooth disks and <strong>&minus;7.45%..+1.57%</strong> on softened Plummer-like models. Only medians were saved, not the seven repetitions. The remaining 4 systems sit at <strong>+5.13%..+5.95%</strong> (<code>disk_N5_e9</code> +5.95%, <code>disk_N50_e11</code> +5.13%, <code>plum_unsoft_N500</code> +5.40%, <code>4p_2000tp</code> +5.84% total / <strong>+0.75% per-step</strong>). <em>Caveat:</em> a preliminary run on a shared cloud Xeon (GCC 13; not reproduced here; dedicated x86-64 timing pending) saw about +8% per step for 5 planets, +5% for 10, and 0 to +3% for 50–600 bodies. <button type="button" class="inline-link-btn" data-action="inspect-pr2">Inspect PR 2 pre-filter ↑</button>'
+    pr2: ['+1.77% median (−1.56% to +6.02%)', 'pill-verified'],
+    detail: '<strong>Apple M2, a54221f.</strong> With seven interleaved repetitions, median overhead across 15 systems was +1.77% for PAIRWISE (−1.56% to +6.02%) and +24.07% for RELPRS. RELPRS was 2–4% faster than PAIRWISE on the two smallest disks. See the <a class="text-link" href="#timing-summary">timing summary</a>, <a class="text-link" href="note.html#real-systems">§4.13</a> and <a class="text-link" href="note.html#mixed-timing">§4.14</a> for both modes and the reference limits. Earlier measurements are in <a class="text-link" href="note.html#timing">§4.2</a>. Preliminary shared Xeon timings are unconfirmed. Dedicated x86-64 GCC timing is pending. <button type="button" class="inline-link-btn" data-action="inspect-pr2">Inspect PR 2 pre-filter ↑</button>'
   },
   {
     name: 'Hierarchical binaries & 1,000 synthetic triples',
@@ -3142,15 +3138,15 @@ const REGIMES = [
     g: ['0/20 stalls; saddle 16 steps', 'pill-verified'],
     p: ['20/20 stalls (49,999 steps)', 'pill-fail'],
     pr2: ['0/20 stalls; saddle 16 steps', 'pill-verified'],
-    detail: '<strong>Frozen <code>e7a07da</code> results:</strong> On <code>a_ext = 0.5</code> circular (20 shifted starts), <code>PRS23</code> stalls 20/20 while <code>PAIRWISE</code> finishes 0/20 stalls with <code>max = 2.64&times;10<sup>&minus;12</sup></code> (559 steps). At the force saddle between two static centers (an inertial test, not the rotating <em>L</em><sub>1</sub> problem), <code>PAIRWISE</code> matches <code>GLOBAL</code> at 16 steps (<code>5.00&times;10<sup>&minus;15</sup></code>) and <code>PRS23</code> needs 281, 53 of them at the <code>min_dt = 10<sup>&minus;13</sup></code> floor (counted in a <code>79cf263</code> rerun). The factor 0.25 is below <code>18/49</code> at <em>e</em> = 1/9 apocenter. <button type="button" class="inline-link-btn" data-action="inspect-pr2-zero">See e = 1/9 bound ↑</button>'
+    detail: '<strong>Frozen <code>e7a07da</code> results:</strong> On <code>a_ext = 0.5</code> circular (20 shifted starts), <code>PRS23</code> stalls 20/20 while <code>PAIRWISE</code> finishes 0/20 stalls with <code>max = 2.64&times;10<sup>&minus;12</sup></code> (559 steps). At the force saddle between two static centers (an inertial test, not the rotating <em>L</em><sub>1</sub> problem), <code>PAIRWISE</code> matches <code>GLOBAL</code> at 16 steps (<code>5.00&times;10<sup>&minus;15</sup></code>) and <code>PRS23</code> needs 281, 53 of them at the <code>min_dt = 10<sup>&minus;13</sup></code> floor (counted in a <code>79cf263</code> rerun). At <em>e</em> = 1/9 apocenter, 0.25 &lt; 18/49 = τ<sub>PRS23</sub>² / τ<sub>A85</sub>². Taking max(τ<sub>PRS23</sub>², 0.25 τ<sub>A85</sub>²) sets a floor of 0.5 τ<sub>A85</sub> in time units. <button type="button" class="inline-link-btn" data-action="inspect-pr2-zero">See e = 1/9 bound ↑</button>'
   },
   {
-    name: 'Softened harmonic cores (ε > 0)',
-    sub: 'Four amplitudes A/ε = 0.1, 0.05, 10⁻³, 10⁻⁵ at a_ext = 0 and 10³',
+    name: 'Softened harmonic cores (b > 0)',
+    sub: 'Four amplitudes A/b = 0.1, 0.05, 10⁻³, 10⁻⁵ at a_ext = 0 and 10³',
     g: ['365–497 / 42–207 steps', 'pill-verified'],
     p: ['4,305 steps / error to 1.92', 'pill-fail'],
     pr2: ['440–444 / 207–208 steps', 'pill-verified'],
-    detail: '<strong>Frozen <code>e7a07da</code> results:</strong> Errors are |&Delta;<em>x</em>| divided by the oscillation amplitude. With the softened-core cap <code>3 r<sub>s</sub><sup>3</sup> / &mu;</code> (applied before the <sup>2/7</sup> stretch), <code>PAIRWISE</code> integrates small-amplitude softened oscillations in 440–444 steps at <code>a_ext = 0</code> (vs. 4,305 for <code>PRS23</code>) and 207–208 steps with error <code>0..2.27&times;10<sup>&minus;9</sup></code> at <code>a_ext = 10<sup>3</sup></code> (vs. <code>PRS23</code> error <code>1.59&times;10<sup>&minus;3</sup>..1.92</code>).'
+    detail: '<strong>Frozen <code>e7a07da</code> results:</strong> Errors are |&Delta;<em>x</em>| divided by the oscillation amplitude. With the softened-core cap <code>3 r<sub>s</sub><sup>3</sup> / &mu;</code> (applied before the <em>S</em><sup>2/7</sup> stretch), <code>PAIRWISE</code> integrates small-amplitude softened oscillations in 440–444 steps at <code>a_ext = 0</code> (vs. 4,305 for <code>PRS23</code>) and 207–208 steps with error <code>0..2.27&times;10<sup>&minus;9</sup></code> at <code>a_ext = 10<sup>3</sup></code> (vs. <code>PRS23</code> error <code>1.59&times;10<sup>&minus;3</sup>..1.92</code>).'
   },
   {
     name: 'Pham+24-style Plots 4–7 & 10±⁸⁰ unit rescaling',
@@ -3166,7 +3162,7 @@ const REGIMES = [
     g: ['Not in frozen suite', 'pill-limit'],
     p: ['Not in frozen suite', 'pill-limit'],
     pr2: ['Pair loop skipped (known limit)', 'pill-limit'],
-    detail: '<strong>Known limitation:</strong> <code>PAIRWISE</code> operates on direct Newtonian gravity (<code>REB_GRAVITY_BASIC</code> / <code>COMPENSATED</code>, <code>G &gt; 0</code>) only. Under <code>NONE</code>, <code>TREE</code>, <code>CUSTOM</code> (including <code>MERCURIUS</code> democratic-heliocentric encounters), or repulsive <code>G &le; 0</code>, it skips Pass 2 and falls back to <code>max(PRS23, 0.25&middot;A85)</code>. Non-gravitational fast oscillators such as springs, and ephemeris forces such as <code>ASSIST</code>, are outside PR 2\'s scope. The frozen suite has no data for them.'
+    detail: '<strong>Known limitation:</strong> <code>PAIRWISE</code> operates on direct Newtonian gravity (<code>REB_GRAVITY_BASIC</code> / <code>COMPENSATED</code>, <code>G &gt; 0</code>) only. Under <code>NONE</code>, <code>TREE</code>, <code>CUSTOM</code> (including <code>MERCURIUS</code> democratic-heliocentric encounters), or repulsive <code>G &le; 0</code>, it skips Pass 2 and falls back to <code>max(τ<sub>PRS23</sub>², 0.25 τ<sub>A85</sub>²)</code>. Non-gravitational fast oscillators such as springs, and ephemeris forces such as <code>ASSIST</code>, are outside PR 2\'s scope. The frozen suite has no data for them.'
   },
   {
     name: 'Impulsive flybys & simultaneous a = j = 0 double zero',
