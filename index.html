@@ -302,31 +302,6 @@
     border-color: var(--accent);
   }
   .pill-btn.small { font-size: 0.75rem; padding: 0.24rem 0.52rem; }
-  .seg-group {
-    display: inline-flex;
-    background: var(--surface-alt);
-    border: 1px solid var(--border);
-    border-radius: 7px;
-    padding: 2px;
-    gap: 2px;
-  }
-  .seg-btn {
-    border: none;
-    background: transparent;
-    color: var(--ink-muted);
-    font-family: inherit;
-    font-size: 0.79rem;
-    font-weight: 600;
-    padding: 0.28rem 0.68rem;
-    border-radius: 5px;
-    cursor: pointer;
-  }
-  .seg-btn[aria-pressed="true"] {
-    background: var(--surface);
-    color: var(--ink);
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
-  }
-
   /* Section 1: Real REBOUND 2x2 interactive benchmark plot */
   .bench-toolbar {
     display: flex;
@@ -660,6 +635,13 @@
     font-size: 0.87rem;
     color: var(--ink-muted);
   }
+  .eq-stack { display: grid; grid-template-columns: 1fr; gap: 0.6rem; margin: 0.75rem 0; }
+  .eq-line { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 2.2rem; font-size: 1.08rem; line-height: 1.5; white-space: nowrap; }
+  .eq-line .eq-rel { margin: 0 0.25rem; }
+  .eq-paren { font-size: 1.8em; line-height: 1; vertical-align: middle; }
+  .frac { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; }
+  .frac > span { padding: 0.1rem 0.4rem; }
+  .frac > span + span { border-top: 1px solid currentColor; }
   .eq-row {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
@@ -1174,7 +1156,7 @@
 
   @media print {
     header.topbar { position: static; }
-    .btn-row, .seg-group, .slider-panel, .pill-btn { display: none !important; }
+    .btn-row, .slider-panel, .pill-btn { display: none !important; }
     details.notation { display: block; }
     details.notation > *:not(summary) { display: block !important; }
     body { background: #fff; font-size: 12pt; }
@@ -1441,25 +1423,24 @@
       </table>
       <p class="ev-note">PRS23 passed all starts on the other ten systems. On Moshup, adding all eight planets still left the binary falsely unbound in all five starts tested. Starting at aphelion without the planets gave 20 accurate runs. Many PRS23 misses printed no convergence warning, including 18 of 20 on Moshup. <a class="text-link" href="note.html#real-systems">All 14 systems, warnings and caps →</a></p>
     </div>
-    <p class="ev-note"><strong>What changed after 300 orbits?</strong> We extended five of the observed-system models to 300 orbits, with 20 starts each (100 runs per rule). PRS23 now missed all 20 starts on 1998 WW31, up from three. RELPRS missed 11 of its 100 runs and PAIRWISE 15. We replayed the step sequences of those 26 runs in double-double arithmetic, which carries about 31 digits instead of 16. All 26 errors fell below 1.1 × 10⁻¹¹, consistent with accumulated roundoff.</p>
+    <p class="ev-note"><strong>What changed after 300 orbits?</strong> We extended five of the observed-system models to 300 orbits, with 20 starts each (100 runs per rule). PRS23 now missed all 20 starts on 1998 WW31, up from three. RELPRS missed 11 of its 100 runs and PAIRWISE 15. We replayed the step sequences of those 26 runs in double-double arithmetic, which carries about 31 digits instead of 16. All 26 errors fell below 1.1 × 10⁻¹¹, consistent with accumulated roundoff. Roundoff matters this soon because Dimorphos orbits only about 1.2 km (8 × 10⁻⁹ AU) from Didymos, while their coordinates are measured from the Sun, 1 AU or more away. That distance uses up about 8 of double precision’s 16 digits, and the resulting phase error, expected to grow as <em>N</em><sup>3/2</sup> over <em>N</em> orbits, can plausibly reach 10⁻⁴ within 300 orbits (about five months) even with accurate steps. <a class="text-link" href="note.html#long-binaries">Estimate and measured growth →</a></p>
     <p class="ev-note"><strong>A separate synthetic test</strong> followed <a class="text-link" href="note.html#long-binaries">four Didymos analogues</a> for 300 orbits, with 20 starts each and a first step that varied with the starting phase. <strong>PAIRWISE missed 47 of 80 starts.</strong> RELPRS was not tested there. We selected eight starts after inspecting the errors and replayed three step sequences for each in double-double arithmetic. All 24 errors fell below 10⁻¹². That replay also changed the coordinates and the solver’s convergence, and adjusted the last step to land exactly on the target time, so it cannot isolate a single cause.</p>
 
     <div class="card" id="core-equations">
       <h3 class="subheading" style="margin-top:0;">The three rules in equations</h3>
-      <p class="ev-note">Before turning to cost, here are the three rules side by side. <b>y</b><sup>(<em>n</em>)</sup> is the <em>n</em>-th time derivative of a body’s position, so <b>y</b><sup>(2)</sup>, <b>y</b><sup>(3)</sup> and <b>y</b><sup>(4)</sup> are its acceleration, jerk and snap. &Delta; means body <em>j</em> minus body <em>i</em>. Each rule takes the smallest &tau; it finds, and the next step is proportional to it.</p>
-      <div class="eq-row">
+      <p class="ev-note">Before turning to cost, here are the three rules. <b>y</b><sup>(<em>n</em>)</sup> is the <em>n</em>-th time derivative of a body’s position, so <b>y</b><sup>(2)</sup>, <b>y</b><sup>(3)</sup> and <b>y</b><sup>(4)</sup> are its acceleration, jerk and snap. &Delta; means body <em>j</em> minus body <em>i</em>. Each rule takes the smallest &tau; it finds, and the next step is proportional to it.</p>
+      <div class="eq-stack">
         <div class="eq-card">
           <span class="eq-lbl">PRS23 · each body</span>
-          &tau;<sup>2</sup> = 2 ‖<b>y</b><sup>(2)</sup>‖<sup>2</sup> / (‖<b>y</b><sup>(3)</sup>‖<sup>2</sup> + ‖<b>y</b><sup>(2)</sup>‖ ‖<b>y</b><sup>(4)</sup>‖)
+          <div class="eq-line" role="math" aria-label="tau squared equals 2 times the squared norm of y2, divided by the sum of the squared norm of y3 and the product of the norms of y2 and y4"><span class="eq-part">&tau;<sup>2</sup> <span class="eq-rel">=</span> <span class="frac"><span>2 ‖<b>y</b><sup>(2)</sup>‖<sup>2</sup></span><span>‖<b>y</b><sup>(3)</sup>‖<sup>2</sup> + ‖<b>y</b><sup>(2)</sup>‖ ‖<b>y</b><sup>(4)</sup>‖</span></span></span></div>
         </div>
         <div class="eq-card">
           <span class="eq-lbl">RELPRS · each pair</span>
-          &tau;<sup>2</sup> = 2 ‖&Delta;<b>y</b><sup>(2)</sup>‖<sup>2</sup> / (‖&Delta;<b>y</b><sup>(3)</sup>‖<sup>2</sup> + ‖&Delta;<b>y</b><sup>(2)</sup>‖ ‖&Delta;<b>y</b><sup>(4)</sup>‖)
+          <div class="eq-line" role="math" aria-label="tau squared equals 2 times the squared norm of Delta y2, divided by the sum of the squared norm of Delta y3 and the product of the norms of Delta y2 and Delta y4"><span class="eq-part">&tau;<sup>2</sup> <span class="eq-rel">=</span> <span class="frac"><span>2 ‖&Delta;<b>y</b><sup>(2)</sup>‖<sup>2</sup></span><span>‖&Delta;<b>y</b><sup>(3)</sup>‖<sup>2</sup> + ‖&Delta;<b>y</b><sup>(2)</sup>‖ ‖&Delta;<b>y</b><sup>(4)</sup>‖</span></span></span></div>
         </div>
         <div class="eq-card">
           <span class="eq-lbl">PAIRWISE · each pair</span>
-          &tau;<sup>2</sup> = <em>S</em><sup>2/7</sup> <em>B</em><br>
-          <em>S</em> = max(1, ‖&Delta;<b>a</b>‖ <em>r</em><sub>s</sub><sup>2</sup> / &mu;)
+          <div class="eq-line" role="math" aria-label="tau squared equals S to the 2/7 times B, where S is the maximum of 1 and the norm of Delta a times r s squared divided by mu"><span class="eq-part">&tau;<sup>2</sup> <span class="eq-rel">=</span> <em>S</em><sup>2/7</sup> <em>B</em></span><span class="eq-part"><em>S</em> <span class="eq-rel">=</span> max<span class="eq-paren">(</span>1, <span class="frac"><span>‖&Delta;<b>a</b>‖ <em>r</em><sub>s</sub><sup>2</sup></span><span>&mu;</span></span><span class="eq-paren">)</span></span></div>
         </div>
       </div>
       <p class="ev-note">For PAIRWISE, <em>B</em> is the squared PRS23 timescale computed from the pair’s mutual gravity alone. The <em>stretch</em> factor <em>S</em><sup>2/7</sup> lengthens the step when that gravity is weak compared with the total relative acceleration ‖&Delta;<b>a</b>‖ = ‖<b>a</b><sub><em>j</em></sub> &minus; <b>a</b><sub><em>i</em></sub>‖. &mu; = <em>G</em>(<em>m<sub>i</sub></em> + <em>m<sub>j</sub></em>), and <em>r</em><sub>s</sub> is the pair’s separation, including any gravitational softening. PAIRWISE also checks each body on its own, using PRS23 with a lower limit where the acceleration passes through zero. With softening, <em>B</em> is capped before the stretch is applied. RELPRS has no per-body check, so it cannot resolve rapid changes in an acceleration that all the bodies share. <a class="text-link" href="note.html#derivation-prefilter">Full definitions →</a></p>
@@ -2131,49 +2112,6 @@ function setupHiDPI(canvas, onResize) {
   return getCtx;
 }
 
-function createAnimLoop(canvas, stepFn) {
-  let visible = true;
-  let paused = REDUCED_MOTION;
-  let rafId = null;
-  let lastT = null;
-
-  const io = new IntersectionObserver((entries) => {
-    visible = entries[0].isIntersecting;
-    if (visible && !paused && !rafId) {
-      lastT = null;
-      rafId = requestAnimationFrame(tick);
-    }
-  }, { threshold: 0.05 });
-  io.observe(canvas);
-
-  function tick(ts) {
-    rafId = null;
-    if (!visible || paused) return;
-    const dt = lastT === null ? 0.016 : Math.min(0.05, (ts - lastT) / 1000);
-    lastT = ts;
-    stepFn(dt);
-    rafId = requestAnimationFrame(tick);
-  }
-
-  return {
-    start() {
-      paused = false;
-      if (visible && !rafId) { lastT = null; rafId = requestAnimationFrame(tick); }
-    },
-    pause() {
-      paused = true;
-      if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
-    },
-    destroy() {
-      paused = true;
-      if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
-      io.disconnect();
-    },
-    isPaused() { return paused; },
-    renderOnce() { stepFn(0); }
-  };
-}
-
 // ========================
 // 1. ARCHIVED REBOUND 2x2 INTERACTIVE BENCHMARK PLOT
 // ========================
@@ -2779,12 +2717,9 @@ const inspector = document.getElementById('nodeInspector');
 const microDemoBox = document.getElementById('microDemoBox');
 const dagNodes = document.querySelectorAll('.dag-node');
 let activeNode = 'pr2';
-let activePr2Tab = 'prefilter';
-let activeMicroLoop = null;
 let activeMicroCleanup = null;
 
 function teardownMicroDemo() {
-  if (activeMicroLoop) { activeMicroLoop.destroy(); activeMicroLoop = null; }
   if (activeMicroCleanup) { activeMicroCleanup(); activeMicroCleanup = null; }
 }
 
@@ -2811,201 +2746,11 @@ function renderPr2Demo() {
   microDemoBox.style.display = 'block';
   microDemoBox.innerHTML = `
     <div class="microdemo-head">
-      <span class="microdemo-title">PR 2 synthetic and analytical checks (not REBOUND integrations) · <a class="text-link" style="font-size:0.83rem;font-weight:600;" href="note.html#derivations">Full derivations in note.html →</a></span>
-      <div class="seg-group" role="group" aria-label="PR 2 inequality check selector">
-        <button type="button" class="seg-btn" data-pr2tab="prefilter" aria-pressed="${activePr2Tab === 'prefilter'}">Pre-filter check (synthetic 2D N = 60)</button>
-        <button type="button" class="seg-btn" data-pr2tab="zero" aria-pressed="${activePr2Tab === 'zero'}">Analytical 0.25·τ_A85² &amp; e = 1/9 bound</button>
-      </div>
+      <span class="microdemo-title">Checking the 0.25&middot;&tau;<sub>A85</sub><sup>2</sup> floor against the <em>e</em> = 1/9 bound (analytical, not a REBOUND integration)</span>
     </div>
     <div id="pr2DemoBody"></div>
   `;
-  microDemoBox.querySelectorAll('[data-pr2tab]').forEach(b => {
-    b.addEventListener('click', () => {
-      activePr2Tab = b.dataset.pr2tab;
-      teardownMicroDemo();
-      renderPr2Demo();
-    });
-  });
-  if (activePr2Tab === 'prefilter') mountPrefilterDemo();
-  else mountZeroCrossingDemo();
-}
-
-function mountPrefilterDemo() {
-  const body = document.getElementById('pr2DemoBody');
-  body.innerHTML = `
-    <div class="btn-row" style="margin-bottom:0.6rem;justify-content:space-between;align-items:center;">
-      <div class="btn-row" style="align-items:center;">
-        <span class="toy-badge">Synthetic 2D N = 60 test of Level-2 inequality (not a REBOUND integration)</span>
-        <button type="button" class="pill-btn small" id="toggleBinBtn" aria-pressed="true">Embedded tight binary: ON</button>
-        <button type="button" class="pill-btn small" id="reseedClusterBtn">Reseed cluster</button>
-      </div>
-      <span id="pfReadout" style="font-family:var(--font-mono);font-size:0.78rem;color:var(--teal);font-weight:700;">—</span>
-    </div>
-    <canvas id="pfCanvas" class="microdemo-canvas" role="img" aria-label="Synthetic 2D N=60 test of the conservative pairwise rejection inequality against unfiltered pairwise evaluation (illustrative browser check, not a REBOUND integration)."></canvas>
-    <div class="microdemo-cap">
-      <span><strong>Synthetic 2D check (not a REBOUND integration):</strong> Particles follow toy 2D motion solely to generate test states for <em>r</em><sub>s</sub><sup>2</sup> &ge; 10 τ<sub>min</sub>² <em>v</em><sup>2</sup> + τ<sub>min</sub>⁴<em>a</em><sup>2</sup>. Faint grey = fixed background sample, not the skipped set · Purple = pairs that survive the screen · Teal = minimum pair. It omits the production cap, stretch, Level-1 screen and FP64 margins, and checks agreement at 10<sup>&minus;12</sup> relative tolerance.</span>
-      <span><a class="text-link" href="note.html#derivation-prefilter">Derivation (technical note §3.1) →</a></span>
-    </div>
-  `;
-
-  let hasBinary = true;
-  let particles = [];
-  let lastWin = [0, 1];
-  let baseSeed = 1, seed = 0;
-  function rand() { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }
-
-  function initCluster() {
-    seed = baseSeed * 7919;
-    particles = [];
-    const N = 60;
-    for (let i = 0; i < N; i++) {
-      const ang = rand() * Math.PI * 2;
-      const rad = 0.2 + 0.72 * Math.sqrt(rand());
-      const spd = 0.45 / Math.sqrt(rad + 0.15);
-      particles.push({
-        x: Math.cos(ang) * rad, y: Math.sin(ang) * rad,
-        vx: -Math.sin(ang) * spd + (rand() - 0.5) * 0.25,
-        vy: Math.cos(ang) * spd + (rand() - 0.5) * 0.25,
-        m: 0.015
-      });
-    }
-    if (hasBinary) {
-      particles[0] = { x: 0.36, y: 0.12, vx: -0.2, vy: 0.9, m: 0.02 };
-      particles[1] = { x: 0.415, y: 0.12, vx: -0.2, vy: -0.9, m: 0.02 };
-    }
-    lastWin = [0, 1];
-  }
-  initCluster();
-
-  const canvas = document.getElementById('pfCanvas');
-  const readout = document.getElementById('pfReadout');
-  const getCtx = setupHiDPI(canvas, (info) => drawPF(0, info));
-  activeMicroCleanup = () => getCtx.disconnect();
-
-  function pairTs2(i, j, accs) {
-    const dx = particles[j].x - particles[i].x, dy = particles[j].y - particles[i].y;
-    const vx = particles[j].vx - particles[i].vx, vy = particles[j].vy - particles[i].vy;
-    const ax = accs[j][0] - accs[i][0], ay = accs[j][1] - accs[i][1];
-    const r2 = dx * dx + dy * dy + 1e-4;
-    const dv = (dx * vx + dy * vy) / r2;
-    const v2 = vx * vx + vy * vy;
-    const beta = (v2 + dx * ax + dy * ay) / r2 + dv * dv;
-    const jx = vx - 3 * dv * dx, jy = vy - 3 * dv * dy;
-    const sx = ax - 6 * dv * jx - 3 * beta * dx, sy = ay - 6 * dv * jy - 3 * beta * dy;
-    const y3 = jx * jx + jy * jy, y4 = sx * sx + sy * sy;
-    return (2 * r2) / (y3 + Math.sqrt(y4 * r2));
-  }
-
-  let tickAccum = 0;
-  function drawPF(dt, ctxInfo) {
-    const { w, h, ctx } = ctxInfo || getCtx();
-    if (!ctx || w < 10) return;
-    tickAccum += dt;
-    if (dt > 0) {
-      const step = dt * 0.16;
-      for (let i = hasBinary ? 2 : 0; i < particles.length; i++) {
-        const p = particles[i];
-        const r2 = p.x * p.x + p.y * p.y + 0.12;
-        p.vx -= step * 0.7 * p.x / Math.pow(r2, 1.5);
-        p.vy -= step * 0.7 * p.y / Math.pow(r2, 1.5);
-        p.x += step * p.vx; p.y += step * p.vy;
-      }
-      if (hasBinary) {
-        const ang = tickAccum * 3.8;
-        const cx = 0.38 * Math.cos(tickAccum * 0.35), cy = 0.32 * Math.sin(tickAccum * 0.35);
-        particles[0].x = cx + 0.032 * Math.cos(ang); particles[0].y = cy + 0.032 * Math.sin(ang);
-        particles[1].x = cx - 0.032 * Math.cos(ang); particles[1].y = cy - 0.032 * Math.sin(ang);
-        particles[0].vx = -1.1 * Math.sin(ang); particles[0].vy = 1.1 * Math.cos(ang);
-        particles[1].vx = 1.1 * Math.sin(ang); particles[1].vy = -1.1 * Math.cos(ang);
-      }
-    }
-
-    const N = particles.length;
-    const accs = Array.from({ length: N }, () => [0, 0]);
-    for (let i = 0; i < N; i++) {
-      for (let j = i + 1; j < N; j++) {
-        const dx = particles[j].x - particles[i].x, dy = particles[j].y - particles[i].y;
-        const inv = 1 / Math.pow(dx * dx + dy * dy + 0.004, 1.5);
-        accs[i][0] += particles[j].m * dx * inv; accs[i][1] += particles[j].m * dy * inv;
-        accs[j][0] -= particles[i].m * dx * inv; accs[j][1] -= particles[i].m * dy * inv;
-      }
-    }
-
-    let minTs2 = pairTs2(lastWin[0], lastWin[1], accs);
-    let win = [lastWin[0], lastWin[1]];
-    const evaluated = [];
-    const totalPairs = (N * (N - 1)) / 2;
-
-    let bruteMin = Infinity;
-    for (let i = 0; i < N; i++) {
-      for (let j = i + 1; j < N; j++) {
-        const dx = particles[j].x - particles[i].x, dy = particles[j].y - particles[i].y;
-        const vx = particles[j].vx - particles[i].vx, vy = particles[j].vy - particles[i].vy;
-        const ax = accs[j][0] - accs[i][0], ay = accs[j][1] - accs[i][1];
-        const r2 = dx * dx + dy * dy + 1e-4;
-        const v2 = vx * vx + vy * vy;
-        const a2 = ax * ax + ay * ay;
-        const tsBrute = pairTs2(i, j, accs);
-        if (tsBrute < bruteMin) bruteMin = tsBrute;
-
-        if (r2 >= 10 * minTs2 * v2 + minTs2 * minTs2 * a2) continue;
-        evaluated.push([i, j]);
-        if (tsBrute < minTs2) { minTs2 = tsBrute; win = [i, j]; }
-      }
-    }
-    lastWin = win;
-    const match = Math.abs(minTs2 - bruteMin) <= 1e-12 * bruteMin;
-
-    ctx.clearRect(0, 0, w, h);
-    const cx = w * 0.5, cy = h * 0.5, sc = Math.min(w, h) * 0.42;
-    const toPx = (p) => [cx + p.x * sc, cy + p.y * sc];
-
-    ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
-    ctx.lineWidth = 0.7;
-    for (let i = 0; i < N; i += 3) {
-      for (let j = i + 4; j < N; j += 5) {
-        const [x1, y1] = toPx(particles[i]), [x2, y2] = toPx(particles[j]);
-        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
-      }
-    }
-    ctx.strokeStyle = 'rgba(109, 40, 217, 0.45)';
-    ctx.lineWidth = 1.2;
-    evaluated.forEach(([i, j]) => {
-      const [x1, y1] = toPx(particles[i]), [x2, y2] = toPx(particles[j]);
-      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
-    });
-    const [wx1, wy1] = toPx(particles[win[0]]), [wx2, wy2] = toPx(particles[win[1]]);
-    ctx.strokeStyle = COLORS.teal; ctx.lineWidth = 3.2;
-    ctx.beginPath(); ctx.moveTo(wx1, wy1); ctx.lineTo(wx2, wy2); ctx.stroke();
-
-    particles.forEach((p, i) => {
-      const [px, py] = toPx(p);
-      const isWin = i === win[0] || i === win[1];
-      ctx.fillStyle = isWin ? COLORS.teal : '#475569';
-      ctx.beginPath(); ctx.arc(px, py, isWin ? 4.4 : 2.8, 0, Math.PI * 2); ctx.fill();
-    });
-
-    const pct = ((evaluated.length / totalPairs) * 100).toFixed(1);
-    readout.textContent = `cluster ${baseSeed} · pairs: ${totalPairs.toLocaleString()} · survive screen: ${evaluated.length} (${pct}%) · minimum vs unfiltered: ${match ? 'match' : 'mismatch'}`;
-  }
-
-  activeMicroLoop = createAnimLoop(canvas, (dt) => drawPF(dt));
-  if (!REDUCED_MOTION) activeMicroLoop.start();
-  else drawPF(0);
-
-  const toggleBtn = document.getElementById('toggleBinBtn');
-  toggleBtn.addEventListener('click', () => {
-    hasBinary = !hasBinary;
-    toggleBtn.setAttribute('aria-pressed', String(hasBinary));
-    toggleBtn.textContent = `Embedded tight binary: ${hasBinary ? 'ON' : 'OFF'}`;
-    initCluster();
-    drawPF(0);
-  });
-  document.getElementById('reseedClusterBtn').addEventListener('click', () => {
-    baseSeed += 1;
-    initCluster();
-    drawPF(0);
-  });
+  mountZeroCrossingDemo();
 }
 
 function mountZeroCrossingDemo() {
@@ -3023,7 +2768,7 @@ function mountZeroCrossingDemo() {
     <canvas id="zeroCanvas" class="microdemo-canvas" role="img" aria-label="Analytical two-body Keplerian plot of predicted timescales tau_PRS23 and sqrt(0.25)*tau_A85 across true anomaly (not a REBOUND integration). The e = 0 button also switches on a uniform external acceleration equal to the internal one (rho = 1)."></canvas>
     <div class="microdemo-cap">
       <span><strong>Analytical two-body check (not a REBOUND integration):</strong> Red = predicted &tau;<sub>PRS23</sub> · Dashed purple = 0.5&middot;&tau;<sub>A85</sub> · Teal = max(&tau;<sub>PRS23</sub>, 0.5&middot;&tau;<sub>A85</sub>) · At <em>e</em> = 1/9 apocenter, &tau;<sub>A85</sub><sup>2</sup>/&tau;<sub>PRS23</sub><sup>2</sup> = 49/18 (inverse 18/49 &approx; 0.367 &gt; 0.25). The <em>e</em> = 0 button also adds a uniform field with &rho; = 1. Acceleration, jerk and snap are analytic; crackle is a central difference of snap with step 10<sup>&minus;4</sup>. Curves use 181 samples, and values below the plotted range are clipped to its lower edge.</span>
-      <span><a class="text-link" href="note.html#derivation-a85">Derivation (§3.2) →</a></span>
+      <span><a class="text-link" href="note.html#derivation-a85">Derivation (technical note §3.2) →</a></span>
     </div>
   `;
 
@@ -3080,7 +2825,7 @@ function mountZeroCrossingDemo() {
     if (!ctx || w < 10) return;
     ctx.clearRect(0, 0, w, h);
     const rhoExt = ecc === 0 ? 1.0 : 0.0;
-    const pL = 50, pR = w - 16, pT = 24, pB = h - 28;
+    const pL = 54, pR = w - 16, pT = 24, pB = h - 42;
     const pw = pR - pL, ph = pB - pT;
 
     const N = 180;
@@ -3098,7 +2843,7 @@ function mountZeroCrossingDemo() {
 
     const logVals = pts.flatMap(p => [Math.max(-2.2, Math.log10(Math.max(1e-3, p.tPrs))), Math.log10(Math.max(1e-3, p.tA85Floor))]);
     const yMin = Math.min(-1.5, Math.min(...logVals) - 0.15);
-    const yMax = Math.max(0.6, Math.max(...logVals) + 0.2);
+    const yMax = Math.max(0.6, Math.max(...logVals) + 0.2) + (pw < 400 ? 0.4 : 0);
     const toX = (nu) => pL + (nu / (2 * Math.PI)) * pw;
     const toY = (v) => pT + ph - ((Math.max(yMin, Math.min(yMax, Math.log10(Math.max(1e-3, v)))) - yMin) / (yMax - yMin)) * ph;
 
@@ -3137,9 +2882,14 @@ function mountZeroCrossingDemo() {
     ctx.fillStyle = COLORS.muted;
     ctx.font = '600 10px -apple-system, sans-serif';
     ctx.textAlign = 'left';
-    ctx.fillText(ecc === 0
-      ? 'Uniform field ρ = 1: at ν = 0, PRS23 → 0 while 0.5 τ_A85 stays finite'
-      : 'Teal dashed = max(PRS23, 0.5 τ_A85) equals PRS23 at all 181 samples', pL + 8, pT + 14);
+    const noteLines = ecc === 0
+      ? ['Uniform field ρ = 1: at ν = 0, PRS23 → 0', 'while 0.5 τ_A85 stays finite']
+      : ['Teal dashed = max(PRS23, 0.5 τ_A85)', 'equals PRS23 at all 181 samples'];
+    (pw < 400 ? noteLines : [noteLines.join(' ')]).forEach((t, i) => ctx.fillText(t, pL + 8, pT + 14 + 13 * i));
+    ctx.textAlign = 'center';
+    ctx.fillText('True anomaly ν', pL + pw / 2, h - 5);
+    ctx.save(); ctx.translate(12, pT + ph / 2); ctx.rotate(-Math.PI / 2);
+    ctx.fillText('Predicted τ (log scale)', 0, 0); ctx.restore();
 
     readout.textContent = ecc === 0
       ? 'ρ = 1: predicted τ_PRS23 → 0 at ν = 0; 0.5 τ_A85 stays finite'
@@ -3169,7 +2919,7 @@ const REGIMES = [
     g: ['Not timed', 'pill-limit'],
     p: ['Baseline (default)', 'pill-verified'],
     pr2: ['+1.8% median (−1.56% to +6.02%)', 'pill-verified'],
-    detail: 'Medians over seven interleaved repetitions. See the <a class="text-link" href="#timing-summary">timing summary</a> and <a class="text-link" href="note.html#mixed-timing">technical note §4.4</a> for both pair modes and what these timings can and cannot show. Earlier measurements are in <a class="text-link" href="note.html#timing">Appendix A of the note</a>. We do not yet have confirmed timings on a dedicated x86-64 machine with GCC. Preliminary timings on a shared Xeon are unconfirmed. <button type="button" class="inline-link-btn" data-action="inspect-pr2">Inspect PR 2 pre-filter ↑</button>'
+    detail: 'Medians over seven interleaved repetitions. See the <a class="text-link" href="#timing-summary">timing summary</a> and <a class="text-link" href="note.html#mixed-timing">technical note §4.4</a> for both pair modes and what these timings can and cannot show. Earlier measurements are in <a class="text-link" href="note.html#timing">Appendix A of the note</a>. We do not yet have confirmed timings on a dedicated x86-64 machine with GCC. Preliminary timings on a shared Xeon are unconfirmed. <a class="text-link" href="note.html#derivation-prefilter">See pair-screen proof (technical note §3.1) →</a>'
   },
   {
     name: 'Hierarchical binaries & 1,000 synthetic triples',
@@ -3260,14 +3010,7 @@ tbody.addEventListener('keydown', (e) => {
 regimeDetail.addEventListener('click', (e) => {
   const btn = e.target.closest('[data-action]');
   if (!btn) return;
-  const act = btn.dataset.action;
-  if (act === 'inspect-pr2') {
-    activePr2Tab = 'prefilter';
-    renderInspector('pr2');
-  } else if (act === 'inspect-pr2-zero') {
-    activePr2Tab = 'zero';
-    renderInspector('pr2');
-  }
+  renderInspector('pr2');
   document.getElementById('architecture').scrollIntoView({ behavior: REDUCED_MOTION ? 'auto' : 'smooth' });
   setTimeout(() => pulseElement(document.getElementById('microDemoBox')), 320);
 });
