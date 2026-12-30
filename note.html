@@ -397,7 +397,7 @@
   </div>
 
   <nav class="toc" id="contents" aria-label="Technical note contents">
-    <div><strong>Physics and proposed changes</strong>
+    <div><strong>Physics and patches</strong>
       <a href="#diagnosis">1 · Common acceleration</a><a href="#prior-work">Earlier work and the 2024 suggestion</a>
       <a href="#implementation">2 · Implementation and revisions</a>
       <a href="#derivation-prefilter">3.1 · Rejecting irrelevant pairs</a><a href="#derivation-a85">3.2 · Keplerian bound and zero crossings</a>
@@ -425,7 +425,7 @@
       <a href="#limitations">5 · Limitations and open questions</a><a href="#authorship">6 · AI disclosure</a>
       <a href="#timing">Appendix A · Earlier timings</a>
       <a href="https://github.com/dsspiegel/ias15-freefall/tree/main/validation">Data and drivers on GitHub</a>
-      <a href="index.html#notes-questions">Patches and discussion</a>
+      <a href="index.html#notes-questions">Patches and open questions</a>
     </div>
   </nav>
 
@@ -483,7 +483,10 @@
     </div>
 
   <p>
-    The changes are split into two clean, stacked patches branched off pristine REBOUND <code>main</code> (<code>b162b14</code>), preserving
+    These experimental patches build on <code>hannorein/rebound</code> v5.2.5 (<code>b162b14</code>) for local testing; they are not proposed for upstream REBOUND, which has a <a href="https://github.com/hannorein/rebound#aillm-policy">no-AI contribution policy</a>, and are distributed under <a href="https://github.com/dsspiegel/ias15-freefall/blob/main/LICENSE">GPLv3</a>. “PR 1” and “PR 2” are our labels, not submitted pull requests.
+  </p>
+  <p>
+    The changes are split into two clean, stacked patches branched off pristine REBOUND <code>main</code>, preserving
     <code>REB_IAS15_ADAPTIVEMODE_PRS23</code> as the default mode and keeping all existing field offsets in <code>struct reb_integrator_ias15_state</code> and the <code>Simulationarchive</code> schema. (The struct does grow, so C code that allocates or embeds it must be recompiled.)
     Combined net diff across <code>src/</code> is $+587$ lines (<code>integrator_ias15.c</code> $+631/-52$, <code>integrator_ias15.h</code> $+9/-1$).
   </p>
@@ -1313,11 +1316,11 @@
     <li><strong>One unexplained miss on the fresh seed:</strong> On triple <code>671</code> at $\varepsilon = 10^{-9}$, <code>PAIRWISE</code>'s relative position error is 0.019. In a frame moving with the binary it falls to 0.0011, still above the $10^{-4}$ threshold, so the miss persists. Its cause is unproven (<a href="#fresh-seed">§4.2</a>).</li>
   </ol>
 
-  <h3>Questions for the REBOUND maintainers</h3>
+  <h3>Open design questions</h3>
   <ul>
-    <li>Should REBOUND offer both modes, one of them or a different design? RELPRS needs less code. PAIRWISE was often cheaper for larger disks, clusters and swarms. With a tight binary embedded, the two were within a few percent of each other (<a href="#mixed-timing">§4.4</a>).</li>
-    <li>Do non-gravitational / <code>ASSIST</code> / <code>REB_GRAVITY_TREE</code> workloads warrant a separate follow-up later, or is direct gravity the right scope?</li>
-    <li>If the finding holds up under your review, would you be interested in a short methods note (e.g., RNAAS / OJA / MNRAS Letters)?</li>
+    <li>Should a pairwise IAS15 implementation offer both opt-in modes, one of them, or a different design? RELPRS needs less code. PAIRWISE was often cheaper for larger disks, clusters and swarms. With a tight binary embedded, the two were within a few percent of each other (<a href="#mixed-timing">§4.4</a>).</li>
+    <li>Do non-gravitational, <code>ASSIST</code>, or <code>REB_GRAVITY_TREE</code> workloads warrant a separate higher-derivative backstop, or is direct gravity the right scope? We parked that backstop to keep the patches free of SNR tuning parameters.</li>
+    <li>Can a single-timestep pairwise rule avoid RELPRS’s N-body overhead without under-sampling repeated weak encounters? Breaking both the single-global-step bottleneck and FP64 coordinate cancellation likely requires multirate timesteps or hierarchical coordinates.</li>
   </ul>
 
   <!-- SECTION 6 -->

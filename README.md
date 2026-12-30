@@ -2,6 +2,8 @@
 
 A star’s pull on both members of a binary can hide their relative motion from IAS15. REBOUND’s default timestep criterion, `PRS23` after [Pham, Rein & Spiegel (2024)](https://arxiv.org/abs/2401.02849), can then miss or falsely unbind tight binaries. Here we explore two opt-in pairwise alternatives, which we call `RELPRS` and `PAIRWISE`. `RELPRS` implements the suggestion in §5 of that paper to apply PRS23 to relative motion for each eligible pair. `PAIRWISE` uses the pair’s mutual gravity to screen distant pairs and allow longer steps for weak encounters, alongside a check on each body.
 
+This is an independent, AI-assisted research exploration built on REBOUND v5.2.5 (`b162b14`). The patches are **not** proposed or submitted to upstream [`hannorein/rebound`](https://github.com/hannorein/rebound), which has a [strict no-AI contribution policy](https://github.com/hannorein/rebound#aillm-policy). They are distributed under [GPLv3](LICENSE).
+
 [Interactive overview](https://dsspiegel.github.io/ias15-freefall/) · [Technical note](https://dsspiegel.github.io/ias15-freefall/note.html) · [Data and drivers](validation/README.md)
 
 | Rule at ε = 10⁻⁹ | Triple misses | Triple force calls | Disk steps | Plummer steps |
@@ -36,7 +38,7 @@ The last two columns are median step counts over five starts of two 200-body sys
 
 ## What was measured where
 
-PR 1 spans `b162b14..1b36f3f` (405 diff lines, +87 net source lines). PR 2 spans `1b36f3f..03e0f9a` (1,138 diff lines, +540/−40 source lines and +363/−54 test lines). Of PR 2’s 500 net source lines, about 410 implement PAIRWISE and 90 implement RELPRS. Adding RELPRS and its mode-selection guidance took 93 net source lines beyond the earlier `79cf263` build (below). See [implementation and regression checks](https://dsspiegel.github.io/ias15-freefall/note.html#implementation) and [build comparisons (§4)](https://dsspiegel.github.io/ias15-freefall/note.html#validation).
+“PR 1” and “PR 2” are our labels for the two stacked patches, not submitted pull requests. PR 1 spans `b162b14..1b36f3f` (405 diff lines, +87 net source lines). PR 2 spans `1b36f3f..03e0f9a` (1,138 diff lines, +540/−40 source lines and +363/−54 test lines). Of PR 2’s 500 net source lines, about 410 implement PAIRWISE and 90 implement RELPRS. Adding RELPRS and its mode-selection guidance took 93 net source lines beyond the earlier `79cf263` build (below). See [implementation and regression checks](https://dsspiegel.github.io/ias15-freefall/note.html#implementation) and [build comparisons (§4)](https://dsspiegel.github.io/ias15-freefall/note.html#validation).
 
 - **`03e0f9a`** changes only comments and the mode-selection docstring from `a54221f`. The recorded comparison found byte-identical machine code in `integrator_ias15.o`. All 15 IAS15 validation tests passed on the published patch. This build also produced the RELPRS uniform-field and weak-encounter runs, whose GLOBAL, PRS23 and PAIRWISE controls matched the archived results apart from errors for 24 stopped GLOBAL runs, now recorded as missing.
 - **`a54221f`** produced the Solar System and serial timing results. Recorded checks passed 923/924 unit tests (only `test_horizons` errored on SSL) and 5/5 sections of the C test suite, which checks PAIRWISE’s screened minimum against unscreened evaluation. PRS23 and PAIRWISE matched `79cf263` bitwise on the fresh ensemble in both frames and on the external-field and stress-test data rows.
@@ -52,3 +54,7 @@ Run the following command in this directory and open [the overview](http://local
 ```bash
 python3 -m http.server 8000
 ```
+
+## License
+
+The patches modify REBOUND, which is licensed under the GNU General Public License, and are distributed under GPLv3. See [`LICENSE`](LICENSE). This is an independent, AI-assisted project built on REBOUND v5.2.5 (`b162b14`). The patches are not proposed or submitted to upstream `hannorein/rebound`, which has a strict no-AI contribution policy.
